@@ -5,6 +5,8 @@ import { RULES } from './catalog';
 
 export interface Raw {
   value: number;
+  /** For judged rules: the share of runs that gave the majority answer. */
+  agreement?: number;
   /** Elements or values that explain the number, worst first. */
   evidence: string[];
   /** How many things the value was taken over (fields, links, characters). */
@@ -13,7 +15,9 @@ export interface Raw {
 /** null: the rule does not apply to this page (no forms, no navigation). */
 export type Measured = Record<string, Raw | null>;
 export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
-export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[] }
+export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
+/** The page's words, for rules a language model judges. */
+export interface Digest { title: string; lang: string; headings: string[]; navigation: string[]; buttons: string[]; fields: string[]; firstScreen: string }
 /** Reserved. Pixel metrics are computed by the host from a screenshot (pixels-node.ts, pixels-web.ts), not in the page. */
 export type MeasureOptions = Record<string, never>;
 
@@ -639,6 +643,15 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
   });
 
   scrollTo({ top: sy, left: sx, behavior: 'instant' as ScrollBehavior });
+  const uniq = (xs: string[], n: number) => [...new Set(xs.map((x) => clean(x).slice(0, 80)).filter(Boolean))].slice(0, n);
+  const digest: Digest | undefined = at !== 'desktop' ? undefined : {
+    title: document.title, lang: document.documentElement.lang,
+    headings: uniq(all.filter((e) => /^H[1-6]$/.test(e.tagName) && shown(e)).map((e) => `${e.tagName.toLowerCase()}: ${(e as HTMLElement).innerText}`), 40),
+    navigation: uniq(links.filter((a) => a.closest('nav, header, [role=navigation]')).map(nameOf), 60),
+    buttons: uniq(all.filter((e) => e.matches('button, [role=button], input[type=submit], input[type=button]') && shown(e)).map(nameOf), 50),
+    fields: uniq(fields.map((f) => [Array.from((f as HTMLInputElement).labels ?? []).map((l) => l.textContent).join(' '), f.getAttribute('placeholder') ?? '', f.getAttribute('aria-label') ?? '', `(${(f as HTMLInputElement).type || f.tagName.toLowerCase()}${f.hasAttribute('required') ? ', required' : ''})`].join(' ')), 40),
+    firstScreen: clean(foldText.map((t) => t.nodes.map((n) => n.data).join(' ')).join(' · ')).slice(0, 2500),
+  };
   const axeList = axe?.violations.map((v) => ({ id: v.id, impact: v.impact ?? '', help: v.help, nodes: v.nodes.length, where: v.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
-  return { at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version };
+  return { at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version, digest };
 }

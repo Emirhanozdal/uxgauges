@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { audit, RULES, scoreRule } from '../dist/index.mjs';
+import { audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
 
 let failed = 0;
 const check = (name, fn) => { try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
@@ -16,6 +16,28 @@ check('score: halfway warns', () => { const r = scoreRule(rule, m(0.3)); assert.
 check('score: null is n/a', () => assert.equal(scoreRule(rule, m(null)).status, 'n/a'));
 check('catalogue: unique ids', () => assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length));
 check('catalogue: every rule has a source', () => assert.ok(RULES.every((r) => r.source.length > 10)));
+
+// judged rules, with a stand-in client: aggregation, agreement, cannot-tell, a failed run, and the report
+{
+  let call = 0;
+  const ids = judgedRules().map((r) => r.id);
+  const fake = { messages: { parse: async () => {
+    const n = call++;
+    if (n === 4) throw new Error('rate limited');
+    return { stop_reason: 'end_turn', parsed_output: { items: ids.map((id) => ({ id, evidence: 'the header', reason: 'Because.',
+      verdict: id === 'h2.wording' ? 'yes' : id === 'h8.relevance' ? (n % 2 ? 'yes' : 'no') : id === 'h9.error-fix' ? 'cannot tell' : 'no' })) } };
+  } } };
+  const digest = { title: 'T', lang: 'en', headings: [], navigation: [], buttons: [], fields: [], firstScreen: '' };
+  const j = await judge(digest, new Uint8Array([1]), [], { client: fake, runs: 5 });
+  check('judge: unanimous yes', () => { assert.equal(j.values['h2.wording'].value, 1); assert.equal(j.values['h2.wording'].agreement, 1); });
+  check('judge: a 2-2 split is unstable', () => assert.equal(scoreRule(RULES.find((r) => r.id === 'h8.relevance'), { at: 'desktop', values: j.values, errors: {} }).status, 'unstable'));
+  check('judge: cannot tell is not applicable', () => assert.equal(j.values['h9.error-fix'], null));
+  check('judge: the failed run is reported', () => assert.ok(/1 run failed \(rate limited\)/.test(j.notes[0]), j.notes[0]));
+  const rep = buildReport([{ at: 'desktop', url: 'u', title: 't', width: 1440, height: 900, elements: 1, ms: 1, values: j.values, errors: {}, notes: j.notes }]);
+  const h2 = rep.heuristics.find((h) => h.id === 'H2');
+  check('judge: judged answers do not change the score', () => assert.equal(h2.score, null));
+  check('judge: Markdown labels judged answers', () => { const md = toMarkdown(rep); assert.ok(/JUDGED YES\*\* Wording/.test(md) && /UNSTABLE\*\* Only content/.test(md), md.slice(0, 300)); });
+}
 
 // fixtures through Chrome
 const server = createServer((req, res) => {

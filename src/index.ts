@@ -5,3 +5,5 @@ export { buildReport, scoreRule, toMarkdown } from './report';
 export type { Report, RuleResult, HeuristicResult, Status } from './report';
 export { audit, pageScript, BlockedError } from './audit';
 export type { AuditOptions } from './audit';
+export { judge, judgedRules } from './judge';
+export type { JudgeOptions } from './judge';

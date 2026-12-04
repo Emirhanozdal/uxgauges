@@ -9,6 +9,7 @@ import { buildReport, type Report } from './report';
 import { runProbes } from './probes';
 import { analyzePng } from './pixels-node';
 import { PIXEL_RULES, pixelValues } from './pixel-values';
+import { judge, type JudgeOptions } from './judge';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -48,6 +49,8 @@ export interface AuditOptions {
   settle?: number;
   /** Run the interaction probes (Tab, clicks, Escape, invalid form submissions; nothing is ever sent). Default true. */
   probes?: boolean;
+  /** Answer the judged rules with Claude (needs Anthropic credentials; costs API usage). Default false. */
+  judge?: boolean | JudgeOptions;
 }
 
 const VIEWPORTS = {
@@ -56,7 +59,7 @@ const VIEWPORTS = {
 };
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<Measurement> {
+async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null }> {
   const context = await browser.createBrowserContext();
   try {
     const page: Page = await context.newPage();
@@ -76,7 +79,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
       try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
       catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
     }
-    return m;
+    return { m, shot };
   } finally {
     await context.close().catch(() => {});
   }
@@ -91,12 +94,21 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
-    const [measured, probes] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle)]);
+    const [shots, probes] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle)]);
+    const measured = shots.map((x) => x.m);
+    const desk = measured[0];
     if (probes) {
-      const desk = measured[0];
       Object.assign(desk.values, probes.values);
       for (const [id, e] of Object.entries(probes.errors)) { desk.errors[id] = e; delete desk.values[id]; }
-      desk.notes = [`Interaction probes pressed Tab, clicked controls, pressed Escape and submitted forms with invalid input${probes.blocked.length ? `; ${probes.blocked.length} request${probes.blocked.length === 1 ? '' : 's'} the page tried to send ${probes.blocked.length === 1 ? 'was' : 'were'} blocked` : ''}. Nothing was sent.`];
+      desk.notes = [...(desk.notes ?? []), `Interaction probes pressed Tab, clicked controls, pressed Escape and submitted forms with invalid input${probes.blocked.length ? `; ${probes.blocked.length} request${probes.blocked.length === 1 ? '' : 's'} the page tried to send ${probes.blocked.length === 1 ? 'was' : 'were'} blocked` : ''}. Nothing was sent.`];
+    }
+    if (opts.judge && desk.digest && shots[0].shot) {
+      // Error texts the form probe saw, for the question whether messages say how to fix the problem.
+      const seen = (probes?.values['h9.error-shown']?.evidence ?? []).flatMap((e) => [...e.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+      const j = await judge(desk.digest, shots[0].shot, seen, opts.judge === true ? {} : opts.judge);
+      Object.assign(desk.values, j.values);
+      Object.assign(desk.errors, j.errors);
+      desk.notes = [...(desk.notes ?? []), ...j.notes];
     }
     return buildReport(measured);
   } finally {

@@ -14,7 +14,7 @@ execFileSync('wasm-bindgen', ['--target', 'web', '--out-dir', 'src/gen-pixels', 
 mkdirSync('dist', { recursive: true });
 copyFileSync('src/gen-pixels/pixels_bg.wasm', 'dist/pixels_bg.wasm');
 
-const node = { bundle: true, platform: 'node', format: 'esm', target: 'node20', external: ['puppeteer-core', 'axe-core'], logLevel: 'warning' };
+const node = { bundle: true, platform: 'node', format: 'esm', target: 'node20', external: ['puppeteer-core', 'axe-core', '@anthropic-ai/sdk', 'zod'], logLevel: 'warning' };
 await Promise.all([
   build({ bundle: true, entryPoints: ['src/page.ts'], outfile: 'dist/page.js', format: 'iife', target: 'chrome116', minify: true, banner: { js: notice }, logLevel: 'warning' }),
   build({ ...node, entryPoints: ['src/index.ts'], outfile: 'dist/index.mjs' }),

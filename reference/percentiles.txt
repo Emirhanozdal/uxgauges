@@ -1,49 +1,58 @@
 
-82 pages measured, 21 served a bot check, 6 failed to load
+81 pages measured, 21 served a bot check, 7 failed to load
 
-h1.page-title          n=82  p10 1  p25 1  p50 1  p75 1  p90 1
-h1.current-location    n=20  p10 0  p25 0  p50 1  p75 1  p90 1
-h1.focus-visible       n=76  p10 0.75  p25 0.975  p50 1  p75 1  p90 1
-h2.raw-values          n=82  p10 0  p25 0  p50 0  p75 0  p90 0
-h2.lang                n=82  p10 1  p25 1  p50 1  p75 1  p90 1
-h2.sentence-length     n=55  p10 8.8  p25 10.9  p50 12.6  p75 15.5  p90 17.9
+h1.page-title          n=81  p10 1  p25 1  p50 1  p75 1  p90 1
+h1.current-location    n=21  p10 0  p25 0  p50 1  p75 1  p90 1
+h1.focus-visible       n=77  p10 0.75  p25 0.9743589743589743  p50 1  p75 1  p90 1
+h1.response-time       no values
+h2.raw-values          n=81  p10 0  p25 0  p50 0  p75 0  p90 0
+h2.lang                n=81  p10 1  p25 1  p50 1  p75 1  p90 1
+h2.sentence-length     n=56  p10 8.8  p25 10.8  p50 12.6  p75 15.1  p90 17.9
 h3.dialog-close        n=16  p10 0  p25 1  p50 1  p75 1  p90 1
-h3.new-window          n=76  p10 0  p25 0  p50 0  p75 0.03048780487804878  p90 0.14666666666666667
+h3.new-window          n=75  p10 0  p25 0  p50 0  p75 0.034482758620689655  p90 0.10555555555555556
 h3.autoplay-sound      n=19  p10 0  p25 0  p50 0  p75 0  p90 0
+h3.escape              no values
+h3.focus-return        no values
 h4.font-families       n=78  p10 1  p25 1  p50 2  p75 2  p90 3
 h4.font-sizes          n=78  p10 4  p25 5  p50 6  p75 8  p90 8
 h4.text-colors         n=78  p10 2  p25 3  p50 4  p75 6  p90 7
-h4.button-styles       n=64  p10 2  p25 3  p50 5  p75 8  p90 9
-h4.spacing-grid        n=77  p10 0.291044776119403  p25 0.44755244755244755  p50 0.6988543371522095  p75 0.8273684210526315  p90 0.8987854251012146
-h4.radii               n=71  p10 1  p25 2  p50 3  p75 5  p90 7
+h4.button-styles       n=64  p10 2  p25 3  p50 5  p75 8  p90 10
+h4.spacing-grid        n=76  p10 0.291044776119403  p25 0.44755244755244755  p50 0.6997389033942559  p75 0.8273684210526315  p90 0.9171270718232044
+h4.radii               n=70  p10 1  p25 1  p50 3  p75 5  p90 7
 h4.link-distinct       n=43  p10 0.045454545454545414  p25 0.9970588235294118  p50 1  p75 1  p90 1
-h4.logo-home           n=58  p10 0  p25 1  p50 1  p75 1  p90 1
-h4.same-name           n=69  p10 0  p25 0  p50 0.14285714285714285  p75 0.5  p90 1
-h4.headings            n=82  p10 0  p25 0  p50 1  p75 1  p90 2
+h4.logo-home           n=57  p10 0  p25 1  p50 1  p75 1  p90 1
+h4.same-name           n=68  p10 0  p25 0  p50 0.14285714285714285  p75 0.5  p90 1
+h4.headings            n=81  p10 0  p25 0  p50 1  p75 1  p90 2
 h5.input-types         n=11  p10 0  p25 0  p50 0  p75 0  p90 0
 h5.autocomplete        n=10  p10 0  p25 0  p50 0.6666666666666666  p75 1  p90 1
 h5.required-marked     n= 9  p10 0  p25 0  p50 0  p75 0  p90 0
-h5.target-size         n=82  p10 0  p25 0  p50 0  p75 0.008771929824561403  p90 0.14634146341463414
-h6.unlabelled-fields   n=27  p10 0  p25 0  p50 1  p75 1  p90 1
-h6.icon-only           n=77  p10 0  p25 0  p50 0.005802707930367505  p75 0.03418803418803419  p90 0.08695652173913043
-h6.nav-visible         n=70  p10 1  p25 1  p50 1  p75 1  p90 1
-h6.link-purpose        n=77  p10 0  p25 0  p50 0  p75 0  p90 0.011111111111111112
+h5.target-size         n=81  p10 0  p25 0  p50 0  p75 0  p90 0.12790697674418605
+h6.unlabelled-fields   n=26  p10 0  p25 0  p50 1  p75 1  p90 1
+h6.icon-only           n=76  p10 0  p25 0  p50 0.005802707930367505  p75 0.02586206896551724  p90 0.08695652173913043
+h6.nav-visible         n=69  p10 1  p25 1  p50 1  p75 1  p90 1
+h6.link-purpose        n=76  p10 0  p25 0  p50 0  p75 0  p90 0.018867924528301886
 h6.breadcrumbs         n= 2  p10 0  p25 0  p50 0  p75 0  p90 0
 h7.search              n=49  p10 0  p25 0  p50 1  p75 1  p90 1
-h7.bypass              n=79  p10 1  p25 1  p50 1  p75 1  p90 1
-h7.pointer-only        n=77  p10 0  p25 0  p50 0  p75 0.004291845493562232  p90 0.04
-h7.zoom                n=81  p10 1  p25 1  p50 1  p75 1  p90 1
-h8.fold-elements       n=82  p10 19  p25 26  p50 39  p75 58  p90 104
-h8.contour-density     n=82  p10 0.0109  p25 0.0179  p50 0.0281  p75 0.0357  p90 0.045
-h8.colourfulness       n=82  p10 10  p25 18.7  p50 37.2  p75 57.6  p90 91.4
-h8.whitespace          n=82  p10 0.055  p25 0.297  p50 0.502  p75 0.718  p90 0.861
-h8.grid-quality        n=79  p10 50  p25 69  p50 87  p75 118  p90 147
-h8.text-density        n=82  p10 25  p25 40  p50 91  p75 127  p90 207
-h8.cta-competition     n=82  p10 0  p25 0  p50 1  p75 2  p90 2
-h8.motion              n=82  p10 0  p25 0  p50 0  p75 0  p90 1
-h8.overlays            n=82  p10 0  p25 0  p50 0  p75 0.245  p90 0.663
-h10.help               n=82  p10 0  p25 1  p50 1  p75 1  p90 1
-l.contrast             n=80  p10 0  p25 0  p50 0  p75 0.031007751937984496  p90 0.13333333333333333
-l.body-size            n=66  p10 0  p25 0  p50 0.03465144720750102  p75 0.36539112766677956  p90 0.8482182138143423
-l.line-height          n=57  p10 0  p25 0  p50 0  p75 0  p90 0.3160644318676535
+h7.bypass              n=78  p10 1  p25 1  p50 1  p75 1  p90 1
+h7.pointer-only        n=76  p10 0  p25 0  p50 0  p75 0.003676470588235294  p90 0.0425531914893617
+h7.zoom                n=80  p10 1  p25 1  p50 1  p75 1  p90 1
+h7.tab-order           no values
+h8.fold-elements       n=81  p10 21  p25 26  p50 40  p75 63  p90 112
+h8.contour-density     n=81  p10 0.0128  p25 0.018  p50 0.0282  p75 0.0356  p90 0.0464
+h8.feature-congestion  n=81  p10 2.567  p25 3.062  p50 3.764  p75 4.404  p90 5.347
+h8.subband-entropy     n=81  p10 1.478  p25 2.158  p50 2.743  p75 3.113  p90 3.322
+h8.colourfulness       n=81  p10 10  p25 18.9  p50 36.3  p75 58.8  p90 92.8
+h8.whitespace          n=81  p10 0.091  p25 0.294  p50 0.496  p75 0.701  p90 0.827
+h8.grid-quality        n=78  p10 50  p25 68  p50 87  p75 118  p90 147
+h8.text-density        n=81  p10 27  p25 41  p50 92  p75 127  p90 207
+h8.cta-competition     n=81  p10 0  p25 0  p50 1  p75 2  p90 3
+h8.motion              n=81  p10 0  p25 0  p50 0  p75 0  p90 1
+h8.overlays            n=81  p10 0  p25 0  p50 0  p75 0.203  p90 0.45
+h9.error-shown         no values
+h9.error-placed        no values
+h9.error-kept          no values
+h10.help               n=81  p10 1  p25 1  p50 1  p75 1  p90 1
+l.contrast             n=79  p10 0  p25 0  p50 0  p75 0.031007751937984496  p90 0.13333333333333333
+l.body-size            n=66  p10 0  p25 0  p50 0.03465144720750102  p75 0.34452250845693466  p90 0.8194233687405159
+l.line-height          n=58  p10 0  p25 0  p50 0  p75 0.03313253012048193  p90 0.37218721872187216
 l.line-length          n=57  p10 0  p25 0  p50 0  p75 0.12220843672456576  p90 0.4753678822776711

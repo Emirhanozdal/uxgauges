@@ -13,7 +13,7 @@ await Promise.all(Array.from({ length: n }, async () => {
   for (let url; (url = queue.shift());) {
     const t = Date.now();
     try {
-      const rep = await Promise.race([audit(url, { browser }), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 150000))]);
+      const rep = await Promise.race([audit(url, { browser, probes: false }), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 150000))]);
       const values = {}, errors = {};
       for (const h of rep.heuristics) for (const r of h.rules) { if (r.value !== undefined) values[r.rule.id] = r.value; if (r.error) errors[r.rule.id] = r.error; }
       out[url] = { at: rep.at, title: rep.title.slice(0, 80), scores: Object.fromEntries(rep.heuristics.map((h) => [h.id, h.score])), values, errors };

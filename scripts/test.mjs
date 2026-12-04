@@ -1,10 +1,11 @@
 // Unit checks for scoring and pixel metrics, then fixture pages with known faults through the real browser path.
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { krippendorffAlpha, spearman, matchProblems } from './stats.mjs';
 import { analyse, markdown } from './agreement.mjs';
-import { audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
+import { runProbes, audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
 
 let failed = 0;
 const check = (name, fn) => { try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
@@ -110,6 +111,30 @@ try {
   check('probe: both forms show an error', () => assert.equal(pr['h9.error-shown'].value, 1, show('h9.error-shown')));
   check('probe: only the good form places its error by the field', () => assert.equal(pr['h9.error-placed'].value, 0.5, show('h9.error-placed')));
   check('probe: the bad form loses what was typed', () => assert.equal(pr['h9.error-kept'].value, 0.5, show('h9.error-kept')));
+  // The guard against a page that tries every way out: nothing it does may reach the server.
+  {
+    const seen = [];
+    const hostile = createServer((req, res) => {
+      seen.push(`${req.method} ${req.url}`);
+      const name = req.url.split('?')[0].slice(1);
+      if (name === 'hostile.html' || name === 'sw.js') { res.setHeader('content-type', name.endsWith('.js') ? 'text/javascript' : 'text/html'); res.end(readFileSync(`scripts/fixtures/${name}`)); return; }
+      res.end('ok');
+    });
+    hostile.on('upgrade', (req, sock) => {
+      const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+      sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+      sock.on('data', (b) => { const op = b[0] & 0x0f; if (op === 1 || op === 2) seen.push('WEBSOCKET message'); });
+    });
+    await new Promise((r) => hostile.listen(0, '127.0.0.1', r));
+    const puppeteer = (await import('puppeteer-core')).default;
+    const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+    const pr = await runProbes(b, `http://127.0.0.1:${hostile.address().port}/hostile.html`, 500);
+    await b.close();
+    check('guard: the probes did run on the hostile page', () => assert.ok(Object.keys(pr.values).length >= 3, JSON.stringify(pr.errors)));
+    hostile.close();
+    const leaked = seen.filter((x) => /mutate|WEBSOCKET/i.test(x));
+    check('guard: nothing a hostile page tries reaches the server', () => assert.deepEqual(leaked, []));
+  }
   check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
 } finally { server.close(); }
 console.log(failed ? `\n${failed} failed` : '\nall passed');

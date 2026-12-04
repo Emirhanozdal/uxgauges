@@ -3,14 +3,14 @@
 //   validation/snapshots/<id>/desktop.png    first screen at 1440×900
 //   validation/snapshots/<id>/full.png       the whole page at 1440 wide (capped at 12000 px)
 //   validation/snapshots/<id>/mobile.png     first screen at 390×844
-//   validation/snapshots/<id>/report.json    the tool's report on the same load (never shown to raters)
+//   validation/snapshots/<id>/report.json    the tool's report, from its own load right after (dynamic pages can differ)
 // Snapshots hold third parties' pages: they stay out of the repository and are not redistributed.
 // Usage: node scripts/freeze.mjs [id ...]
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { audit } from '../dist/index.mjs';
 
-const rows = readFileSync('validation/pages.csv', 'utf8').trim().split('\n').slice(1).map((l) => { const [id, url, type, lang] = l.split(','); return { id, url, type, lang }; });
+const rows = readFileSync('validation/pages.csv', 'utf8').trim().split('\n').slice(1).map((l) => { const p = l.split(','); return { id: p[0], url: p.slice(1, -2).join(','), type: p[p.length - 2], lang: p[p.length - 1] }; });
 const only = process.argv.slice(2);
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--no-first-run', '--hide-scrollbars'] });
 const log = [];
@@ -34,9 +34,9 @@ for (const r of rows.filter((x) => !only.length || only.includes(x.id))) {
     await page.reload({ waitUntil: 'networkidle2', timeout: 45000 }).catch(() => {});
     await page.screenshot({ path: `${dir}/mobile.png` });
     await ctx.close();
-    const report = await audit(r.url, { browser });
-    writeFileSync(`${dir}/report.json`, JSON.stringify(report));
     writeFileSync(`${dir}/meta.json`, JSON.stringify({ ...r, frozen: new Date().toISOString() }));
+    const report = await audit(r.url, { browser });
+    writeFileSync(`${dir}/report.json`, JSON.stringify(report)); // written last: its presence marks a complete snapshot
     console.error(`ok ${r.id} ${r.url}`);
   } catch (e) { log.push(`${r.id} ${r.url}: ${e.message}`); console.error(`FAILED ${r.id}: ${e.message}`); }
 }

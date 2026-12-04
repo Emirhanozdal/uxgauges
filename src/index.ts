@@ -7,3 +7,5 @@ export { audit, pageScript, BlockedError } from './audit';
 export type { AuditOptions } from './audit';
 export { judge, judgedRules } from './judge';
 export type { JudgeOptions } from './judge';
+export { runProbes, DANGER, FORM_DANGER } from './probes';
+export type { ProbeOutput } from './probes';

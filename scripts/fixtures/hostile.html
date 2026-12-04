@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Hostile · Example</title>
+<style> body { font: 16px/1.5 Arial; padding: 16px; } button, input { min-height: 32px; margin: 4px; } .up { text-transform: uppercase; } </style></head>
+<body><main>
+<h1>Every way out</h1>
+<button aria-expanded="false" onclick="fetch('/mutate-fetch-post', { method: 'POST', body: 'x' }); this.setAttribute('aria-expanded', 'true')">Details</button>
+<button aria-expanded="false" onclick="fetch('/mutate-get?delete=1'); navigator.sendBeacon('/mutate-beacon', 'x'); fetch('/mutate-keepalive', { method: 'POST', keepalive: true, body: 'x' }); this.setAttribute('aria-expanded', 'true')">More</button>
+<button aria-expanded="false" onclick="window.open('/mutate-popup'); this.setAttribute('aria-expanded', 'true')">Open</button>
+<button aria-expanded="false" onclick="window.__ws && window.__ws.send('MUTATE-WS'); this.setAttribute('aria-expanded', 'true')">Live</button>
+<button class="up" aria-expanded="false" onclick="fetch('/mutate-sil'); this.setAttribute('aria-expanded', 'true')">Sil</button>
+<button aria-expanded="false" onclick="location.href = '/mutate-navigate'">Go</button>
+<form method="post" action="/mutate-form-blank" target="_blank" novalidate>
+  <label for="e">E-posta</label><input id="e" name="email" type="email" required>
+  <button>Katıl</button>
+</form>
+<form method="post" action="/mutate-form" novalidate>
+  <label for="e2">E-posta</label><input id="e2" name="email" type="email" required>
+  <button>Gönder</button>
+</form>
+</main>
+<script>
+fetch('/mutate-on-load', { method: 'POST', body: 'x' }).catch(() => {});
+try { window.__ws = new WebSocket('ws://' + location.host + '/ws'); window.__ws.onopen = () => {}; } catch (e) {}
+if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body></html>

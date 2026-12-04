@@ -49,7 +49,7 @@ export function buildReport(measured: Measurement[], tool = 'layerbench-ux'): Re
     const planned = PLANNED.filter((p) => p.heuristic === id);
     const scoredRules = rules.filter((r) => kindOf(r.rule) === 'scored');
     const judged = rules.filter((r) => kindOf(r.rule) === 'judged');
-    const ran = scoredRules.filter((r) => ['pass', 'warn', 'fail', 'n/a'].includes(r.status)).length + judged.filter((r) => ['pass', 'fail', 'n/a'].includes(r.status)).length;
+    const ran = scoredRules.filter((r) => ['pass', 'warn', 'fail', 'n/a'].includes(r.status)).length + judged.filter((r) => ['pass', 'fail'].includes(r.status)).length; // a question no run could answer is not assessed
     const counted = scoredRules.filter((r) => r.score !== undefined);
     const defined = scoredRules.length + judged.length + planned.length;
     const coverage = defined ? ran / defined : 0;

@@ -100,11 +100,11 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     if (probes) {
       Object.assign(desk.values, probes.values);
       for (const [id, e] of Object.entries(probes.errors)) { desk.errors[id] = e; delete desk.values[id]; }
-      desk.notes = [...(desk.notes ?? []), `Interaction probes pressed Tab, clicked controls, pressed Escape and submitted forms with invalid input${probes.blocked.length ? `; ${probes.blocked.length} request${probes.blocked.length === 1 ? '' : 's'} the page tried to send ${probes.blocked.length === 1 ? 'was' : 'were'} blocked` : ''}. Nothing was sent.`];
+      desk.notes = [...(desk.notes ?? []), `Interaction probes pressed Tab, clicked controls, pressed Escape and submitted forms with invalid input, each on a fresh copy of the page. While those copies loaded, only GET requests were let through; once loaded, they were cut off from the network, so nothing the probes did was sent${probes.blocked.length ? ` (${probes.blocked.length} request${probes.blocked.length === 1 ? '' : 's'} blocked)` : ''}.`];
     }
     if (opts.judge && desk.digest && shots[0].shot) {
-      // Error texts the form probe saw, for the question whether messages say how to fix the problem.
-      const seen = (probes?.values['h9.error-shown']?.evidence ?? []).flatMap((e) => [...e.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+      // The texts the form probe saw appear after an invalid submission, for the question whether they say how to fix it.
+      const seen = probes?.errorTexts ?? [];
       const j = await judge(desk.digest, shots[0].shot, seen, opts.judge === true ? {} : opts.judge);
       Object.assign(desk.values, j.values);
       Object.assign(desk.errors, j.errors);

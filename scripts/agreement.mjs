@@ -3,6 +3,7 @@
 // Writes validation/results.md and validation/results.json. Usage: node scripts/agreement.mjs
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { bootstrap, krippendorffAlpha, matchProblems, spearman } from './stats.mjs';
 
 const HEURISTICS = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'L'];
@@ -12,6 +13,9 @@ const PIN_DISTANCE = 48; // px on the same screenshot: two marks this close name
 const PRECISION_BAR = 0.9, MIN_PAGES = 30;
 
 export function analyse(raters, reports, metas) {
+  // A page counts for a rater only once they rated something on it; opening a page is not rating it.
+  const rated = (r, id) => Object.keys(r.pages[id]?.ratings ?? {}).length > 0;
+  raters = raters.map((r) => ({ ...r, pages: Object.fromEntries(Object.entries(r.pages).filter(([id]) => rated(r, id))) }));
   const ids = Object.keys(reports).filter((id) => raters.some((r) => r.pages[id]));
   const out = { raters: raters.map((r) => ({ name: r.rater, experience: r.experience, pages: Object.keys(r.pages).length })), pages: ids.length, heuristics: {}, raterProblems: {}, rules: {} };
   // 1. Experts with each other: ratings (Krippendorff's alpha, ordinal) and located problems (pairwise F1).
@@ -19,7 +23,7 @@ export function analyse(raters, reports, metas) {
     const units = ids.map((id) => raters.map((r) => r.pages[id]?.ratings?.[h] ?? null));
     const { alpha, n } = krippendorffAlpha(units, 'ordinal');
     const ci = bootstrap(units.length, (idx) => krippendorffAlpha(idx.map((i) => units[i]), 'ordinal').alpha, { reps: 500 });
-    out.heuristics[h] = { alpha, ci, pairable: n };
+    out.heuristics[h] = { alpha, ci, validReplicates: ci.valid, pairable: n };
   }
   const problems = (r, id) => (r.pages[id]?.problems ?? []).filter((p) => p.heuristic && p.severity !== null);
   const same = (a, b) => a.heuristic === b.heuristic && a.image === b.image && Math.hypot(a.x - b.x, a.y - b.y) <= PIN_DISTANCE;
@@ -39,7 +43,7 @@ export function analyse(raters, reports, metas) {
   for (const h of HEURISTICS) {
     for (const split of ['tune', 'test']) {
       const rows = ids.filter((id) => (split === 'test') === heldOut(metas[id].url)).map((id) => [reports[id].heuristics.find((x) => x.id === h)?.score, meanRating(id, h)]).filter(([a, b]) => a !== null && a !== undefined && b !== null);
-      out.heuristics[h][split] = rows.length >= 3 ? { spearman: spearman(rows.map((r) => r[0]), rows.map((r) => r[1])), pages: rows.length } : { pages: rows.length };
+      out.heuristics[h][split] = rows.length >= 10 ? { spearman: spearman(rows.map((r) => r[0]), rows.map((r) => r[1])), ci: bootstrap(rows.length, (idx) => spearman(idx.map((i) => rows[i][0]), idx.map((i) => rows[i][1])), { reps: 1000 }), pages: rows.length } : { pages: rows.length };
     }
   }
   const allRules = new Map();
@@ -61,15 +65,16 @@ export function markdown(r) {
   const f = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toFixed(d));
   return [`# Validation results`, '', `${r.raters.length} raters (${r.raters.map((x) => `${x.name}, ${x.experience ?? '?'} years`).join('; ')}), ${r.pages} pages.`, '',
     '## Experts with each other', '', '| Heuristic | Krippendorff alpha (ordinal) | 95% CI |', '|---|---|---|',
-    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${f(x.alpha)} | ${f(x.ci[0])} to ${f(x.ci[1])} |`), '',
+    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${Number.isNaN(x.alpha) ? 'no variation' : f(x.alpha)} | ${f(x.ci[0])} to ${f(x.ci[1])} |`), '',
     `Located problems, mean pairwise F1 between raters: ${f(r.raterProblems.meanF1)} (marks within ${PIN_DISTANCE}px under the same heuristic count as the same problem).`, '',
-    '## Tool against the experts', '', '| Heuristic | Spearman, tuning split | Spearman, held-out split |', '|---|---|---|',
-    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${f(x.tune?.spearman)} (${x.tune?.pages ?? 0}) | ${f(x.test?.spearman)} (${x.test?.pages ?? 0}) |`), '',
+    '## Tool against the experts', '', 'Spearman needs at least 10 pages in a split.', '', '| Heuristic | Spearman, tuning split | Spearman, held-out split (95% CI) |', '|---|---|---|',
+    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${f(x.tune?.spearman)} (${x.tune?.pages ?? 0}) | ${f(x.test?.spearman)}${x.test?.ci ? ` (${f(x.test.ci[0])} to ${f(x.test.ci[1])})` : ''} (${x.test?.pages ?? 0}) |`), '',
+    'Rule-level figures compare each rule with the experts\' judgement of its whole heuristic, so a problem another rule of the same heuristic catches counts against this one: read them as a lower bound until experts tag problems by checklist item.', '',
     `| Rule | Held-out precision | Held-out recall | Pages | Validated (precision ≥ ${PRECISION_BAR} on ≥ ${MIN_PAGES} pages) |`, '|---|---|---|---|---|',
     ...Object.entries(r.rules).sort((a, b) => a[0].localeCompare(b[0])).map(([id, x]) => `| ${id} | ${f(x.test.precision)} | ${f(x.test.recall)} | ${x.test.pages} | ${x.validated ? 'yes' : 'no'} |`), ''].join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = 'validation/ratings';
   const raters = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8'))) : [];
   if (raters.length < 2) { console.error('Put at least two ratings files in validation/ratings.'); process.exit(1); }

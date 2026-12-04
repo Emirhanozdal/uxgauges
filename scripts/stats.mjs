@@ -17,7 +17,8 @@ export function krippendorffAlpha(data, metric = 'ordinal') {
   }
   const nc = o.map((row) => row.reduce((a, b) => a + b, 0));
   const n = nc.reduce((a, b) => a + b, 0);
-  if (n <= 1 || k < 2) return { alpha: k < 2 ? 1 : NaN, n };
+  // Krippendorff: alpha is undefined when the data show no variation at all.
+  if (n <= 1 || k < 2) return { alpha: NaN, n };
   const delta = (c, d) => {
     if (metric === 'nominal') return c === d ? 0 : 1;
     if (metric === 'interval') return (values[c] - values[d]) ** 2;
@@ -35,7 +36,7 @@ export function krippendorffAlpha(data, metric = 'ordinal') {
   }
   dO /= n;
   dE /= n * (n - 1);
-  return { alpha: dE === 0 ? 1 : 1 - dO / dE, n };
+  return { alpha: dE === 0 ? NaN : 1 - dO / dE, n };
 }
 
 /** Spearman's rank correlation with average ranks for ties. */
@@ -70,7 +71,9 @@ export function bootstrap(n, stat, { reps = 2000, level = 0.95, seed = 1 } = {})
   }
   out.sort((a, b) => a - b);
   const q = (p) => out[Math.min(out.length - 1, Math.max(0, Math.floor(p * out.length)))];
-  return [q((1 - level) / 2), q(1 - (1 - level) / 2)];
+  const ci = out.length ? [q((1 - level) / 2), q(1 - (1 - level) / 2)] : [NaN, NaN];
+  ci.valid = out.length; // replicates that gave a number; fewer than reps means some resamples had no variation
+  return ci;
 }
 
 /** Greedy one-to-one matching of two problem lists; returns precision, recall and F1 of `a` against `b`. */

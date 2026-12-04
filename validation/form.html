@@ -70,7 +70,12 @@ let data = JSON.parse(localStorage.getItem(KEY) || '{"pages":{}}');
 let pages = [], files = new Map(), current = null, image = 'desktop';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const store = () => { data.rater = $('rater').value; data.experience = Number($('years').value) || null; localStorage.setItem(KEY, JSON.stringify(data)); $('status').textContent = 'kept in this browser ' + new Date().toLocaleTimeString(); };
+const store = () => {
+  data.rater = $('rater').value;
+  data.experience = $('years').value === '' ? null : Number($('years').value);
+  try { localStorage.setItem(KEY, JSON.stringify(data)); $('status').textContent = 'kept in this browser ' + new Date().toLocaleTimeString(); }
+  catch (e) { $('status').textContent = 'Could not keep your work in this browser (' + e.message + '). Save the ratings file now.'; }
+};
 const page = (id) => (data.pages[id] ??= { ratings: {}, problems: [], started: new Date().toISOString() });
 $('rater').value = data.rater || ''; $('years').value = data.experience ?? '';
 $('rater').oninput = store; $('years').oninput = store;
@@ -86,9 +91,21 @@ $('folder').onchange = async (e) => {
   pages = (await Promise.all(metas.map(async ([, f]) => JSON.parse(await f.text())))).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
   list(); if (pages.length) open(pages[0].id);
 };
-$('load').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; data = JSON.parse(await f.text()); $('rater').value = data.rater || ''; $('years').value = data.experience ?? ''; store(); list(); if (current) open(current); };
+$('load').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let next;
+  try { next = JSON.parse(await f.text()); } catch { alert('That file is not a ratings file.'); return; }
+  if (!next || typeof next.pages !== 'object' || Array.isArray(next.pages)) { alert('That file is not a ratings file from this form.'); return; }
+  const mine = Object.keys(data.pages || {}).length;
+  if (mine && !confirm(`Replace the ${mine} pages kept in this browser with the ${Object.keys(next.pages).length} pages in ${f.name}? A copy of the current work is kept as a backup in this browser.`)) return;
+  try { localStorage.setItem(KEY + '-backup-' + Date.now(), JSON.stringify(data)); } catch {}
+  data = next; $('rater').value = data.rater || ''; $('years').value = data.experience ?? ''; store(); list(); if (current) open(current);
+};
 $('save').onclick = () => {
   store();
+  const open_ = Object.values(data.pages).reduce((t, p) => t + p.problems.filter((q) => !q.heuristic || q.severity === null).length, 0);
+  if (open_ && !confirm(`${open_} marked problem${open_ === 1 ? ' has' : 's have'} no heuristic or severity yet and will not be counted. Save anyway?`)) return;
   const blob = new Blob([JSON.stringify({ ...data, saved: new Date().toISOString(), form: 1 }, null, 1)], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `ratings-${(data.rater || 'rater').replace(/\W+/g, '-')}.json` });
   a.click();
@@ -115,7 +132,8 @@ async function open(id) {
   view.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { image = b.dataset.k; open(id); }));
   if (!f) { view.insertAdjacentHTML('beforeend', '<p class="muted">This picture is missing from the folder.</p>'); side(id); return; }
   const wrap = document.createElement('div'); wrap.className = 'shot';
-  const img = new Image(); img.src = URL.createObjectURL(f); wrap.append(img); view.append(wrap);
+  if (window.__lbxShot) URL.revokeObjectURL(window.__lbxShot);
+  const img = new Image(); img.src = window.__lbxShot = URL.createObjectURL(f); wrap.append(img); view.append(wrap);
   img.onload = () => pins(id, wrap, img);
   wrap.onclick = (e) => {
     const r = img.getBoundingClientRect();
@@ -141,7 +159,7 @@ function side(id) {
   s.innerHTML = `<h2>How well does the page do?</h2><p class="muted">1 severe problems · 7 no problems. Judge from what you see; leave a heuristic empty only if it cannot be judged from this page.</p>` +
     H.map(([k, name]) => `<div class="h"><div class="name">${k} ${name}</div><div class="scale">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="${k}" value="${v}" ${pg.ratings[k] === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></div>`).join('') +
     `<h2 style="margin-top:16px">Problems (${pg.problems.length})</h2><p class="muted">Click the screenshot where a problem is, then describe it here.</p>` +
-    pg.problems.map((p, i) => `<div class="problem" data-i="${i}"><div class="row"><b>${i + 1}</b><span class="muted">${p.image} at ${p.x}, ${p.y}</span><button data-del="${i}" style="margin-left:auto">Remove</button></div>
+    pg.problems.map((p, i) => `<div class="problem" data-i="${i}"><div class="row"><b>${i + 1}</b><span class="muted">${esc(p.image)} at ${Number(p.x)}, ${Number(p.y)}</span><button data-del="${i}" style="margin-left:auto">Remove</button></div>
       <div class="row"><select data-f="heuristic"><option value="">Heuristic…</option>${H.map(([k]) => `<option ${p.heuristic === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
       <select data-f="severity"><option value="">Severity…</option>${SEVERITY.map((t, v) => `<option value="${v}" ${p.severity === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <textarea data-f="note" rows="2" placeholder="What is wrong, in one or two sentences">${esc(p.note)}</textarea></div>`).join('');

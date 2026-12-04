@@ -11,6 +11,10 @@ npx -y layerbench-ux http://localhost:3000 --json --out ux.json
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
 
+Options: `--json`, `--out file`, `--desktop-only`, `--no-probes` (skip the interaction probes), `--judge` (answer the
+judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API
+credit), `--runs N` (judged runs, default 5).
+
 ## What a report contains
 
 For each heuristic:
@@ -31,16 +35,31 @@ Rules have one of five bases, shown next to each:
 | reference | The literature gives a direction (less is better) but no number; thresholds are the 25th and 90th percentile of a reference set of pages |
 | descriptive | Reported with no score, because the literature gives neither a direction nor a threshold |
 
-The page is measured at 1440×900 and at 390×844. Accessibility checks that feed the scores (contrast, target size,
-zoom, page language, bypass blocks) come from [axe-core](https://github.com/dequelabs/axe-core); its other WCAG
-violations are listed separately. The visual clutter and colourfulness measures follow the definitions in
-[Aalto Interface Metrics](https://github.com/aalto-ui/aim).
+Each rule is measured in one of five ways:
+
+- **DOM**: the rendered page and its computed styles, read inside the page.
+- **axe-core**: contrast, target size, zoom, page language and bypass blocks come from
+  [axe-core](https://github.com/dequelabs/axe-core); its other WCAG violations are listed separately.
+- **Pixels**: contour density, colourfulness, feature congestion and subband entropy of the first screen, computed by
+  a Rust module compiled to WebAssembly (`pixels/`). It follows [Aalto Interface Metrics](https://github.com/aalto-ui/aim)
+  and is tested against AIM's own Python code: contour density matches exactly, the others to the ninth decimal
+  (`scripts/aim-check.sh`, `pixels/tests`).
+- **Probes**: the CLI presses Tab, clicks toggles and menus, presses Escape and submits forms with invalid input, with
+  every outgoing request blocked so nothing is sent. What they do and never do: `docs/probe-safety.md`.
+- **Judged**: eight yes/no questions no measurement settles (is the wording the visitor's, is everything on the first
+  screen relevant) answered by Claude from a screenshot and the page's text, five times. The report shows the majority
+  answer and how many runs agreed; below 80% agreement the answer is marked unstable. Judged answers count towards
+  coverage but never change the score.
+
+The page is measured at 1440×900 and at 390×844.
 
 ## Limits
 
 - **Not validated yet.** No rule has been compared with expert evaluators. Scores are a structured, repeatable
-  checklist, not a usability verdict. A validation study is planned; its protocol and results will be published here.
-- H9 (error recovery) needs interaction probes and is not measured in this version.
+  checklist, not a usability verdict. The validation study's protocol, page list, rating form and analysis are in
+  `docs/validation-study.md` and `validation/`; results will be published here.
+- Some sites show automated browsers a bot check instead of the page. The audit recognises this and declines to measure
+  rather than describing the wall; measure such pages from a browser where they load.
 - The page is read once, signed out, at first load. Cookie notices and popups are measured as a first-time visitor sees them.
 - Some rules read English and Turkish wording, with partial German, French and Spanish coverage (help links, generic
   link text, required-field markers).
@@ -60,6 +79,12 @@ call `window.__layerbenchUx.measure('desktop', { shot })`, where `shot` is an op
 
 `skill/SKILL.md` tells a coding agent how to run the CLI and how to write a review from the report without blurring
 measured findings and its own judgement.
+
+## Building
+
+`npm run build` compiles the Rust pixel module (needs `cargo` with the `wasm32-unknown-unknown` target and
+`wasm-bindgen-cli`), bundles the TypeScript and writes type declarations. `npm test` runs the rule, probe, judge and
+statistics tests; `cd pixels && cargo test --release` checks the pixel module against AIM.
 
 ## Licence
 

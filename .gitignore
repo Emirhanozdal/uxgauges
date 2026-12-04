@@ -5,3 +5,5 @@ dist
 src/gen-pixels
 pixels/target
 dist-pixels
+validation/snapshots
+validation/ratings

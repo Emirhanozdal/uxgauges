@@ -2,6 +2,8 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { krippendorffAlpha, spearman, matchProblems } from './stats.mjs';
+import { analyse, markdown } from './agreement.mjs';
 import { audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
 
 let failed = 0;
@@ -16,6 +18,34 @@ check('score: halfway warns', () => { const r = scoreRule(rule, m(0.3)); assert.
 check('score: null is n/a', () => assert.equal(scoreRule(rule, m(null)).status, 'n/a'));
 check('catalogue: unique ids', () => assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length));
 check('catalogue: every rule has a source', () => assert.ok(RULES.every((r) => r.source.length > 10)));
+
+// agreement statistics against Krippendorff (2011)'s worked example: nominal .743, ordinal .815, interval .849
+{
+  const A = [1, 2, 3, 3, 2, 1, 4, 1, 2, null, null, null], B = [1, 2, 3, 3, 2, 2, 4, 1, 2, 5, null, 3], C = [null, 3, 3, 3, 2, 3, 4, 2, 2, 5, 1, null], D = [1, 2, 3, 3, 2, 4, 4, 1, 2, 5, 1, null];
+  const units = A.map((_, i) => [A[i], B[i], C[i], D[i]]);
+  for (const [m, want] of [['nominal', 0.743], ['ordinal', 0.815], ['interval', 0.849]]) check(`alpha ${m} = ${want}`, () => assert.equal(Number(krippendorffAlpha(units, m).alpha.toFixed(3)), want));
+  check('spearman of a perfect order is 1', () => assert.equal(spearman([1, 2, 3], [10, 20, 30]), 1));
+  check('problem matching is one-to-one', () => assert.equal(matchProblems([1, 1], [1], (a, b) => a === b).tp, 1));
+}
+
+// the study analysis end to end on made-up data: raters who agree, a tool rule that tracks them
+{
+  const ids = Array.from({ length: 40 }, (_, i) => `p${i}`);
+  const bad = (i) => i % 3 === 0;
+  const rater = (name, noise) => ({ rater: name, experience: 5, pages: Object.fromEntries(ids.map((id, i) => [id, {
+    ratings: { H4: (bad(i) ? 2 : 6) + (noise === 2 && i % 5 === 0 ? 1 : 0) },
+    problems: bad(i) ? [{ image: 'desktop', x: 100 + noise * 10, y: 200, heuristic: 'H4', severity: 3, note: '' }] : [],
+  }])) });
+  const raters = [rater('a', 0), rater('b', 1), rater('c', 2)];
+  const reports = Object.fromEntries(ids.map((id, i) => [id, { heuristics: [{ id: 'H4', score: bad(i) ? 40 : 90, rules: [{ rule: { id: 'h4.x', heuristic: 'H4' }, status: bad(i) ? 'fail' : 'pass' }] }] }]));
+  const metas = Object.fromEntries(ids.map((id, i) => [id, { url: `https://site${i}.example/` }]));
+  const r = analyse(raters, reports, metas);
+  check('study: agreeing raters give a high alpha', () => assert.ok(r.heuristics.H4.alpha > 0.8, String(r.heuristics.H4.alpha)));
+  check('study: nearby marks match between raters', () => assert.ok(r.raterProblems.meanF1 > 0.99, String(r.raterProblems.meanF1)));
+  check('study: a rule that tracks the experts has full precision', () => { const t = r.rules['h4.x']; assert.equal(t.tune.precision ?? t.test.precision, 1); });
+  check('study: the held-out split is about 30% of sites', () => { const n = r.rules['h4.x'].test.pages; assert.ok(n >= 6 && n <= 20, String(n)); });
+  check('study: results render as Markdown', () => assert.ok(/Krippendorff/.test(markdown(r))));
+}
 
 // judged rules, with a stand-in client: aggregation, agreement, cannot-tell, a failed run, and the report
 {

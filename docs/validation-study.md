@@ -2,16 +2,20 @@
 
 Status: draft, not yet registered. Catalogue version under test: 0.1.x.
 
+Tools: `validation/pages.csv` (152 pages: 8 page types, 42% Turkish), `scripts/freeze.mjs` (snapshots and the tool's
+report on the same load), `validation/form.html` (offline rating form; never opens the tool's report),
+`scripts/agreement.mjs` (the analysis below; its statistics are checked against Krippendorff 2011's worked example).
+
 The question: how often does each rule agree with independent expert evaluators, compared with how often the experts
 agree with each other? Until this study reports, every rule ships as unvalidated and reports say so.
 
 ## 1. Pages
 
-- 150 pages, stratified: marketing home pages, e-commerce listings and product pages, checkout and sign-up forms,
+- 150 pages (the list has 152, so a few that no longer load can be dropped), stratified: marketing home pages, e-commerce listings and product pages, checkout and sign-up forms,
   SaaS dashboards (public demos), documentation, news, government services. At least one third in Turkish, the rest in
   English.
-- Each page is frozen before rating: an MHTML snapshot plus the exact measurement report for that snapshot, at
-  1440×900 and 390×844. Experts and the tool see the same state.
+- Each page is frozen before rating: an MHTML snapshot, screenshots at 1440×900 (first screen and whole page) and
+  390×844, and the tool's report from the same load. Experts and the tool see the same state.
 - Third-party screenshots are not redistributed. The published dataset holds URLs, snapshot dates, derived values and
   labels.
 - A held-out split (30%, chosen by domain before any labels are seen) is used only for the final figures, so rules
@@ -28,23 +32,24 @@ agree with each other? Until this study reports, every rule ships as unvalidated
 For each of Nielsen's 10 heuristics and legibility:
 
 1. A compliance rating from 1 (severe problems) to 7 (no problems).
-2. Each problem found: the element (selector or a box on the snapshot), a one-line description, the heuristic, and a
-   severity from 0 to 4 on Nielsen's scale.
+2. Each problem found: a mark on the screenshot where it is, the heuristic, a severity from 0 to 4 on Nielsen's scale,
+   and a one- or two-sentence description.
 
 Raters do not see the tool's output.
 
 ## 4. Ceilings first
 
 - Inter-rater agreement on compliance ratings: Krippendorff's alpha (ordinal), per heuristic.
-- Agreement on problems: two problems match when they name the same element (same selector, or box overlap of at
-  least 0.5) and the same heuristic. Pairwise F1 between raters gives the ceiling for problem detection.
+- Agreement on problems: two problems match when they sit under the same heuristic on the same screenshot with marks
+  within 48 px of each other. Pairwise F1 between raters gives the ceiling for problem detection.
 
 Tool figures are read against these ceilings, not against 100%.
 
 ## 5. Tool figures
 
-- Per scored rule: precision and recall of its failing elements against problems at least two raters reported, with a
-  confusion matrix and bootstrap 95% intervals.
+- Per scored rule, per page where it applies: the rule flags the page when it fails or warns; the experts flag it when
+  at least two raters marked a problem of severity 2 or more under the rule's heuristic. Precision and recall of the
+  rule's flags against the experts'.
 - A rule is marked validated when its precision is at least 0.9 on at least 30 pages where it applies, in the
   held-out split. Rules below that stay in the report as advisory and do not count towards a heuristic's score.
 - Per heuristic: Spearman correlation and alpha between the tool's score and the mean expert rating.

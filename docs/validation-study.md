@@ -11,7 +11,8 @@ agree with each other? Until this study reports, every rule ships as unvalidated
 
 ## 1. Pages
 
-- 150 pages (the list has 152, so a few that no longer load can be dropped), stratified: marketing home pages, e-commerce listings and product pages, checkout and sign-up forms,
+- 150 pages (the list has 152, so a few that no longer load can be dropped), stratified:
+  marketing home pages, e-commerce listings and product pages, checkout and sign-up forms,
   SaaS dashboards (public demos), documentation, news, government services. At least one third in Turkish, the rest in
   English.
 - Each page is frozen before rating: an MHTML snapshot, screenshots at 1440×900 (first screen and whole page) and
@@ -54,8 +55,9 @@ Tool figures are read against these ceilings, not against 100%.
   held-out split. Rules below that stay in the report as advisory and do not count towards a heuristic's score.
 - Per heuristic: Spearman correlation and alpha between the tool's score and the mean expert rating.
 - Determinism: each page measured five times from the same snapshot; measured rules must give identical values.
-- Judged items (added in a later version): five runs per item at fixed settings, Fleiss' kappa across runs; items below
-  0.6 are reported as unstable.
+- Judged items: five runs per item at fixed settings; the tool already reports per-item agreement and marks items below
+  80% agreement as unstable. The study adds Fleiss' kappa across runs over all pages, and the judged answers' precision
+  and recall against the experts, like the scored rules'.
 
 ## 6. Registration and release
 

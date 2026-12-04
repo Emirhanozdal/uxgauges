@@ -73,7 +73,10 @@ console.log(toMarkdown(report));
 ```
 
 `layerbench-ux/page.js` is the measuring script on its own. Evaluate it in any page (with axe-core loaded first) and
-call `window.__layerbenchUx.measure('desktop', { shot })`, where `shot` is an optional screenshot data URL.
+call `window.__layerbenchUx.measure('desktop')`. For the pixel rules, take a PNG screenshot of the same screen and pass
+it to `analyzePng(png, cssWidth, wasmUrl)` from `layerbench-ux/pixels` (ship `layerbench-ux/pixels_bg.wasm` with your
+page), then merge `pixelValues(result)` into the measurement before `buildReport` from `layerbench-ux/report`. Run the
+WebAssembly in a page you control: a site's Content-Security-Policy may forbid it.
 
 ## Agent skill
 

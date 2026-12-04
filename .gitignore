@@ -2,3 +2,6 @@ node_modules
 dist
 *.log
 .omc
+src/gen-pixels
+pixels/target
+dist-pixels

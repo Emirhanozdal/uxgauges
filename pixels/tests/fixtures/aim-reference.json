@@ -1,0 +1,26 @@
+{
+ "good": {
+  "contour_density": 0.006222993827160494,
+  "colourfulness": 4.930985471367797,
+  "feature_congestion": 1.86539103094363,
+  "subband_entropy": 0.7267031725407207
+ },
+ "probes": {
+  "contour_density": 0.004787808641975309,
+  "colourfulness": 3.709059892394517,
+  "feature_congestion": 1.6619105436783392,
+  "subband_entropy": 0.48514148006719154
+ },
+ "review": {
+  "contour_density": 0.02280653785393122,
+  "colourfulness": 0.0,
+  "feature_congestion": 3.0941149572098112,
+  "subband_entropy": 1.4540373392939063
+ },
+ "synthetic": {
+  "contour_density": 0.07746875,
+  "colourfulness": 78.53043079735701,
+  "feature_congestion": 9.149840251571737,
+  "subband_entropy": 3.1499597644014408
+ }
+}

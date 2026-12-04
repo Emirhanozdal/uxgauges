@@ -48,7 +48,17 @@ try {
   check('review: prose "undefined behavior" and "Nan" are not raw values', () => assert.equal(r['h2.raw-values'].value, 0, r['h2.raw-values'].evidence.join(' | ')));
   check('review: input buttons count as buttons', () => assert.ok(r['h4.button-styles'].status !== 'n/a', r['h4.button-styles'].status));
   check('review: a transitioned focus ring is seen', () => assert.ok(!r['h1.focus-visible'].evidence.some((e) => /Focus me/.test(e)), r['h1.focus-visible'].evidence.join(' | ')));
-  check('H9 reported as not measured', () => assert.equal(bad.heuristics.find((h) => h.id === 'H9').score, null));
+  // Probes against a page with known behaviour.
+  const pr = byId(await audit(base + 'probes.html', { settle: 300, mobile: false }));
+  const show = (id) => `${pr[id].status} ${pr[id].value} ${pr[id].error ?? ''} | ${pr[id].evidence.join(' | ')}`;
+  check('probe: response time sees the fast toggle and the slow one', () => { assert.ok(/Details.*changed after \d+ ms/.test(show('h1.response-time')), show('h1.response-time')); assert.ok(/Slow toggle.*changed after [5-9]\d\d ms/.test(show('h1.response-time')), show('h1.response-time')); });
+  check('probe: Escape closes the menu and not the share dialog', () => { assert.equal(pr['h3.escape'].value, 0.5, show('h3.escape')); });
+  check('probe: focus returns to the menu button', () => assert.equal(pr['h3.focus-return'].value, 1, show('h3.focus-return')));
+  check('probe: tabindex=1 makes the order jump', () => assert.ok(pr['h7.tab-order'].value > 0, show('h7.tab-order')));
+  check('probe: both forms show an error', () => assert.equal(pr['h9.error-shown'].value, 1, show('h9.error-shown')));
+  check('probe: only the good form places its error by the field', () => assert.equal(pr['h9.error-placed'].value, 0.5, show('h9.error-placed')));
+  check('probe: the bad form loses what was typed', () => assert.equal(pr['h9.error-kept'].value, 0.5, show('h9.error-kept')));
+  check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
 } finally { server.close(); }
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

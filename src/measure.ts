@@ -2,7 +2,6 @@
 // Nothing here sends a request or submits anything. It moves keyboard focus through up to 40 controls (which fires their
 // focus and blur handlers) and scrolls to the top; focus and scroll position are put back at the end.
 import { RULES } from './catalog';
-import { colourfulness, contourDensity, readShot } from './pixels';
 
 export interface Raw {
   value: number;
@@ -14,11 +13,9 @@ export interface Raw {
 /** null: the rule does not apply to this page (no forms, no navigation). */
 export type Measured = Record<string, Raw | null>;
 export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
-export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string }
-export interface MeasureOptions {
-  /** A screenshot of the viewport as a data URL, for the pixel metrics. Without it they are skipped. */
-  shot?: string;
-}
+export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[] }
+/** Reserved. Pixel metrics are computed by the host from a screenshot (pixels-node.ts, pixels-web.ts), not in the page. */
+export type MeasureOptions = Record<string, never>;
 
 interface AxeNode { target: unknown[]; failureSummary?: string; html: string }
 interface AxeRule { id: string; impact?: string | null; help: string; nodes: AxeNode[] }
@@ -28,7 +25,7 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 type Rgba = [number, number, number, number];
 
-export async function measure(at: 'desktop' | 'mobile', opts: MeasureOptions = {}): Promise<Measurement> {
+export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = {}): Promise<Measurement> {
   const t0 = performance.now();
   // axe-core runs first and on the untouched page; the caller injects it.
   let axe: AxeResults | null = null, axeError = '';
@@ -36,8 +33,6 @@ export async function measure(at: 'desktop' | 'mobile', opts: MeasureOptions = {
     try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true } }, elementRef: false }); }
     catch (e) { axeError = e instanceof Error ? e.message : String(e); }
   } else axeError = 'axe-core is not loaded in the page';
-  let shotError = '';
-  const shot = opts.shot ? await readShot(opts.shot).catch((e) => { shotError = `the screenshot could not be read: ${e instanceof Error ? e.message : String(e)}`; return null; }) : null;
   const sx = scrollX, sy = scrollY;
   scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   const W = innerWidth, H = innerHeight;
@@ -153,10 +148,8 @@ export async function measure(at: 'desktop' | 'mobile', opts: MeasureOptions = {
   const values: Measured = {};
   const errors: Record<string, string> = {};
   const want = new Set(RULES.filter((r) => r.at === at).map((r) => r.id));
-  const pixelRules = new Set(RULES.filter((r) => r.method === 'pixels').map((r) => r.id));
   const rule = (id: string, fn: () => Raw | null) => {
     if (!want.has(id)) return;
-    if (pixelRules.has(id) && !shot) { if (shotError) errors[id] = shotError; return; } // no picture: skipped, not "does not apply"
     try { values[id] = fn(); } catch (e) { errors[id] = e instanceof Error ? e.message : String(e); }
   };
   const share = (bad: number, total: number) => (total ? bad / total : 0);
@@ -509,16 +502,6 @@ export async function measure(at: 'desktop' | 'mobile', opts: MeasureOptions = {
   rule('h8.fold-elements', () => {
     const n = foldText.length + foldMedia.length + foldControls.length;
     return { value: n, evidence: [`${foldText.length} text blocks, ${foldMedia.length} images or media, ${foldControls.length} controls in the first ${W}×${H}px`] };
-  });
-  rule('h8.contour-density', () => {
-    if (!shot) return null;
-    const v = contourDensity(shot, at === 'mobile' ? [50, 50] : [28.05, 68.85]);
-    return { value: Math.round(v * 10000) / 10000, evidence: [`${(v * 100).toFixed(1)}% of first-screen pixels lie on a contour`] };
-  });
-  rule('h8.colourfulness', () => {
-    if (!shot) return null;
-    const v = colourfulness(shot);
-    return { value: Math.round(v * 10) / 10, evidence: [`Hasler and Süsstrunk colourfulness ${v.toFixed(1)} (about 15 is slightly colourful, 33 moderately, 59 highly)`] };
   });
   rule('h8.whitespace', () => {
     const cols = 96, rows = 60, cw = W / cols, ch = H / rows;

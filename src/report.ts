@@ -28,7 +28,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
   if (!m) return { rule, status: 'skipped', evidence: [`the ${rule.at} viewport was not measured`] };
   if (m.errors[rule.id]) return { rule, status: 'error', evidence: [], error: m.errors[rule.id] };
-  if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : 'not measured'] };
+  if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : rule.method === 'probe' ? 'interaction probes run only from the CLI and MCP server' : 'not measured'] };
   const raw = m.values[rule.id];
   if (!raw) return { rule, status: 'n/a', evidence: [] };
   if (kindOf(rule) === 'descriptive') return { rule, status: 'info', value: raw.value, n: raw.n, evidence: raw.evidence };
@@ -54,6 +54,7 @@ export function buildReport(measured: Measurement[], tool = 'layerbench-ux'): Re
   const notes: string[] = [];
   const desk = by('desktop');
   if (desk && (desk.width !== 1440 || desk.height !== 900)) notes.push(`Measured at ${desk.width}×${desk.height}, not the reference 1440×900: first-screen counts and pixel measures are not comparable with the reference thresholds.`);
+  for (const m of measured) notes.push(...(m.notes ?? []));
   if (!VALIDATED) notes.push('Unvalidated: thresholds come from the sources cited with each rule; agreement with expert evaluators has not been measured yet. Read scores as a structured checklist, not as a usability verdict.');
   return {
     tool, catalog: CATALOG_VERSION, validated: VALIDATED, url: first?.url ?? '', title: first?.title ?? '', at: new Date().toISOString(),

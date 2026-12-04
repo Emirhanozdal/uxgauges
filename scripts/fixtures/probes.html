@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Probes · Example</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style> body { font: 16px/1.5 Arial; margin: 0; padding: 16px; } button, input { min-height: 32px; margin: 4px; } .err { color: #b00; } [hidden] { display: none; } .top { position: absolute; top: 2000px; } </style></head>
+<body><main>
+<h1>Probes</h1>
+<button id="fast" aria-expanded="false" aria-controls="fastPanel" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); document.getElementById('fastPanel').hidden = !document.getElementById('fastPanel').hidden">Details</button>
+<div id="fastPanel" hidden><p>More details here.</p></div>
+<button id="slow" aria-expanded="false" onclick="const b = this; setTimeout(() => b.setAttribute('aria-expanded', 'true'), 600)">Slow toggle</button>
+
+<button id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+<ul id="menu" role="menu" hidden><li role="menuitem"><a href="#a">One</a></li></ul>
+<button id="stuckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="stuck">Share</button>
+<div id="stuck" role="dialog" hidden><p>Share this page</p><button>Copy</button></div>
+
+<form id="good" novalidate>
+  <label for="e1">Email</label><input id="e1" name="email" type="email" required aria-describedby="e1err">
+  <span id="e1err" class="err"></span>
+  <label for="n1">Name</label><input id="n1" name="name" type="text">
+  <button>Send</button>
+</form>
+<form id="bad" novalidate>
+  <label for="e2">Email</label><input id="e2" name="email" type="email" required>
+  <label for="n2">Company</label><input id="n2" name="company" type="text">
+  <button>Join</button>
+</form>
+<p class="top" id="topErr"></p>
+<a href="#x" tabindex="1">Jumps first</a>
+</main>
+<script>
+const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+menuBtn.onclick = () => { const open = menu.hidden; menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('a').focus(); };
+menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); } });
+const stuckBtn = document.getElementById('stuckBtn'), stuck = document.getElementById('stuck');
+stuckBtn.onclick = () => { stuck.hidden = false; stuckBtn.setAttribute('aria-expanded', 'true'); };
+document.getElementById('good').onsubmit = (e) => { e.preventDefault(); const f = document.getElementById('e1'); if (!f.validity.valid) { f.setAttribute('aria-invalid', 'true'); document.getElementById('e1err').textContent = 'Enter an email address like name@example.com'; } };
+document.getElementById('bad').onsubmit = (e) => { e.preventDefault(); fetch('/api/join', { method: 'POST', body: 'x' }).catch(() => {}); document.getElementById('topErr').textContent = 'Something went wrong'; e.target.reset(); };
+</script>
+</body></html>

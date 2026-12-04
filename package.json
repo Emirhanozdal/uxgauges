@@ -4,15 +4,35 @@
   "description": "Measures a web page against Nielsen's 10 usability heuristics with cited, evidence-backed rules, and reports how much of each heuristic was assessed.",
   "type": "module",
   "license": "MIT",
-  "bin": { "layerbench-ux": "dist/cli.mjs" },
+  "bin": {
+    "layerbench-ux": "dist/cli.mjs"
+  },
   "exports": {
-    ".": { "types": "./dist/types/index.d.ts", "default": "./dist/index.mjs" },
-    "./report": { "types": "./dist/types/report.d.ts", "default": "./dist/report.mjs" },
-    "./page.js": "./dist/page.js"
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./report": {
+      "types": "./dist/types/report.d.ts",
+      "default": "./dist/report.mjs"
+    },
+    "./page.js": "./dist/page.js",
+    "./pixels": {
+      "types": "./dist/types/pixels-web.d.ts",
+      "default": "./dist/pixels.mjs"
+    },
+    "./pixels_bg.wasm": "./dist/pixels_bg.wasm"
   },
   "types": "./dist/types/index.d.ts",
-  "files": ["dist", "skill", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node build.mjs && tsc -p tsconfig.build.json",
     "check": "tsc --noEmit",

@@ -19,8 +19,8 @@ export type Basis = 'standard' | 'research' | 'guideline' | 'reference' | 'provi
  * - descriptive: the value is reported, with no score, because the literature gives no direction or threshold for it.
  */
 export type Kind = 'scored' | 'descriptive';
-/** Where the value comes from: the DOM and computed styles, axe-core, or pixels of a screenshot. */
-export type Method = 'dom' | 'axe' | 'pixels';
+/** Where the value comes from: the DOM and computed styles, axe-core, pixels of a screenshot, or an interaction probe (CLI and MCP only). */
+export type Method = 'dom' | 'axe' | 'pixels' | 'probe';
 
 export interface Rule {
   id: string;
@@ -65,7 +65,9 @@ export const RULES: Rule[] = [
   // H1
   r({ id: 'h1.page-title', heuristic: 'H1', title: 'Page title says where the visitor is', measures: 'The document title exists and is not a placeholder or only the host name (1 = yes, 0.5 = generic, 0 = missing).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'WCAG 2.2 SC 2.4.2 Page Titled', at: 'desktop' }),
   r({ id: 'h1.current-location', heuristic: 'H1', title: 'Navigation marks the current page', measures: 'Of the navigation links that point at this page, whether one is marked with aria-current or a style its siblings lack (1 = marked).', unit: 'score', good: 1, bad: 0, basis: 'guideline', source: 'WAI-ARIA 1.2 aria-current; Nielsen Norman Group, navigation "you are here" indicators', at: 'desktop' }),
-  r({ id: 'h1.focus-visible', heuristic: 'H1', title: 'Keyboard focus is visible', measures: 'Share of focusable controls whose outline, shadow, border, background or text changes when they receive focus.', unit: 'share', good: 0.95, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 2.4.7 Focus Visible', at: 'desktop' }),
+  r({ id: 'h1.focus-visible', heuristic: 'H1', title: 'Keyboard focus is visible', measures: 'Share of focusable controls whose outline, shadow, border, background or text changes when they receive focus: reached with the Tab key in the CLI and MCP server, focused by script in the panel.', unit: 'share', good: 0.95, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 2.4.7 Focus Visible', at: 'desktop' }),
+
+  r({ id: 'h1.response-time', heuristic: 'H1', title: 'Controls react at once', measures: 'Share of clicked controls (toggles, tabs, menus; never links, submit buttons or anything that deletes, pays or signs out) after which the page changes within 0.1 s.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: 0.1 s feels instantaneous (after Miller 1968)', at: 'desktop', method: 'probe' }),
 
   // H2
   r({ id: 'h2.raw-values', heuristic: 'H2', title: 'No raw program values in the interface', measures: 'Visible text that is "undefined", "NaN", "[object Object]", an unfilled {{template}} or lorem ipsum.', unit: 'count', good: 0, bad: 1, basis: 'guideline', source: 'Nielsen (1994), heuristic 2: speak the users\' language', at: 'desktop' }),
@@ -76,6 +78,9 @@ export const RULES: Rule[] = [
   r({ id: 'h3.dialog-close', heuristic: 'H3', title: 'Open dialogs can be closed', measures: 'Share of dialogs and large overlays open on load that contain a close or decline control.', unit: 'share', good: 1, bad: 0, basis: 'guideline', source: 'WAI-ARIA Authoring Practices, dialog pattern; Nielsen (1994), heuristic 3: clearly marked emergency exit', at: 'desktop' }),
   r({ id: 'h3.new-window', heuristic: 'H3', title: 'Own pages open in the same tab', measures: 'Share of links to the same site that open a new tab or window without saying so.', unit: 'share', good: 0.02, bad: 0.2, basis: 'standard', source: 'WCAG 2.2 technique G201 (advisory); SC 3.2.5 Change on Request', at: 'desktop' }),
   r({ id: 'h3.autoplay-sound', heuristic: 'H3', title: 'No sound plays by itself', measures: 'Audio or video elements playing with sound on load.', unit: 'count', good: 0, bad: 1, basis: 'standard', source: 'WCAG 2.2 SC 1.4.2 Audio Control', at: 'desktop' }),
+
+  r({ id: 'h3.escape', heuristic: 'H3', title: 'Escape closes what opened', measures: 'Share of menus, dialogs and popups opened by a click that close when Escape is pressed.', unit: 'share', good: 0.9, bad: 0.5, basis: 'guideline', source: 'WAI-ARIA Authoring Practices: dialog, menu button and listbox patterns (Escape closes)', at: 'desktop', method: 'probe' }),
+  r({ id: 'h3.focus-return', heuristic: 'H3', title: 'Focus returns after closing', measures: 'Share of those closed with Escape after which keyboard focus is back on the control that opened them.', unit: 'share', good: 0.9, bad: 0.5, basis: 'guideline', source: 'WAI-ARIA Authoring Practices, dialog pattern; WCAG 2.2 SC 2.4.3 Focus Order', at: 'desktop', method: 'probe' }),
 
   // H4
   r({ id: 'h4.font-families', heuristic: 'H4', title: 'Few typefaces', measures: 'Typefaces that set at least 2% of the visible text, icon fonts excluded.', unit: 'count', good: 2, bad: 5, basis: 'guideline', source: 'Typographic practice: one or two families per interface (Material Design 3 type scale; Apple Human Interface Guidelines)', at: 'desktop' }),
@@ -108,9 +113,13 @@ export const RULES: Rule[] = [
   r({ id: 'h7.pointer-only', heuristic: 'H7', title: 'Clickable things work with a keyboard', measures: 'Share of clickable-looking elements (pointer cursor) that cannot receive keyboard focus.', unit: 'share', good: 0, bad: 0.1, basis: 'standard', source: 'WCAG 2.2 SC 2.1.1 Keyboard', at: 'desktop' }),
   r({ id: 'h7.zoom', heuristic: 'H7', title: 'Zoom is allowed', measures: 'The viewport meta tag allows pinch zoom to at least 200% (axe-core meta-viewport; 1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'WCAG 2.2 SC 1.4.4 Resize Text', at: 'mobile', method: 'axe' }),
 
+  r({ id: 'h7.tab-order', heuristic: 'H7', title: 'Keyboard order follows the page', measures: 'Share of Tab presses (up to 40) that jump back up the page; a keyboard trap counts as a full failure.', unit: 'share', good: 0.05, bad: 0.25, basis: 'standard', source: 'WCAG 2.2 SC 2.4.3 Focus Order and SC 2.1.2 No Keyboard Trap', at: 'desktop', method: 'probe' }),
+
   // H8
   r({ id: 'h8.fold-elements', heuristic: 'H8', title: 'First screen is not crowded', measures: 'Visible text blocks, images and controls on the first desktop screen.', unit: 'count', good: 26, bad: 104, basis: 'reference', source: 'Direction: visual complexity slows visual search (Baughan et al., CHI 2020) and lowers first-impression appeal (Reinecke et al., CHI 2013). Thresholds: Reference set of 82 pages, December 2026 (reference/): pass at the 25th percentile, fail at the 90th', at: 'desktop' }),
-  r({ id: 'h8.contour-density', heuristic: 'H8', title: 'Low visual clutter', measures: 'Share of first-screen pixels on a Canny contour, as defined by Aalto Interface Metrics (Gaussian blur sigma 2; thresholds 28.05/68.85 desktop, 50/50 phone).', unit: 'share', good: 0.0179, bad: 0.045, basis: 'reference', source: 'Miniukovich and De Angeli (CHI 2015, AVI 2014); Rosenholtz et al. (2007); Aalto Interface Metrics m4 (MIT). Thresholds: Reference set of 82 pages, December 2026 (reference/): pass at the 25th percentile, fail at the 90th', at: 'desktop', method: 'pixels' }),
+  r({ id: 'h8.contour-density', heuristic: 'H8', title: 'Low visual clutter', measures: 'Share of first-screen pixels on a Canny contour, as Aalto Interface Metrics m4 computes it (OpenCV Gaussian blur sigma 2, Canny 28.05/68.85).', unit: 'share', good: 0.0179, bad: 0.045, basis: 'reference', source: 'Miniukovich and De Angeli (CHI 2015, AVI 2014); Rosenholtz et al. (2007); Aalto Interface Metrics m4 (MIT). Thresholds: Reference set of 82 pages, December 2026 (reference/): pass at the 25th percentile, fail at the 90th', at: 'desktop', method: 'pixels' }),
+  r({ id: 'h8.feature-congestion', heuristic: 'H8', title: 'Feature congestion', measures: 'Rosenholtz feature congestion of the first screen (colour, contrast and orientation clutter over three scales), as Aalto Interface Metrics m8 computes it.', unit: 'index', good: 0, bad: 0, basis: 'research', source: 'Rosenholtz, Li and Nakano (2007), Measuring visual clutter, Journal of Vision 7(2); Aalto Interface Metrics m8 (MIT). Thresholds: set from the reference set', at: 'desktop', method: 'pixels' }),
+  r({ id: 'h8.subband-entropy', heuristic: 'H8', title: 'Subband entropy', measures: 'Mean Shannon entropy of the bands of a steerable pyramid over L, a and b, as Aalto Interface Metrics m7 computes it.', unit: 'index', good: 0, bad: 0, basis: 'research', source: 'Rosenholtz, Li and Nakano (2007); Aalto Interface Metrics m7 (MIT). Thresholds: set from the reference set', at: 'desktop', method: 'pixels' }),
   r({ id: 'h8.colourfulness', heuristic: 'H8', title: 'Colourfulness', measures: 'Hasler and Süsstrunk colourfulness of the first screen, as in Aalto Interface Metrics.', unit: 'index', good: 0, bad: 0, basis: 'research', source: 'Hasler and Süsstrunk (2003); Reinecke et al. (CHI 2013) on colourfulness and appeal; Aalto Interface Metrics (MIT)', at: 'desktop', kind: 'descriptive', method: 'pixels' }),
   r({ id: 'h8.whitespace', heuristic: 'H8', title: 'White space', measures: 'Share of the first screen not covered by text, images or controls (Aalto Interface Metrics white space, computed from element boxes instead of image segmentation, overlaps counted once).', unit: 'share', good: 0, bad: 0, basis: 'research', source: 'Ngo, Teo and Byrne (2003); Miniukovich and De Angeli (CHI 2015); Aalto Interface Metrics (MIT)', at: 'desktop', kind: 'descriptive' }),
   r({ id: 'h8.grid-quality', heuristic: 'H8', title: 'Alignment lines', measures: 'Distinct horizontal plus vertical alignment lines (left, right, top and bottom edges) of first-screen elements, as Aalto Interface Metrics grid quality counts them.', unit: 'count', good: 0, bad: 0, basis: 'research', source: 'Miniukovich and De Angeli (CHI 2015) grid quality; Aalto Interface Metrics (MIT)', at: 'desktop', kind: 'descriptive' }),
@@ -118,6 +127,11 @@ export const RULES: Rule[] = [
   r({ id: 'h8.cta-competition', heuristic: 'H8', title: 'One clear main action', measures: 'Filled, high-contrast buttons on the first screen.', unit: 'count', good: 2, bad: 6, basis: 'guideline', source: 'Visual hierarchy practice: one primary action per view (Material Design 3, filled button guidance)', at: 'desktop' }),
   r({ id: 'h8.motion', heuristic: 'H8', title: 'Nothing moves endlessly', measures: 'Visible animations and muted autoplaying videos that run longer than five seconds.', unit: 'count', good: 0, bad: 3, basis: 'standard', source: 'WCAG 2.2 SC 2.2.2 Pause, Stop, Hide', at: 'desktop' }),
   r({ id: 'h8.overlays', heuristic: 'H8', title: 'Content is not covered on arrival', measures: 'Share of the first screen covered by fixed layers other than a slim header or footer bar.', unit: 'share', good: 0.15, bad: 0.4, basis: 'research', source: 'Nielsen Norman Group, "Popups: 10 problematic trends and alternatives"', at: 'mobile' }),
+
+  // H9
+  r({ id: 'h9.error-shown', heuristic: 'H9', title: 'Invalid input gets an error', measures: 'Share of forms that, submitted with a required field empty or an email, phone or address field filled wrongly, show an error (the browser\'s own message counts). Nothing is sent: every non-GET request is blocked.', unit: 'share', good: 1, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 3.3.1 Error Identification', at: 'desktop', method: 'probe' }),
+  r({ id: 'h9.error-placed', heuristic: 'H9', title: 'The error sits by its field', measures: 'Share of shown errors that sit next to their field or are linked to it with aria-describedby or aria-errormessage.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen Norman Group, "Error-message guidelines" (place the message near the error); WCAG 2.2 SC 3.3.1', at: 'desktop', method: 'probe' }),
+  r({ id: 'h9.error-kept', heuristic: 'H9', title: 'Input survives an error', measures: 'Share of those forms where what was typed is still in the fields after the failed submission.', unit: 'share', good: 1, bad: 0.5, basis: 'research', source: 'Nielsen Norman Group, "Error-message guidelines" (preserve the user\'s input)', at: 'desktop', method: 'probe' }),
 
   // H10
   r({ id: 'h10.help', heuristic: 'H10', title: 'Help can be found', measures: 'A help, documentation, FAQ, support or contact link, an email or phone link, or a chat widget (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'WCAG 2.2 SC 3.2.6 Consistent Help; Nielsen (1994), heuristic 10', at: 'desktop' }),
@@ -131,11 +145,9 @@ export const RULES: Rule[] = [
 
 /** Defined but not assessed by this version; each counts against coverage until it is. */
 export const PLANNED: Planned[] = [
-  { id: 'h1.feedback-latency', heuristic: 'H1', title: 'Visible response within 0.1 s and 1 s of a click', via: 'probe' },
   { id: 'h1.busy-state', heuristic: 'H1', title: 'Slow actions show progress', via: 'probe' },
   { id: 'h2.wording', heuristic: 'H2', title: 'Wording is the visitor\'s, not the system\'s', via: 'judged' },
   { id: 'h2.formats', heuristic: 'H2', title: 'Dates and numbers follow the page language', via: 'dom' },
-  { id: 'h3.escape', heuristic: 'H3', title: 'Escape closes dialogs and focus returns', via: 'probe' },
   { id: 'h3.back', heuristic: 'H3', title: 'Back keeps the visitor\'s state', via: 'probe' },
   { id: 'h3.undo', heuristic: 'H3', title: 'Destructive actions ask first or can be undone', via: 'probe' },
   { id: 'h4.across-pages', heuristic: 'H4', title: 'Same function, same name and place across pages', via: 'pages' },
@@ -143,13 +155,8 @@ export const PLANNED: Planned[] = [
   { id: 'h5.constraints', heuristic: 'H5', title: 'Fields limit input to what is valid', via: 'dom' },
   { id: 'h5.destructive', heuristic: 'H5', title: 'Destructive controls stand apart', via: 'judged' },
   { id: 'h6.options-visible', heuristic: 'H6', title: 'Choices are shown, not remembered', via: 'judged' },
-  { id: 'h7.tab-order', heuristic: 'H7', title: 'Keyboard order follows the visual order', via: 'probe' },
   { id: 'h7.accelerators', heuristic: 'H7', title: 'Frequent tasks have shortcuts', via: 'judged' },
   { id: 'h8.relevance', heuristic: 'H8', title: 'Only content the task needs', via: 'judged' },
-  { id: 'h8.feature-congestion', heuristic: 'H8', title: 'Feature congestion and subband entropy', via: 'pixels' },
-  { id: 'h9.error-shown', heuristic: 'H9', title: 'An invalid submission shows an error', via: 'probe' },
-  { id: 'h9.error-placed', heuristic: 'H9', title: 'The error sits by its field and is linked to it', via: 'probe' },
-  { id: 'h9.error-kept', heuristic: 'H9', title: 'Input is kept after an error', via: 'probe' },
   { id: 'h9.error-fix', heuristic: 'H9', title: 'The message says how to fix it', via: 'judged' },
   { id: 'h10.contextual', heuristic: 'H10', title: 'Help next to complex fields', via: 'judged' },
 ];

@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
 import type { Measurement } from './measure';
 import { buildReport, type Report } from './report';
+import { runProbes } from './probes';
+import { analyzePng } from './pixels-node';
+import { PIXEL_RULES, pixelValues } from './pixel-values';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -43,6 +46,8 @@ export interface AuditOptions {
   browser?: Browser;
   /** Milliseconds to wait after the network settles, for late scripts and entrance animations. Default 2000. */
   settle?: number;
+  /** Run the interaction probes (Tab, clicks, Escape, invalid form submissions; nothing is ever sent). Default true. */
+  probes?: boolean;
 }
 
 const VIEWPORTS = {
@@ -65,8 +70,13 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     await page.evaluate(axeScript());
     await page.evaluate(pageScript());
     await page.evaluate(() => scrollTo(0, 0));
-    const shot = at === 'desktop' ? `data:image/png;base64,${await page.screenshot({ type: 'png', encoding: 'base64' })}` : undefined;
-    return (await page.evaluate((a, s) => (window as unknown as { __layerbenchUx: { measure: (a: string, o: object) => Promise<Measurement> } }).__layerbenchUx.measure(a, { shot: s }), at, shot)) as Measurement;
+    const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
+    const m = (await page.evaluate((a) => (window as unknown as { __layerbenchUx: { measure: (a: string) => Promise<Measurement> } }).__layerbenchUx.measure(a), at)) as Measurement;
+    if (shot) {
+      try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
+      catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
+    }
+    return m;
   } finally {
     await context.close().catch(() => {});
   }
@@ -81,7 +91,14 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
-    return buildReport(await Promise.all(runs));
+    const [measured, probes] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle)]);
+    if (probes) {
+      const desk = measured[0];
+      Object.assign(desk.values, probes.values);
+      for (const [id, e] of Object.entries(probes.errors)) { desk.errors[id] = e; delete desk.values[id]; }
+      desk.notes = [`Interaction probes pressed Tab, clicked controls, pressed Escape and submitted forms with invalid input${probes.blocked.length ? `; ${probes.blocked.length} request${probes.blocked.length === 1 ? '' : 's'} the page tried to send ${probes.blocked.length === 1 ? 'was' : 'were'} blocked` : ''}. Nothing was sent.`];
+    }
+    return buildReport(measured);
   } finally {
     if (!opts.browser) await browser.close();
   }

@@ -1,0 +1,661 @@
+// Runs inside the page. Reads the rendered DOM and computed styles and returns one raw value per rule.
+// Nothing here sends a request or submits anything. It moves keyboard focus through up to 40 controls (which fires their
+// focus and blur handlers) and scrolls to the top; focus and scroll position are put back at the end.
+import { RULES } from './catalog';
+import { colourfulness, contourDensity, readShot } from './pixels';
+
+export interface Raw {
+  value: number;
+  /** Elements or values that explain the number, worst first. */
+  evidence: string[];
+  /** How many things the value was taken over (fields, links, characters). */
+  n?: number;
+}
+/** null: the rule does not apply to this page (no forms, no navigation). */
+export type Measured = Record<string, Raw | null>;
+export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
+export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string }
+export interface MeasureOptions {
+  /** A screenshot of the viewport as a data URL, for the pixel metrics. Without it they are skipped. */
+  shot?: string;
+}
+
+interface AxeNode { target: unknown[]; failureSummary?: string; html: string }
+interface AxeRule { id: string; impact?: string | null; help: string; nodes: AxeNode[] }
+interface AxeResults { violations: AxeRule[]; passes: AxeRule[]; incomplete: AxeRule[]; inapplicable: AxeRule[]; testEngine: { version: string } }
+declare global { interface Window { axe?: { run: (ctx: unknown, opts: unknown) => Promise<AxeResults> } } }
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+type Rgba = [number, number, number, number];
+
+export async function measure(at: 'desktop' | 'mobile', opts: MeasureOptions = {}): Promise<Measurement> {
+  const t0 = performance.now();
+  // axe-core runs first and on the untouched page; the caller injects it.
+  let axe: AxeResults | null = null, axeError = '';
+  if (window.axe) {
+    try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true } }, elementRef: false }); }
+    catch (e) { axeError = e instanceof Error ? e.message : String(e); }
+  } else axeError = 'axe-core is not loaded in the page';
+  let shotError = '';
+  const shot = opts.shot ? await readShot(opts.shot).catch((e) => { shotError = `the screenshot could not be read: ${e instanceof Error ? e.message : String(e)}`; return null; }) : null;
+  const sx = scrollX, sy = scrollY;
+  scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  const W = innerWidth, H = innerHeight;
+  const host = location.hostname.replace(/^www\./, '');
+
+  // ── helpers
+  const styles = new Map<Element, CSSStyleDeclaration>();
+  const css = (el: Element) => { let s = styles.get(el); if (!s) { s = getComputedStyle(el); styles.set(el, s); } return s; };
+  const shownCache = new Map<Element, boolean>();
+  const shown = (el: Element): boolean => {
+    let v = shownCache.get(el);
+    if (v === undefined) {
+      const r = el.getBoundingClientRect();
+      v = r.width >= 2 && r.height >= 2 && r.right > 0 && r.bottom + scrollY > 0 && (typeof el.checkVisibility === 'function' ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : css(el).visibility !== 'hidden');
+      if (v) { const s = css(el); if (s.clip === 'rect(0px, 0px, 0px, 0px)' || s.clipPath === 'inset(50%)') v = false; }
+      shownCache.set(el, v);
+    }
+    return v;
+  };
+  const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const say = (el: Element) => {
+    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.') : '';
+    const text = clean((el as HTMLElement).innerText ?? el.textContent ?? '').slice(0, 50);
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : cls ? `.${cls}` : ''}${text ? ` "${text}"` : ''}`;
+  };
+  const top = <T>(list: T[], n = 6) => list.slice(0, n);
+  const inFold = (r: DOMRect) => r.bottom > 0 && r.top < H && r.right > 0 && r.left < W && r.width > 0 && r.height > 0;
+  const foldArea = (r: DOMRect) => Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
+
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const colorCache = new Map<string, Rgba | null>();
+  const rgba = (c: string): Rgba | null => {
+    if (colorCache.has(c)) return colorCache.get(c)!;
+    let out: Rgba | null = null;
+    const m = /^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+%?))?\)$/.exec(c);
+    if (m) out = [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]];
+    else if (canvas && c && c !== 'transparent') {
+      canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = '#000'; canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1);
+      const d = canvas.getImageData(0, 0, 1, 1).data;
+      out = d[3] ? [d[0] / (d[3] / 255), d[1] / (d[3] / 255), d[2] / (d[3] / 255), d[3] / 255] : [0, 0, 0, 0];
+    }
+    colorCache.set(c, out);
+    return out;
+  };
+  const lum = ([r, g, b]: Rgba) => { const f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const contrast = (a: Rgba, b: Rgba) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const over = (fg: Rgba, bg: Rgba): Rgba => { const a = fg[3]; return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a), 1]; };
+  const dist = (a: Rgba, b: Rgba) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const hex = (c: Rgba) => '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const sat = ([r, g, b]: Rgba) => { const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2; return mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); };
+  /** The solid colour behind an element, or null when an image or gradient is behind it. */
+  const backdrop = (el: Element | null): Rgba | null => {
+    const layers: Rgba[] = [];
+    for (let p = el; p; p = p.parentElement) {
+      const s = css(p);
+      if (s.backgroundImage !== 'none') return null;
+      const c = rgba(s.backgroundColor);
+      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.99) break; }
+    }
+    let base: Rgba = [255, 255, 255, 1];
+    for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+    return base;
+  };
+
+  /** The name assistive technology would announce, as far as markup decides it. */
+  const nameOf = (el: Element): string => {
+    const ref = el.getAttribute('aria-labelledby');
+    if (ref) { const t = clean(ref.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ')); if (t) return t; }
+    const label = el.getAttribute('aria-label')?.trim();
+    if (label) return label;
+    if (el instanceof HTMLInputElement && /^(submit|button|reset)$/.test(el.type)) return el.value;
+    const text = clean((el as HTMLElement).innerText ?? el.textContent ?? '');
+    if (text) return text;
+    const img = el.querySelector('img[alt], [aria-label]');
+    if (img) return (img.getAttribute('alt') ?? img.getAttribute('aria-label') ?? '').trim();
+    return clean(el.querySelector('svg title')?.textContent ?? '') || el.getAttribute('title')?.trim() || '';
+  };
+  const sameSite = (u: URL) => u.hostname.replace(/^www\./, '') === host;
+  const urlOf = (a: Element): URL | null => { try { const u = new URL((a as HTMLAnchorElement).href); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
+  const pathKey = (u: URL) => `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/(index\.html?)?$/, '') || '/'}`;
+
+  // ── the visible page, read once
+  const all = Array.from(document.body?.querySelectorAll('*') ?? []).slice(0, 9000);
+  const links = all.filter((e): e is HTMLAnchorElement => e instanceof HTMLAnchorElement && e.hasAttribute('href') && shown(e));
+  const fieldSel = 'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), select, textarea';
+  const fields = Array.from(document.querySelectorAll<HTMLInputElement>(fieldSel)).filter((f) => shown(f) || (f.labels?.[0] && shown(f.labels[0])));
+  const SKIP_TEXT = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA|OPTION)$/;
+  interface TextItem { el: Element; chars: number; s: CSSStyleDeclaration; r: DOMRect; nodes: Text[] }
+  const texts = new Map<Element, TextItem>();
+  const walker = document.createTreeWalker(document.body ?? document.documentElement, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode() as Text | null, i = 0; n && i < 20000; n = walker.nextNode() as Text | null, i++) {
+    const el = n.parentElement;
+    const len = n.data.replace(/\s+/g, '').length;
+    if (!el || !len || SKIP_TEXT.test(el.tagName) || !shown(el)) continue;
+    const item = texts.get(el);
+    if (item) { item.chars += len; item.nodes.push(n); } else texts.set(el, { el, chars: len, s: css(el), r: el.getBoundingClientRect(), nodes: [n] });
+  }
+  const textItems = [...texts.values()];
+  const totalChars = textItems.reduce((t, x) => t + x.chars, 0) || 1;
+  const isInline = (el: Element) => /^inline(?!-block|-flex|-grid)/.test(css(el).display);
+  const blockOf = (el: Element): Element => { let p: Element = el; while (p.parentElement && isInline(p) && p !== document.body) p = p.parentElement; return p; };
+  const buttonLike = all.filter((el) => {
+    if (!shown(el)) return false;
+    const isBtn = el.matches('button, [role=button], input[type=submit], input[type=button], input[type=reset]');
+    if (!isBtn && !(el instanceof HTMLAnchorElement)) return false;
+    const s = css(el), r = el.getBoundingClientRect();
+    if (r.height < 24 || r.height > 90 || r.width > 520 || !clean(el instanceof HTMLInputElement ? el.value : (el as HTMLElement).innerText ?? '')) return false;
+    if (isBtn) return true;
+    const filled = (rgba(s.backgroundColor)?.[3] ?? 0) > 0.5, bordered = parseFloat(s.borderTopWidth) >= 1 && s.borderTopStyle !== 'none';
+    return (filled || bordered) && parseFloat(s.paddingLeft) >= 8;
+  });
+
+  const values: Measured = {};
+  const errors: Record<string, string> = {};
+  const want = new Set(RULES.filter((r) => r.at === at).map((r) => r.id));
+  const pixelRules = new Set(RULES.filter((r) => r.method === 'pixels').map((r) => r.id));
+  const rule = (id: string, fn: () => Raw | null) => {
+    if (!want.has(id)) return;
+    if (pixelRules.has(id) && !shot) { if (shotError) errors[id] = shotError; return; } // no picture: skipped, not "does not apply"
+    try { values[id] = fn(); } catch (e) { errors[id] = e instanceof Error ? e.message : String(e); }
+  };
+  const share = (bad: number, total: number) => (total ? bad / total : 0);
+  const axeRule = (id: string) => {
+    if (!axe) throw new Error(axeError || 'axe-core did not run');
+    const find = (list: AxeRule[]) => list.find((x) => x.id === id);
+    return { fail: find(axe.violations), pass: find(axe.passes), unsure: find(axe.incomplete), na: !!find(axe.inapplicable) };
+  };
+  const axeWhere = (rule?: AxeRule) => (rule?.nodes ?? []).slice(0, 6).map((n) => `${n.target.join(' ')}${n.failureSummary ? `: ${clean(n.failureSummary.replace(/^Fix (any|all) of the following:/i, '')).slice(0, 120)}` : ''}`);
+  /** Share of the elements a rule looked at that fail it; null when nothing applied. */
+  const axeShare = (id: string): Raw | null => {
+    const { fail, pass, unsure } = axeRule(id);
+    const bad = fail?.nodes.length ?? 0, ok = pass?.nodes.length ?? 0;
+    if (bad + ok === 0) return null;
+    return { value: bad / (bad + ok), n: bad + ok, evidence: [...axeWhere(fail), ...(unsure?.nodes.length ? [`${unsure.nodes.length} more axe could not decide (text over images, for example) and are left out`] : [])] };
+  };
+  const axeYes = (...ids: string[]): Raw | null => {
+    const rs = ids.map(axeRule);
+    if (rs.every((x) => x.na)) return null;
+    const failed = rs.filter((x) => x.fail);
+    return { value: failed.length ? 0 : 1, evidence: failed.length ? failed.flatMap((x) => axeWhere(x.fail)) : ['passes'] };
+  };
+
+  // ── H1
+  rule('h1.page-title', () => {
+    const t = clean(document.title);
+    const generic = /^(home|homepage|untitled|document|index|page|new tab|welcome|react app|vite( \+ \w+)*( \+ ts)?|next\.js|my app|ana ?sayfa)$/i;
+    return { value: !t ? 0 : generic.test(t) || t.toLowerCase() === host.toLowerCase() ? 0.5 : 1, evidence: [t ? `"${t}"` : 'no title'] };
+  });
+  rule('h1.current-location', () => {
+    const here = pathKey(new URL(location.href));
+    const navLinks = links.filter((a) => a.closest('nav, [role=navigation], header'));
+    const current = navLinks.filter((a) => { const u = urlOf(a); return u && pathKey(u) === here && clean(a.innerText) && !a.querySelector('img, svg') && !/logo|brand/i.test(typeof a.className === 'string' ? a.className : ''); });
+    if (!current.length) return null;
+    const sig = (a: Element) => { const s = css(a); return [s.color, s.fontWeight, s.backgroundColor, s.borderBottomWidth, s.borderBottomColor, s.textDecorationLine].join('|'); };
+    for (const a of current) {
+      if ((a.getAttribute('aria-current') ?? 'false') !== 'false' || a.closest('[aria-current]:not([aria-current=false])')) return { value: 1, evidence: [`${say(a)} has aria-current`] };
+      const group = navLinks.filter((b) => b !== a && b.closest('nav, [role=navigation], header') === a.closest('nav, [role=navigation], header'));
+      if (group.length < 2) continue;
+      const own = sig(a), counts = new Map<string, number>();
+      for (const b of group) counts.set(sig(b), (counts.get(sig(b)) ?? 0) + 1);
+      const usual = [...counts].sort((x, y) => y[1] - x[1])[0][0];
+      const li = a.closest('li'), liSig = li ? css(li).backgroundColor + css(li).borderBottomWidth : '';
+      const liOthers = group.map((b) => b.closest('li')).filter((x): x is HTMLLIElement => !!x && x !== li).map((x) => css(x).backgroundColor + css(x).borderBottomWidth);
+      if (own !== usual || (li && liOthers.length && !liOthers.includes(liSig))) return { value: 1, evidence: [`${say(a)} is styled apart from the other links`] };
+      return { value: 0, evidence: [`${say(a)} points at this page but looks like the others and has no aria-current`] };
+    }
+    return null;
+  });
+
+  // ── H2
+  rule('h2.raw-values', () => {
+    const bad: string[] = [];
+    for (const t of textItems) {
+      if (t.el.closest('pre, code, kbd, samp, [contenteditable]')) continue;
+      for (const n of t.nodes) {
+        const s = clean(n.data);
+        if (/^(undefined|null|NaN)$/.test(s) || /\[object Object\]|\{\{\s*[\w.$]+\s*\}\}|[:=]\s*(undefined|NaN)\b|\b(undefined|NaN)\s*(%|TL|₺|\$|€|USD|EUR)|^(Price|Total|Fiyat|Toplam)\b.*\b(undefined|NaN)\b/.test(s) || /\blorem ipsum\b/i.test(s)) bad.push(`${say(t.el)}: "${s.slice(0, 60)}"`);
+      }
+    }
+    return { value: bad.length, evidence: top(bad) };
+  });
+  rule('h2.lang', () => axeYes('html-has-lang', 'html-lang-valid'));
+  rule('h2.sentence-length', () => {
+    if (/^(zh|ja|ko|th|lo|km|my)\b/i.test(document.documentElement.lang)) return null;
+    const blocks = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, footer, [role=navigation]'));
+    const sentences: { words: number; text: string }[] = [];
+    for (const b of blocks) {
+      const text = clean((b as HTMLElement).innerText ?? '');
+      if (text.length < 40) continue;
+      for (const s of text.split(/(?<=[.!?…])\s+(?=[\p{Lu}\d"“'(])/u)) { const words = (s.match(/\S+/g) ?? []).length; if (words >= 3) sentences.push({ words, text: s }); }
+    }
+    if (sentences.length < 5) return null;
+    const mean = sentences.reduce((t, s) => t + s.words, 0) / sentences.length;
+    return { value: Math.round(mean * 10) / 10, n: sentences.length, evidence: top([...sentences].sort((a, b) => b.words - a.words), 3).map((s) => `${s.words} words: "${s.text.slice(0, 90)}${s.text.length > 90 ? '…' : ''}"`) };
+  });
+
+  // ── H3
+  /** A fixed layer in front of the content: not a decorative backdrop behind it, not something the pointer passes through. */
+  const isLayer = (el: Element) => { const s = css(el); return s.position === 'fixed' && s.pointerEvents !== 'none' && !(parseInt(s.zIndex) < 0); };
+  const closeWords = /^(x|×|✕|✖|╳|close|dismiss|kapat|hayır|no,? thanks|not now|maybe later|later|skip|reject( all)?|decline( all)?|deny|reddet|tümünü reddet|ablehnen|schließen|fermer|refuser|cerrar|rechazar|cancel|vazgeç|iptal|got it|ok|okay|tamam|anladım|accept|kabul et|allow|agree)(?![\p{L}\p{N}])/iu;
+  const layers = all.filter((el) => {
+    if (!shown(el)) return false;
+    if (el.matches('dialog[open], [role=dialog], [role=alertdialog], [aria-modal=true]')) return true;
+    if (!isLayer(el)) return false;
+    return foldArea(el.getBoundingClientRect()) >= W * H * 0.3 && !!el.querySelector('a[href], button, input, select, [role=button]');
+  }).filter((el, _i, list) => !list.some((o) => o !== el && o.contains(el)));
+  rule('h3.dialog-close', () => {
+    if (!layers.length) return null;
+    const open = layers.filter((d) => !Array.from(d.querySelectorAll('button, a, [role=button], input[type=button], input[type=submit]')).some((c) => closeWords.test(nameOf(c)) || /close|kapat|dismiss/i.test(c.getAttribute('aria-label') ?? '') || /close|dismiss/i.test(typeof c.className === 'string' ? c.className : '')));
+    return { value: 1 - open.length / layers.length, n: layers.length, evidence: open.length ? top(open).map((d) => `${say(d)} has no close control`) : layers.map((d) => `${say(d)} can be closed`).slice(0, 3) };
+  });
+  rule('h3.new-window', () => {
+    const own = links.filter((a) => { const u = urlOf(a); return u && sameSite(u); });
+    if (own.length < 5) return null;
+    const warned = /new (tab|window)|yeni (sekme|pencere)|neue[sn]? (fenster|tab)|nouvel(le)? (onglet|fenêtre)|nueva (pestaña|ventana)/i;
+    const bad = own.filter((a) => a.target === '_blank' && !warned.test(`${nameOf(a)} ${a.title}`) && !/\.(pdf|docx?|xlsx?|pptx?|zip)$/i.test(urlOf(a)!.pathname));
+    return { value: share(bad.length, own.length), n: own.length, evidence: top(bad).map(say) };
+  });
+  rule('h3.autoplay-sound', () => {
+    const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio'));
+    if (!media.length) return null;
+    const loud = media.filter((m) => !m.paused && !m.muted && m.volume > 0);
+    return { value: loud.length, n: media.length, evidence: top(loud).map(say) };
+  });
+
+  // ── H4
+  const textShares = <K>(key: (t: TextItem) => K | null, min: number) => {
+    const m = new Map<K, number>();
+    for (const t of textItems) { const k = key(t); if (k !== null) m.set(k, (m.get(k) ?? 0) + t.chars); }
+    return [...m].filter(([, c]) => c / totalChars >= min).sort((a, b) => b[1] - a[1]);
+  };
+  const pct = (c: number) => `${Math.round((c / totalChars) * 100)}%`;
+  rule('h4.font-families', () => {
+    if (totalChars < 200) return null;
+    const list = textShares((t) => { const f = t.s.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, ''); return /icon|awesome|symbol|glyph|fontello|ionicons|dashicons|feather/i.test(f) ? null : f; }, 0.02);
+    return { value: list.length, evidence: list.map(([f, c]) => `${f}: ${pct(c)} of text`) };
+  });
+  rule('h4.font-sizes', () => {
+    if (totalChars < 200) return null;
+    const list = textShares((t) => Math.round(parseFloat(t.s.fontSize)), 0.01);
+    return { value: list.length, evidence: [list.sort((a, b) => b[0] - a[0]).map(([s, c]) => `${s}px ${pct(c)}`).join(', ')] };
+  });
+  rule('h4.text-colors', () => {
+    if (totalChars < 200) return null;
+    const groups: { c: Rgba; chars: number }[] = [];
+    for (const [c, chars] of textShares((t) => (t.el.closest('pre, code') ? null : t.s.color), 0)) {
+      const v = rgba(c); if (!v) continue;
+      const g = groups.find((x) => dist(x.c, v) < 18);
+      if (g) g.chars += chars; else groups.push({ c: v, chars });
+    }
+    const kept = groups.filter((g) => g.chars / totalChars >= 0.01).sort((a, b) => b.chars - a.chars);
+    return { value: kept.length, evidence: [kept.map((g) => `${hex(g.c)} ${pct(g.chars)}`).join(', ')] };
+  });
+  rule('h4.button-styles', () => {
+    if (buttonLike.length < 3) return null;
+    const styles = new Map<string, Element[]>();
+    for (const b of buttonLike) {
+      const s = css(b), r = b.getBoundingClientRect(), bg = rgba(s.backgroundColor);
+      const radius = parseFloat(s.borderTopLeftRadius) >= r.height / 2 - 1 ? 'pill' : `${Math.round(parseFloat(s.borderTopLeftRadius))}`;
+      const border = parseFloat(s.borderTopWidth) >= 1 && s.borderTopStyle !== 'none' ? hex(rgba(s.borderTopColor) ?? [0, 0, 0, 1]) : '';
+      const key = [bg && bg[3] > 0.5 ? hex(bg) : 'none', border, radius, Math.round(parseFloat(s.fontSize)), s.fontWeight, Math.round(r.height / 4) * 4].join(' ');
+      styles.set(key, [...(styles.get(key) ?? []), b]);
+    }
+    const list = [...styles].sort((a, b) => b[1].length - a[1].length);
+    return { value: list.length, n: buttonLike.length, evidence: top(list, 8).map(([k, els]) => `${els.length}× fill/border/radius/size/weight/height ${k}, e.g. ${say(els[0])}`) };
+  });
+  rule('h4.spacing-grid', () => {
+    const vals = new Map<number, number>();
+    let n = 0, on = 0;
+    for (const el of all.slice(0, 4000)) {
+      if (!shown(el)) continue;
+      const s = css(el);
+      const list = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft, s.marginTop, s.marginBottom];
+      if (/flex|grid/.test(s.display)) list.push(s.rowGap, s.columnGap);
+      for (const v of list) {
+        const x = parseFloat(v);
+        if (!Number.isFinite(x) || x <= 0 || x > 200) continue;
+        n++;
+        if (Math.abs(x - Math.round(x / 4) * 4) <= 0.5) on++; else vals.set(Math.round(x * 10) / 10, (vals.get(Math.round(x * 10) / 10) ?? 0) + 1);
+      }
+    }
+    if (n < 30) return null;
+    return { value: on / n, n, evidence: [`off the grid: ${[...vals].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([v, c]) => `${v}px ×${c}`).join(', ') || 'none'}`] };
+  });
+  rule('h4.radii', () => {
+    const m = new Map<string, number>();
+    for (const el of all.slice(0, 5000)) {
+      if (!shown(el)) continue;
+      const s = css(el), raw = s.borderTopLeftRadius, r = el.getBoundingClientRect();
+      const rad = raw.trim().endsWith('%') ? (parseFloat(raw) / 100) * Math.min(r.width, r.height) : parseFloat(raw);
+      if (!rad) continue;
+      const k = rad >= Math.min(r.width, r.height) / 2 - 1 ? 'full' : `${Math.round(rad)}px`;
+      m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    const list = [...m].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
+    if (!list.length) return null;
+    return { value: list.length, evidence: [list.map(([k, c]) => `${k} ×${c}`).join(', ')] };
+  });
+  rule('h4.link-distinct', () => {
+    const inText = links.filter((a) => {
+      const block = blockOf(a);
+      return block !== a && isInline(a) && clean((block as HTMLElement).innerText ?? '').length > clean(a.innerText).length + 20 && !a.closest('nav, header, footer, [role=navigation]');
+    });
+    if (!inText.length) return null;
+    const bad = inText.filter((a) => {
+      const s = css(a), ps = css(blockOf(a));
+      if (/underline/.test(s.textDecorationLine) || parseFloat(s.borderBottomWidth) >= 1 || s.backgroundImage !== 'none') return false;
+      if (Math.abs(parseInt(s.fontWeight) - parseInt(ps.fontWeight)) >= 200) return false;
+      const a1 = rgba(s.color), a2 = rgba(ps.color);
+      return !(a1 && a2 && contrast(a1, a2) >= 3);
+    });
+    return { value: 1 - bad.length / inText.length, n: inText.length, evidence: top(bad).map((a) => `${say(a)} is told apart by colour alone`) };
+  });
+  rule('h4.logo-home', () => {
+    const topLeft = links.filter((a) => { const r = a.getBoundingClientRect(); return r.top < 160 && r.left < W * 0.4; });
+    const marked = (a: Element) => /logo|brand/i.test(`${typeof a.className === 'string' ? a.className : ''} ${a.id} ${a.getAttribute('aria-label') ?? ''} ${Array.from(a.querySelectorAll('img, svg, [class]')).map((x) => `${x.getAttribute('alt') ?? ''} ${x.getAttribute('class') ?? ''}`).join(' ')}`);
+    const logo = topLeft.find(marked) ?? topLeft.find((a) => a.querySelector('img, svg, picture') && !clean(a.innerText) && !/back|geri|zurück|retour|volver|skip/i.test(nameOf(a)));
+    if (!logo) return null;
+    const u = urlOf(logo);
+    const home = !!u && sameSite(u) && /^\/((?:[a-z]{2}(?:[-_][a-z]{2})?)\/?)?(index\.html?)?$/i.test(u.pathname);
+    return { value: home ? 1 : 0, evidence: [`${say(logo)} → ${logo.getAttribute('href')}`] };
+  });
+  const GENERIC = /^(click here|here|read more|more|learn more|see more|details|more info|continue|continue reading|link|this|devamı|devamını oku|daha fazla|detaylar|incele|tıklayın|buraya tıklayın|tıkla|mehr|weiterlesen|mehr erfahren|hier|en savoir plus|lire la suite|ici|leer más|más|aquí|ver más)$/i;
+  const linkName = (a: Element) => clean(nameOf(a)).toLowerCase().replace(/[\s→›»>…↗]+$/u, '');
+  rule('h4.same-name', () => {
+    const groups = new Map<string, Set<string>>();
+    for (const a of links) {
+      const name = linkName(a), u = urlOf(a);
+      if (!u || name.length < 2 || name.length > 60 || GENERIC.test(name)) continue;
+      groups.set(name, (groups.get(name) ?? new Set()).add(pathKey(u) + u.search));
+    }
+    const repeated = [...groups].filter(([name]) => links.filter((a) => linkName(a) === name).length > 1);
+    if (!repeated.length) return null;
+    const bad = repeated.filter(([, d]) => d.size > 1);
+    return { value: bad.length / repeated.length, n: repeated.length, evidence: top(bad).map(([n, d]) => `"${n}" leads to ${d.size} places: ${[...d].slice(0, 3).join(', ')}`) };
+  });
+  rule('h4.headings', () => {
+    const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName) && shown(e));
+    if (!hs.length) return { value: 3, evidence: ['no headings'] };
+    const problems: string[] = [];
+    const h1 = hs.filter((e) => e.tagName === 'H1');
+    if (!h1.length) problems.push('no h1');
+    if (h1.length > 1) problems.push(`${h1.length} h1 elements: ${h1.slice(0, 3).map(say).join(' · ')}`);
+    let prev = 0;
+    const skips: string[] = [];
+    for (const e of hs) { const l = +e.tagName[1]; if (prev && l > prev + 1) skips.push(`h${prev} → ${say(e)}`); prev = l; }
+    if (skips.length) problems.push(`skipped levels: ${skips.slice(0, 3).join(' · ')}`);
+    return { value: problems.length, n: hs.length, evidence: problems };
+  });
+
+  // ── H5
+  const hint = (f: HTMLElement) => clean([f.getAttribute('name'), f.id, f.getAttribute('autocomplete'), f.getAttribute('placeholder'), f.getAttribute('aria-label'), ...Array.from((f as HTMLInputElement).labels ?? []).map((l) => l.textContent)].join(' ')).toLowerCase();
+  rule('h5.input-types', () => {
+    const cand: { f: HTMLInputElement; want: string }[] = [];
+    for (const f of fields) {
+      if (!(f instanceof HTMLInputElement) || !/^(text|search|tel|email|url)$/.test(f.type)) continue;
+      const h = hint(f);
+      const want = /e-?mail|e-?posta/.test(h) ? 'email' : /phone|telefon|\btel\b|gsm|mobile|\bcep\b/.test(h) ? 'tel' : /website|\burl\b|web ?sitesi|homepage/.test(h) ? 'url' : '';
+      if (want || /^(email|tel|url)$/.test(f.type)) cand.push({ f, want: want || f.type });
+    }
+    if (!cand.length) return null;
+    const bad = cand.filter(({ f, want }) => f.type !== want && f.inputMode !== want && !(want === 'email' && /^(text|search)$/.test(f.type) && /user|kullanıcı|login/.test(hint(f))));
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] is type=${f.type}, expected ${want}`) };
+  });
+  rule('h5.autocomplete', () => {
+    const personal = /\b(first|last|full|given|family|sur)?_?name\b|\bad\b|soyad|isim|e-?mail|e-?posta|phone|telefon|\btel\b|address|adres|street|sokak|postal|zip|posta kodu|city|şehir|\bil\b|ilçe|country|ülke|username|kullanıcı adı|password|şifre|parola|company|şirket|organi[sz]ation/;
+    const cand = fields.filter((f) => f instanceof HTMLInputElement && !/^(checkbox|radio|file|range|color|date|search|number)$/.test(f.type) && !f.closest('[role=search]') && (/^(email|tel|password)$/.test(f.type) || personal.test(hint(f))));
+    if (!cand.length) return null;
+    const bad = cand.filter((f) => { const ac = (f.getAttribute('autocomplete') ?? '').trim().toLowerCase(); return !ac || ac === 'off' || ac === 'on' || ac === 'nope'; });
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id || f.type}] autocomplete=${f.getAttribute('autocomplete') ?? 'missing'}`) };
+  });
+  rule('h5.required-marked', () => {
+    const req = fields.filter((f) => f.required || f.getAttribute('aria-required') === 'true');
+    if (!req.length) return null;
+    const mark = /\*|required|zorunlu|gerekli|pflicht|erforderlich|obligatoire|requis|obligatorio|obbligatorio/i;
+    const bad = req.filter((f) => {
+      const form = f.closest('form');
+      if (form && /all fields are required|tüm alanlar(ın doldurulması)? zorunlu|alle felder sind pflicht/i.test(form.textContent ?? '')) return false;
+      const labels = Array.from(f.labels ?? []);
+      const near = [...labels.map((l) => l.textContent ?? ''), ...labels.flatMap((l) => [getComputedStyle(l, '::after').content, getComputedStyle(l, '::before').content]), f.getAttribute('aria-label') ?? '', f.placeholder ?? '', f.getAttribute('aria-describedby')?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ') ?? ''];
+      for (let p = f.parentElement, i = 0; p && i < 2; p = p.parentElement, i++) { const t = p.textContent ?? ''; if (t.length < 160) near.push(t); }
+      return !near.some((t) => mark.test(t));
+    });
+    return { value: 1 - bad.length / req.length, n: req.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id}] is required but not marked`) };
+  });
+  rule('h5.target-size', () => axeShare('target-size'));
+
+  // ── H6
+  rule('h6.unlabelled-fields', () => {
+    const cand = fields.filter((f) => !(f instanceof HTMLInputElement && f.type === 'search') && !f.closest('[role=search], form[role=search]') && !/search|\bara\b|arama|suche|recherche|buscar/i.test(`${f.getAttribute('placeholder') ?? ''} ${f.getAttribute('name') ?? ''} ${f.getAttribute('aria-label') ?? ''}`) && shown(f));
+    if (!cand.length) return null;
+    const bad = cand.filter((f) => {
+      const visibleLabel = Array.from(f.labels ?? []).some((l) => shown(l) && clean(l.textContent ?? '') && !l.contains(f) ? true : shown(l) && clean((l.textContent ?? '').replace((f as HTMLInputElement).value ?? '', '')).length > 0);
+      if (visibleLabel) return false;
+      const by = f.getAttribute('aria-labelledby')?.split(/\s+/).map((id) => document.getElementById(id)).find((x) => x && shown(x));
+      if (by) return false;
+      if (f.title && !f.getAttribute('placeholder')) return false;
+      return true;
+    });
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id || (f as HTMLInputElement).type}]${f.getAttribute('placeholder') ? ` placeholder "${f.getAttribute('placeholder')}"` : ''}${f.getAttribute('aria-label') ? ` aria-label "${f.getAttribute('aria-label')}"` : ''}`) };
+  });
+  rule('h6.icon-only', () => {
+    const controls = all.filter((el) => el.matches('a[href], button, [role=button]') && shown(el) && !el.parentElement?.closest('a[href], button, [role=button]'));
+    if (controls.length < 5) return null;
+    const known = /close|kapat|dismiss|search|\bara\b|arama|menu|menü|hamburger|navigation|cart|sepet|basket|bag|home|ana ?sayfa|facebook|twitter|\bx\b|instagram|linkedin|youtube|github|tiktok|whatsapp|telegram|pinterest|discord|mastodon|threads|bluesky|play|pause|next|prev|previous|ileri|geri|arrow|chevron|share|paylaş|user|account|hesap|profile|login|sign in|giriş|logo|slide|\bdots?\b|scroll|back to top|language|\bdil\b|theme|\btema\b|dark mode|light mode|favorite|wishlist|favori|\blike\b|beğen|\bsave\b|bookmark|kaydet|\bmail\b|email|phone|\bcall\b|apple|google|android|app store|play store/i;
+    const iconOnly = controls.filter((el) => {
+      if (/[\p{L}\p{N}]/u.test((el as HTMLElement).innerText ?? '')) return false;
+      const icon = el.querySelector('svg, img, i, [class*=icon], [class*=Icon]') ?? (css(el).backgroundImage !== 'none' ? el : null);
+      if (!icon) return false;
+      const r = icon.getBoundingClientRect();
+      return r.width <= 64 && r.height <= 64;
+    });
+    const unknown = iconOnly.filter((el) => {
+      const n = nameOf(el), hay = `${n} ${typeof el.className === 'string' ? el.className : ''} ${el.getAttribute('href') ?? ''} ${el.getAttribute('title') ?? ''} ${el.getAttribute('data-testid') ?? ''}`;
+      return !n || !known.test(hay);
+    });
+    return { value: unknown.length / controls.length, n: controls.length, evidence: top(unknown).map((el) => `${say(el)}${nameOf(el) ? ` named "${nameOf(el).slice(0, 40)}"` : ' with no name at all'}`) };
+  });
+  rule('h6.nav-visible', () => {
+    const topLinks = links.filter((a) => { const r = a.getBoundingClientRect(); return r.top < 200 && r.bottom > 0 && clean(a.innerText).length > 1; });
+    if (topLinks.length >= 3) return { value: 1, evidence: [`${topLinks.length} links visible at the top: ${topLinks.slice(0, 5).map((a) => clean(a.innerText).slice(0, 20)).join(', ')}`] };
+    const toggle = all.find((el) => el.matches('button, a, [role=button]') && shown(el) && el.getBoundingClientRect().top < 200 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
+    if (toggle) return { value: 0, evidence: [`navigation is behind ${say(toggle)} at ${W}px wide`] };
+    return null;
+  });
+  rule('h6.link-purpose', () => {
+    const named = links.filter((a) => linkName(a));
+    if (named.length < 5) return null;
+    const bad = named.filter((a) => GENERIC.test(linkName(a)) && !a.getAttribute('aria-describedby'));
+    return { value: bad.length / named.length, n: named.length, evidence: top(bad).map(say) };
+  });
+  rule('h6.breadcrumbs', () => {
+    const depth = location.pathname.split('/').filter((s) => s && !/^[a-z]{2}([-_][a-z]{2})?$/i.test(s)).length;
+    if (depth < 2) return null;
+    const crumb = all.find((el) => shown(el) && (el.matches('[aria-label*=breadcrumb i], [class*=breadcrumb i], [id*=breadcrumb i], [itemtype*=BreadcrumbList], [aria-label*="içerik yolu" i]')));
+    return { value: crumb ? 1 : 0, evidence: [crumb ? say(crumb) : `no breadcrumbs on a page ${depth} levels deep (${location.pathname})`] };
+  });
+
+  // ── H7
+  rule('h7.search', () => {
+    const internal = new Set(links.map(urlOf).filter((u): u is URL => !!u && sameSite(u)).map(pathKey));
+    if (internal.size < 30) return null;
+    const found = Array.from(document.querySelectorAll('input[type=search], [role=search], form[action*=search i] input, input[name=q], input[name=s], input[name=query], input[name=search], input[name=keyword], input[name=k]')).find(shown)
+      ?? all.find((el) => el.matches('a, button, [role=button]') && shown(el) && /^(search|ara|arama|suche|rechercher|buscar|cerca)(?![\p{L}\p{N}])/iu.test(nameOf(el)));
+    return { value: found ? 1 : 0, n: internal.size, evidence: [found ? say(found) : `no search on a page linking to ${internal.size} pages of the site`] };
+  });
+  rule('h7.bypass', () => axeYes('bypass'));
+  rule('h7.pointer-only', () => {
+    const native = 'a[href], button, input, select, textarea, label, summary, iframe, video, audio, [tabindex], [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [role=radio], [role=option], [role=switch], [role=slider], [contenteditable]';
+    let ok = 0;
+    const bad: Element[] = [];
+    for (const el of all) {
+      if (!shown(el)) continue;
+      if (el.matches(native)) { ok++; continue; }
+      if (css(el).cursor !== 'pointer' || (el.parentElement && css(el.parentElement).cursor === 'pointer')) continue;
+      if (el.closest(native) || el.querySelector(native)) continue;
+      bad.push(el);
+    }
+    if (ok + bad.length < 5) return null;
+    return { value: bad.length / (ok + bad.length), n: ok + bad.length, evidence: top(bad).map(say) };
+  });
+  rule('h7.zoom', () => axeYes('meta-viewport'));
+
+  // ── H8: the first screen
+  const isMedia = (el: Element) => el.matches('img, video, canvas, iframe, picture, object, embed') || (el instanceof SVGSVGElement && !el.parentElement?.closest('svg'));
+  const foldText = textItems.filter((t) => inFold(t.r) && !t.el.closest('button, [role=button], select'));
+  const foldMedia = all.filter((el) => isMedia(el) && shown(el) && inFold(el.getBoundingClientRect()) && foldArea(el.getBoundingClientRect()) >= 16);
+  const foldControls = all.filter((el) => el.matches('button, [role=button], input:not([type=hidden]), select, textarea') && shown(el) && inFold(el.getBoundingClientRect()));
+  rule('h8.fold-elements', () => {
+    const n = foldText.length + foldMedia.length + foldControls.length;
+    return { value: n, evidence: [`${foldText.length} text blocks, ${foldMedia.length} images or media, ${foldControls.length} controls in the first ${W}×${H}px`] };
+  });
+  rule('h8.contour-density', () => {
+    if (!shot) return null;
+    const v = contourDensity(shot, at === 'mobile' ? [50, 50] : [28.05, 68.85]);
+    return { value: Math.round(v * 10000) / 10000, evidence: [`${(v * 100).toFixed(1)}% of first-screen pixels lie on a contour`] };
+  });
+  rule('h8.colourfulness', () => {
+    if (!shot) return null;
+    const v = colourfulness(shot);
+    return { value: Math.round(v * 10) / 10, evidence: [`Hasler and Süsstrunk colourfulness ${v.toFixed(1)} (about 15 is slightly colourful, 33 moderately, 59 highly)`] };
+  });
+  rule('h8.whitespace', () => {
+    const cols = 96, rows = 60, cw = W / cols, ch = H / rows;
+    const grid = new Uint8Array(cols * rows);
+    const mark = (r: DOMRect | DOMRectReadOnly) => {
+      for (let i = Math.max(0, Math.floor(r.left / cw)); i < Math.min(cols, Math.ceil(r.right / cw)); i++)
+        for (let j = Math.max(0, Math.floor(r.top / ch)); j < Math.min(rows, Math.ceil(r.bottom / ch)); j++) grid[j * cols + i] = 1;
+    };
+    const range = document.createRange();
+    for (const t of foldText) for (const n of t.nodes) { range.selectNodeContents(n); for (const r of Array.from(range.getClientRects())) if (inFold(r as DOMRect)) mark(r); }
+    for (const el of [...foldMedia, ...foldControls]) mark(el.getBoundingClientRect());
+    const empty = grid.reduce((t, v) => t + (v ? 0 : 1), 0) / grid.length;
+    return { value: Math.round(empty * 1000) / 1000, evidence: [`${Math.round(empty * 100)}% of the first screen holds no text, image or control`] };
+  });
+  rule('h8.text-density', () => {
+    let words = 0;
+    for (const t of foldText) {
+      const all = t.nodes.reduce((s, n) => s + (n.data.match(/\S+/g) ?? []).length, 0);
+      const r = t.r, frac = r.height > 0 ? Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)) / r.height : 1;
+      words += all * Math.min(1, frac);
+    }
+    return { value: Math.round(words), evidence: [`about ${Math.round(words)} words on the first ${W}×${H}px`] };
+  });
+  rule('h8.cta-competition', () => {
+    const page = backdrop(document.body) ?? [255, 255, 255, 1];
+    const loud = buttonLike.filter((b) => {
+      const r = b.getBoundingClientRect();
+      if (!inFold(r) || r.width * r.height < 1200) return false;
+      const bg = rgba(css(b).backgroundColor);
+      if (!bg || bg[3] < 0.5) return false;
+      const behind = backdrop(b.parentElement) ?? page;
+      const c = contrast(over(bg, behind), behind);
+      return c >= 3 || (sat(bg) > 0.35 && c >= 1.5);
+    });
+    return { value: loud.length, evidence: top(loud).map(say) };
+  });
+  rule('h8.grid-quality', () => {
+    const units = new Set<Element>([...foldText.map((t) => blockOf(t.el)), ...foldMedia, ...foldControls]);
+    if (units.size < 4) return null;
+    const xs = new Set<number>(), ys = new Set<number>();
+    for (const el of units) { const r = el.getBoundingClientRect(); xs.add(Math.round(r.left)).add(Math.round(r.right)); ys.add(Math.round(r.top)).add(Math.round(r.bottom)); }
+    return { value: xs.size + ys.size, n: units.size, evidence: [`${xs.size} vertical and ${ys.size} horizontal lines over ${units.size} elements`] };
+  });
+  rule('h8.motion', () => {
+    const moving = new Set<Element>();
+    for (const a of document.getAnimations()) {
+      if (a.playState !== 'running') continue;
+      const timing = a.effect?.getComputedTiming();
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      if (!timing || !(target instanceof Element) || !shown(target) || !inFold(target.getBoundingClientRect())) continue;
+      if (timing.iterations === Infinity || Number(timing.endTime) > 5000) moving.add(target);
+    }
+    for (const v of Array.from(document.querySelectorAll('video'))) if (!v.paused && (v.loop || v.duration > 5) && shown(v) && inFold(v.getBoundingClientRect())) moving.add(v);
+    const list = [...moving].filter((el, _i, l) => !l.some((o) => o !== el && o.contains(el)));
+    return { value: list.length, evidence: top(list).map(say) };
+  });
+  rule('h8.overlays', () => {
+    const fixed = all.filter((el) => shown(el) && isLayer(el) && inFold(el.getBoundingClientRect())).filter((el, _i, l) => !l.some((o) => o !== el && o.contains(el)));
+    const cols = 40, rows = 80, cw = W / cols, ch = H / rows;
+    const grid = new Uint8Array(cols * rows);
+    const counted: string[] = [];
+    for (const el of fixed) {
+      const r = el.getBoundingClientRect();
+      const bar = r.height < H * 0.15; // headers, footers and floating bars, at any distance from the edge
+      if (bar || (rgba(css(el).backgroundColor)?.[3] ?? 0) < 0.05 && !el.querySelector('img, video, iframe') && foldArea(r) > W * H * 0.9) continue; // bars, and transparent full-screen wrappers
+      counted.push(`${say(el)} covers ${Math.round((foldArea(r) / (W * H)) * 100)}%`);
+      for (let i = Math.max(0, Math.floor(r.left / cw)); i < Math.min(cols, Math.ceil(r.right / cw)); i++)
+        for (let j = Math.max(0, Math.floor(r.top / ch)); j < Math.min(rows, Math.ceil(r.bottom / ch)); j++) grid[j * cols + i] = 1;
+    }
+    const covered = grid.reduce((t, v) => t + v, 0) / grid.length;
+    return { value: Math.round(covered * 1000) / 1000, evidence: counted.length ? top(counted) : ['nothing covers the first screen'] };
+  });
+
+  // ── H10
+  rule('h10.help', () => {
+    const words = /help|support|faq|docs|documentation|guide|manual|handbook|belgeler|dokümantasyon|kılavuz|rehber|contact|yardım|destek|sss|sıkça sorulan|iletişim|bize ulaşın|hilfe|kontakt|aide|assistance|ayuda|contacto|soporte|customer service|müşteri hizmetleri/i;
+    const found = links.find((a) => words.test(nameOf(a)) || /^(mailto|tel):/i.test(a.getAttribute('href') ?? '') || /\/(help|support|faq|docs?|documentation|guide|contact|iletisim|yardim|destek|sss)\b/i.test(urlOf(a)?.pathname ?? ''))
+      ?? document.querySelector('iframe[src*=intercom], iframe[src*=zendesk], iframe[src*=drift], iframe[src*=crisp], iframe[src*=tawk], iframe[title*=chat i], [id*=intercom], [class*=crisp-client]');
+    return { value: found ? 1 : 0, evidence: [found ? say(found) : 'no help, support or contact route found'] };
+  });
+
+  // ── Legibility
+  rule('l.contrast', () => axeShare('color-contrast'));
+  const paragraphs = textItems.filter((t) => t.el.closest('p, li, dd, blockquote, td, article') && !t.el.closest('nav, header, footer, button, [role=navigation]'));
+  rule('l.body-size', () => {
+    const total = paragraphs.reduce((s, t) => s + t.chars, 0);
+    if (total < 200) return null;
+    const small = paragraphs.filter((t) => parseFloat(t.s.fontSize) < 14);
+    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: total, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
+  });
+  const prose = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, header, footer, [role=navigation]'))
+    .map((el) => ({ el, s: css(el), chars: clean((el as HTMLElement).innerText ?? '').length, r: el.getBoundingClientRect() })).filter((p) => p.chars >= 80);
+  const lineHeight = (s: CSSStyleDeclaration) => (s.lineHeight === 'normal' ? parseFloat(s.fontSize) * 1.2 : parseFloat(s.lineHeight));
+  rule('l.line-height', () => {
+    const total = prose.reduce((t, p) => t + p.chars, 0);
+    if (total < 300) return null;
+    const bad = prose.filter((p) => lineHeight(p.s) / parseFloat(p.s.fontSize) < 1.3);
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} line height ${(lineHeight(p.s) / parseFloat(p.s.fontSize)).toFixed(2)}`) };
+  });
+  rule('l.line-length', () => {
+    const multi = prose.map((p) => ({ ...p, lines: Math.round(p.r.height / lineHeight(p.s)) })).filter((p) => p.lines >= 2);
+    const total = multi.reduce((t, p) => t + p.chars, 0);
+    if (total < 300) return null;
+    const bad = multi.filter((p) => p.chars / p.lines > 90);
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} about ${Math.round(p.chars / p.lines)} characters a line`) };
+  });
+
+  // ── last, because it moves focus
+  rule('h1.focus-visible', () => {
+    const before = document.activeElement as HTMLElement | null;
+    const cand = all.filter((el): el is HTMLElement => el instanceof HTMLElement && el.matches('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"])') && shown(el)).slice(0, 40);
+    if (!cand.length) return null;
+    const look = (el: Element) => {
+      const s = getComputedStyle(el), a = getComputedStyle(el, '::after'), b = getComputedStyle(el, '::before'), p = el.parentElement ? getComputedStyle(el.parentElement) : null;
+      return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.color, s.textDecorationLine, a.content, a.boxShadow, a.borderColor, a.opacity, b.boxShadow, b.opacity, p?.boxShadow, p?.outlineStyle].join('|');
+    };
+    let tested = 0, unfair = 0;
+    const bad: Element[] = [];
+    // Transitions would be read mid-way; switch them off for the length of the test.
+    const still = document.createElement('style');
+    still.textContent = '*, *::before, *::after { transition: none !important; }';
+    document.head.appendChild(still);
+    for (const el of cand) {
+      const was = look(el);
+      el.focus({ preventScroll: true });
+      if (document.activeElement !== el || !el.matches(':focus-visible')) { unfair++; el.blur(); continue; } // styles keyed to :focus-visible would not show: not a fair test
+      tested++;
+      if (look(el) === was) bad.push(el);
+      el.blur();
+    }
+    still.remove();
+    if (before && before !== document.body) before.focus({ preventScroll: true }); else (document.activeElement as HTMLElement | null)?.blur?.();
+    if (!tested) return null;
+    return { value: 1 - bad.length / tested, n: tested, evidence: [...top(bad).map((el) => `${say(el)} shows no change on focus`), ...(unfair ? [`${unfair} controls left out: the browser would not show their keyboard focus style to a script (it does after a mouse click)`] : [])] };
+  });
+
+  scrollTo({ top: sy, left: sx, behavior: 'instant' as ScrollBehavior });
+  const axeList = axe?.violations.map((v) => ({ id: v.id, impact: v.impact ?? '', help: v.help, nodes: v.nodes.length, where: v.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
+  return { at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version };
+}

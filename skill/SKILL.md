@@ -1,0 +1,49 @@
+---
+name: ux-heuristics
+description: Evaluate a web page against Nielsen's 10 usability heuristics and legibility rules with measured, cited evidence, using the layerbench-ux CLI. Use when asked for a UX review, usability audit, heuristic evaluation or design critique of a URL or a local dev server.
+---
+
+# UX heuristic evaluation with measured evidence
+
+The `layerbench-ux` CLI loads a page in Chrome at desktop (1440×900) and phone (390×844) width and measures it against a
+catalogue of rules. Each rule has a cited threshold. It reports, for every heuristic, a score and how much of the
+heuristic was actually assessed (coverage).
+
+## Run it
+
+```sh
+npx -y layerbench-ux https://example.com --out ux.md      # Markdown report
+npx -y layerbench-ux http://localhost:3000 --json --out ux.json
+```
+
+Needs Chrome or Chromium installed (set `CHROME_PATH` if it is not found). A run takes 10 to 40 seconds.
+
+## Read the report
+
+- Statuses: `FAIL` and `WARN` are measured against the rule's threshold; `INFO` is a descriptive value with no
+  threshold; `N/A` means the rule does not apply to the page (no forms, for example); `SKIP` and `ERROR` mean it was not
+  measured.
+- Each rule names its basis: `standard` (WCAG, HTML), `research` (published usability research), `guideline` (design
+  convention), `reference` (percentiles of a reference set of pages). Weigh a `standard` failure above a `reference` one.
+- Coverage below 50% is marked "low coverage": the score speaks for a small part of the heuristic.
+- The catalogue is not yet validated against expert evaluators. Say so when you report scores.
+
+## Rules for the review you write
+
+1. Quote measured findings with their rule id, value and evidence (selectors, text). Do not restate a measured rule in
+   your own words with a different number.
+2. Keep three groups apart in what you write: **measured** (from the report), **your judgement** (anything you add from
+   looking at the page), and **not assessed** (the report's "Not assessed in this version" lines you did not cover).
+3. For your own judgement on the not-assessed signals, look at the page (open it, read the DOM, take a screenshot), state
+   what you looked at, and give a yes/no per signal rather than a score. Do not turn judgements into numbers that look
+   measured.
+4. Never invent a heuristic score for H9 or any heuristic the report lists as not measured.
+5. Order fixes by basis (standard first) and by how many elements the evidence lists, and name the element to change.
+6. If the page needs a sign-in, the CLI sees the signed-out page; say so.
+
+## Rule ids
+
+`h1.*` Visibility of system status · `h2.*` Match with the real world · `h3.*` User control and freedom · `h4.*`
+Consistency and standards · `h5.*` Error prevention · `h6.*` Recognition rather than recall · `h7.*` Flexibility and
+efficiency · `h8.*` Aesthetic and minimalist design · `h9.*` Error recovery · `h10.*` Help and documentation · `l.*`
+Legibility. The full catalogue with sources is in `src/catalog.ts` of the package.

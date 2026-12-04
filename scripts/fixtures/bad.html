@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Home</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+body { font-family: Arial; margin: 0; }
+.p13 { padding: 13px; } .tiny a { font-size: 10px; display: inline-block; width: 12px; height: 12px; margin: 1px; }
+.low { color: #bbb; } a.plain { color: inherit; text-decoration: none; }
+.spin { animation: spin 1s linear infinite; width: 20px; height: 20px; background: red; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pointer { cursor: pointer; padding: 10px; }
+</style></head>
+<body>
+<header><a href="/about/"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='30'/>" width="80" height="30" alt="Logo"></a>
+<nav><a href="/x/">X</a></nav><button aria-label="Open menu" aria-expanded="false" aria-controls="m">☰</button></header>
+<h1>One</h1><h1>Two</h1><h4>Skipped</h4>
+<p class="p13">Price: undefined. This is a really very long sentence that keeps going and going with many many words so that the average length of the sentences on the page is far above the plain language guidance that most style guides give for web content today. Another sentence here that is also extremely long and keeps adding words without any pause to push the mean well past thirty words per sentence for the test. A third sentence that again runs on for a long time with clause after clause and word after word so that nobody could read it in one breath without effort. A fourth sentence that is equally long winded and keeps going past every sensible stopping point with more and more words added on top of the others. A fifth sentence written the same way so that the average stays very high and well past the threshold this rule uses for a failure.</p>
+<p>Read our <a class="plain" href="/terms/">terms of service</a> before you continue with the rest of this page content.</p>
+<p class="low">Low contrast text that fails the minimum contrast requirement.</p>
+<a href="/a/" target="_blank">Same site</a> <a href="/b/" target="_blank">Same site two</a> <a href="/c/">Click here</a> <a href="/d/">Read more</a> <a href="/e/">Pricing one</a> <a href="/f/">Pricing one</a>
+<form>
+<input type="text" name="email" placeholder="Email" required>
+<input type="text" name="phone" placeholder="Phone">
+<input type="text" name="first_name" placeholder="Name">
+</form>
+<div class="tiny"><a href="/1/">1</a><a href="/2/">2</a><a href="/3/">3</a><a href="/4/">4</a><a href="/5/">5</a></div>
+<div class="spin"></div>
+<div class="pointer" onclick="void 0">Clickable div</div>
+<button><svg width="16" height="16"><rect width="16" height="16"/></svg></button>
+</body></html>

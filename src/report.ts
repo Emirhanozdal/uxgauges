@@ -1,0 +1,110 @@
+// Turns raw measurements into rule results, heuristic scores with their coverage, and a Markdown report.
+import { CATALOG_VERSION, HEURISTICS, PLANNED, RULES, VALIDATED, type HeuristicId, type Planned, type Rule } from './catalog';
+import type { AxeSummary, Measurement } from './measure';
+
+export type Status = 'pass' | 'warn' | 'fail' | 'info' | 'n/a' | 'error' | 'skipped';
+export interface RuleResult { rule: Rule; status: Status; value?: number; score?: number; n?: number; evidence: string[]; error?: string }
+export interface HeuristicResult {
+  id: HeuristicId; name: string;
+  /** 0 to 100, the mean of the scored rules that applied; null when none did. */
+  score: number | null;
+  /** Scored rules that ran (applied or not) over all signals the catalogue defines for the heuristic, planned ones included. */
+  coverage: number;
+  lowCoverage: boolean;
+  /** Scored rules that applied to this page; 0 with full coverage means there was nothing to assess (no forms, for example). */
+  applicable: number;
+  rules: RuleResult[];
+  planned: Planned[];
+}
+export interface Report {
+  tool: string; catalog: string; validated: boolean; url: string; title: string; at: string;
+  viewports: { at: 'desktop' | 'mobile'; width: number; height: number; ms: number }[];
+  axeVersion?: string; heuristics: HeuristicResult[]; axe: (AxeSummary & { at: string })[]; notes: string[];
+}
+
+const kindOf = (r: Rule) => r.kind ?? (r.good === r.bad ? 'descriptive' : 'scored');
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+
+export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
+  if (!m) return { rule, status: 'skipped', evidence: [`the ${rule.at} viewport was not measured`] };
+  if (m.errors[rule.id]) return { rule, status: 'error', evidence: [], error: m.errors[rule.id] };
+  if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : 'not measured'] };
+  const raw = m.values[rule.id];
+  if (!raw) return { rule, status: 'n/a', evidence: [] };
+  if (kindOf(rule) === 'descriptive') return { rule, status: 'info', value: raw.value, n: raw.n, evidence: raw.evidence };
+  const score = clamp((raw.value - rule.bad) / (rule.good - rule.bad));
+  return { rule, status: score >= 0.9 ? 'pass' : score <= 0.3 ? 'fail' : 'warn', value: raw.value, score, n: raw.n, evidence: raw.evidence };
+}
+
+export function buildReport(measured: Measurement[], tool = 'layerbench-ux'): Report {
+  const by = (at: string) => measured.find((m) => m.at === at);
+  const first = measured[0];
+  const heuristics = (Object.keys(HEURISTICS) as HeuristicId[]).map((id): HeuristicResult => {
+    const rules = RULES.filter((r) => r.heuristic === id).map((r) => scoreRule(r, by(r.at)));
+    const planned = PLANNED.filter((p) => p.heuristic === id);
+    const scoredRules = rules.filter((r) => kindOf(r.rule) === 'scored');
+    const ran = scoredRules.filter((r) => ['pass', 'warn', 'fail', 'n/a'].includes(r.status)).length;
+    const counted = scoredRules.filter((r) => r.score !== undefined);
+    const coverage = scoredRules.length + planned.length ? ran / (scoredRules.length + planned.length) : 0;
+    return {
+      id, name: HEURISTICS[id], rules, planned, coverage, lowCoverage: coverage < 0.5, applicable: counted.length,
+      score: counted.length ? Math.round((counted.reduce((t, r) => t + r.score!, 0) / counted.length) * 100) : null,
+    };
+  });
+  const notes: string[] = [];
+  const desk = by('desktop');
+  if (desk && (desk.width !== 1440 || desk.height !== 900)) notes.push(`Measured at ${desk.width}×${desk.height}, not the reference 1440×900: first-screen counts and pixel measures are not comparable with the reference thresholds.`);
+  if (!VALIDATED) notes.push('Unvalidated: thresholds come from the sources cited with each rule; agreement with expert evaluators has not been measured yet. Read scores as a structured checklist, not as a usability verdict.');
+  return {
+    tool, catalog: CATALOG_VERSION, validated: VALIDATED, url: first?.url ?? '', title: first?.title ?? '', at: new Date().toISOString(),
+    viewports: measured.map((m) => ({ at: m.at, width: m.width, height: m.height, ms: m.ms })), axeVersion: measured.find((m) => m.axeVersion)?.axeVersion,
+    heuristics, axe: measured.flatMap((m) => (m.axe ?? []).map((a) => ({ ...a, at: m.at }))), notes,
+  };
+}
+
+const fmt = (r: Rule, v: number | undefined) => {
+  if (v === undefined) return '';
+  if (r.unit === 'share') return `${Math.round(v * 1000) / 10}%`;
+  if (r.unit === 'score') return v >= 1 ? 'yes' : v <= 0 ? 'no' : 'partly';
+  return `${Math.round(v * 100) / 100}${r.unit === 'count' || r.unit === 'index' ? '' : ` ${r.unit}`}`;
+};
+const target = (r: Rule) => {
+  if (kindOf(r) === 'descriptive') return 'reported, not scored';
+  if (r.unit === 'score') return 'expected: yes';
+  const better = r.good < r.bad ? '≤' : '≥', worse = r.good < r.bad ? '≥' : '≤';
+  return `pass ${better} ${fmt(r, r.good)}, fail ${worse} ${fmt(r, r.bad)}`;
+};
+const LABEL: Record<Status, string> = { pass: 'PASS', warn: 'WARN', fail: 'FAIL', info: 'INFO', 'n/a': 'N/A', error: 'ERROR', skipped: 'SKIP' };
+
+export { RULES, PLANNED, HEURISTICS, CATALOG_VERSION } from './catalog';
+export type { Rule, HeuristicId } from './catalog';
+export type { Measurement } from './measure';
+
+export function toMarkdown(rep: Report): string {
+  const out = [`# UX heuristics: ${rep.title || rep.url}`, '', `${rep.url}  `, `Measured ${rep.at.slice(0, 16).replace('T', ' ')} UTC at ${rep.viewports.map((v) => `${v.at} ${v.width}×${v.height}`).join(' and ')}. Catalogue ${rep.catalog}${rep.axeVersion ? `, axe-core ${rep.axeVersion}` : ''}.`, ''];
+  for (const n of rep.notes) out.push(`> ${n}`, '');
+  out.push('| Heuristic | Score | Coverage | Failing |', '|---|---|---|---|');
+  for (const h of rep.heuristics) {
+    const fails = h.rules.filter((r) => r.status === 'fail').length;
+    out.push(`| ${h.id} ${h.name} | ${h.score === null ? (h.coverage > 0 ? 'nothing to assess on this page' : 'not measured') : `${h.score}${h.lowCoverage ? ' (low coverage)' : ''}`} | ${Math.round(h.coverage * 100)}% | ${fails || ''} |`);
+  }
+  out.push('', 'Coverage is the share of the signals defined for a heuristic that this version assessed. A rule that does not apply to the page (no forms, for example) counts as assessed but adds nothing to the score.', '');
+  for (const h of rep.heuristics) {
+    out.push(`## ${h.id} ${h.name}${h.score === null ? '' : `: ${h.score}`}`, '');
+    const order: Status[] = ['fail', 'warn', 'error', 'pass', 'info', 'n/a', 'skipped'];
+    for (const r of [...h.rules].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))) {
+      out.push(`- **${LABEL[r.status]}** ${r.rule.title}${r.value !== undefined ? `: ${fmt(r.rule, r.value)}` : ''} (${target(r.rule)})${r.n ? `, over ${r.n}` : ''}  `);
+      out.push(`  ${r.rule.measures} *${r.rule.source}* [${r.rule.basis}, \`${r.rule.id}\`]`);
+      if (r.error) out.push(`  - could not measure: ${r.error}`);
+      if (r.status !== 'pass' && r.status !== 'n/a') for (const e of r.evidence) out.push(`  - ${e}`);
+    }
+    if (h.planned.length) out.push(`- **Not assessed in this version:** ${h.planned.map((p) => `${p.title} (${p.via})`).join('; ')}`);
+    out.push('');
+  }
+  if (rep.axe.length) {
+    out.push(`## Accessibility violations found by axe-core${rep.axeVersion ? ` ${rep.axeVersion}` : ''}`, '', 'WCAG 2.2 A and AA rules. Listed for completeness; only contrast, target size, zoom and page language feed the heuristic scores.', '');
+    for (const a of rep.axe) out.push(`- ${a.impact || 'unknown'} · ${a.help} (\`${a.id}\`, ${a.at}, ${a.nodes} element${a.nodes === 1 ? '' : 's'}): ${a.where.join(' · ')}`);
+    out.push('');
+  }
+  return out.join('\n');
+}

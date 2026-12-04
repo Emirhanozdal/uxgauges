@@ -1,0 +1,88 @@
+// Node side: load a page in Chrome at desktop and phone width, inject axe-core and the measuring script, build the report.
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Browser, Page } from 'puppeteer-core';
+import type { Measurement } from './measure';
+import { buildReport, type Report } from './report';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+/** The measuring script as source, for any host that can evaluate it in a page. Defines window.__layerbenchUx. */
+export const pageScript = () => readFileSync(join(here, 'page.js'), 'utf8');
+const axeScript = () => readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
+
+/** A bot check, an access wall or an error page stands where the page should be. Measuring it would describe the wall. */
+export class BlockedError extends Error {
+  constructor(url: string, why: string) {
+    super(`${url} served a bot check or access wall instead of the page (${why}), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.`);
+    this.name = 'BlockedError';
+  }
+}
+const BLOCKED = `(() => {
+  const body = document.body ? document.body.innerText : '';
+  // Walls are short pages; a long page that mentions "captcha" or "access denied" is content, not a wall.
+  if (body.length < 1500) {
+    const m = /just a moment|bir dakika lütfen|attention required|access denied|access to this page has been denied|403 forbidden|prove your humanity|verify you are human|checking your browser|are you a robot|güvenlik doğrulaması|pardon our interruption|request unsuccessful/i.exec(document.title + ' ' + body);
+    if (m) return 'the page says "' + m[0] + '"';
+  }
+  if (document.querySelector('#challenge-form, #challenge-running, #px-captcha, iframe[src*="challenges.cloudflare.com"]')) return 'the page shows a bot challenge';
+  for (const f of document.querySelectorAll('iframe[src*="captcha"]')) {
+    const r = f.getBoundingClientRect();
+    if (r.width * r.height > innerWidth * innerHeight * 0.1 && body.length < 1500) return 'the page shows a captcha';
+  }
+  return '';
+})()`;
+
+export interface AuditOptions {
+  /** Measure at phone width as well. Default true. */
+  mobile?: boolean;
+  browser?: Browser;
+  /** Milliseconds to wait after the network settles, for late scripts and entrance animations. Default 2000. */
+  settle?: number;
+}
+
+const VIEWPORTS = {
+  desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
+  mobile: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+};
+const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+
+async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<Measurement> {
+  const context = await browser.createBrowserContext();
+  try {
+    const page: Page = await context.newPage();
+    await page.setViewport(VIEWPORTS[at]);
+    if (at === 'mobile') await page.setUserAgent(MOBILE_UA);
+    const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e)) || page.url() === 'about:blank') throw e; return null; });
+    await new Promise((r) => setTimeout(r, settle));
+    if (/^(chrome-error:|about:blank)/.test(page.url())) throw new Error(`Could not load ${url}`);
+    const why = (await page.evaluate(BLOCKED)) as string;
+    if (why || (res && [401, 403, 429, 503].includes(res.status()))) throw new BlockedError(url, why || `the site answered ${res!.status()}`);
+    await page.evaluate(axeScript());
+    await page.evaluate(pageScript());
+    await page.evaluate(() => scrollTo(0, 0));
+    const shot = at === 'desktop' ? `data:image/png;base64,${await page.screenshot({ type: 'png', encoding: 'base64' })}` : undefined;
+    return (await page.evaluate((a, s) => (window as unknown as { __layerbenchUx: { measure: (a: string, o: object) => Promise<Measurement> } }).__layerbenchUx.measure(a, { shot: s }), at, shot)) as Measurement;
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
+export async function audit(url: string, opts: AuditOptions = {}): Promise<Report> {
+  const puppeteer = (await import('puppeteer-core')).default;
+  const executablePath = CHROME.find((p) => p && existsSync(p));
+  if (!opts.browser && !executablePath) throw new Error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.');
+  const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: ['--no-first-run', '--disable-extensions', '--hide-scrollbars'] }));
+  try {
+    const settle = opts.settle ?? 2000;
+    const runs = [measureAt(browser, url, 'desktop', settle)];
+    if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
+    return buildReport(await Promise.all(runs));
+  } finally {
+    if (!opts.browser) await browser.close();
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "layerbench-ux",
+  "version": "0.1.0",
+  "description": "Measures a web page against Nielsen's 10 usability heuristics with cited, evidence-backed rules, and reports how much of each heuristic was assessed.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "layerbench-ux": "dist/cli.mjs" },
+  "exports": {
+    ".": { "types": "./dist/types/index.d.ts", "default": "./dist/index.mjs" },
+    "./report": { "types": "./dist/types/report.d.ts", "default": "./dist/report.mjs" },
+    "./page.js": "./dist/page.js"
+  },
+  "types": "./dist/types/index.d.ts",
+  "files": ["dist", "skill", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node build.mjs && node scripts/test.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "puppeteer-core": "^25.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

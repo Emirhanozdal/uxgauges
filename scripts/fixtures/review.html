@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Contact · Example</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font: 16px/1.5 Arial; margin: 0; padding: 16px; }
+.bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #f4f4f4; }
+.modal { position: fixed; top: 10%; left: 10%; width: 80%; height: 60%; background: #fff; border: 1px solid #000; }
+.avatar { width: 200px; height: 200px; border-radius: 50%; background: #ccc; }
+.fbtn { transition: box-shadow .3s; border: 0; padding: 8px 16px; background: #eee; }
+.fbtn:focus-visible { box-shadow: 0 0 0 3px #00f; outline: none; }
+.tall { height: 3000px; }
+input[type=submit] { padding: 8px 16px; }
+</style></head>
+<body>
+<div class="bg"></div>
+<main><h1>Contact</h1>
+<p>Contact Nan Zhang about the undefined behavior of the parser in C, which this page describes in plain prose for readers.</p>
+<div class="avatar"></div><div class="avatar"></div>
+<form><label><input type="checkbox" name="email_updates"> Email me updates</label>
+<label for="m">Email</label><input id="m" type="email" name="email" autocomplete="email">
+<input type="submit" value="Send"><input type="submit" value="Save"><input type="submit" value="Reset form">
+<iframe src="about:blank" title="recaptcha" style="width:1px;height:1px" data-src="https://www.google.com/recaptcha/api2/anchor"></iframe>
+<div class="g-recaptcha"></div>
+</form>
+<button class="fbtn">Focus me</button>
+<div class="tall"></div>
+</main>
+<div class="modal" role="dialog" aria-modal="true"><p>Join our list</p><button>×</button></div>
+</body></html>

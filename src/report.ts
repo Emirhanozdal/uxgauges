@@ -1,6 +1,7 @@
 // Turns raw measurements into rule results, heuristic scores with their coverage, and a Markdown report.
 import { CATALOG_VERSION, HEURISTICS, PLANNED, RULES, VALIDATED, type HeuristicId, type Planned, type Rule } from './catalog';
 import type { AxeSummary, Measurement } from './measure';
+import { FIXES } from './fixes';
 
 export type Status = 'pass' | 'warn' | 'fail' | 'info' | 'n/a' | 'error' | 'skipped' | 'unstable';
 export interface RuleResult { rule: Rule; status: Status; value?: number; score?: number; n?: number; evidence: string[]; error?: string; agreement?: number }
@@ -146,6 +147,7 @@ export function toMarkdown(rep: Report): string {
       out.push(`  ${r.rule.measures} *${r.rule.source}* [${r.rule.basis}, \`${r.rule.id}\`]`);
       if (r.error) out.push(`  - could not measure: ${r.error}`);
       if (r.status !== 'pass' && r.status !== 'n/a') for (const e of r.evidence) out.push(`  - ${e}`);
+      if ((r.status === 'fail' || r.status === 'warn') && FIXES[r.rule.id]) out.push(`  - Fix: ${FIXES[r.rule.id]}`);
     }
     if (h.planned.length) out.push(`- **Not assessed in this version:** ${h.planned.map((p) => `${p.title} (${p.via})`).join('; ')}`);
     out.push('');

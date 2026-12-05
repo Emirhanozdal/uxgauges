@@ -107,6 +107,7 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
 }
 
 // fixtures through Chrome
+const fixesMod = await import('../dist/index.mjs');
 const server = createServer((req, res) => {
   const name = req.url.split('?')[0].replace(/^\/fixtures\//, '');
   try { res.setHeader('content-type', 'text/html'); if (name.startsWith('review')) res.setHeader('content-security-policy', "connect-src 'self'; default-src 'self' 'unsafe-inline' data:"); res.end(readFileSync(`scripts/fixtures/${name}`)); } catch { res.statusCode = 404; res.end('<!doctype html><title>Not found</title><p>Not found</p>'); }
@@ -124,6 +125,8 @@ try {
   for (const id of ['h1.page-title', 'h1.current-location', 'h2.lang', 'h3.new-window', 'h4.logo-home', 'h4.headings', 'h5.input-types', 'h5.autocomplete', 'h5.required-marked', 'h6.unlabelled-fields', 'h7.bypass', 'h7.zoom', 'l.contrast', 'h10.help']) {
     check(`good page: ${id} passes`, () => { const r = g[id]; assert.ok(r, 'missing'); assert.equal(r.status, 'pass', `${r.status} ${r.value} ${r.error ?? ''} ${r.evidence.join(' | ')}`); });
   }
+  check('every scored rule has a fix', () => { const { FIXES } = fixesMod; const missing = RULES.filter((r) => (r.kind ?? 'scored') === 'scored' && r.good !== r.bad && !FIXES[r.rule ? r.rule.id : r.id]).map((r) => r.id); assert.deepEqual(missing, []); });
+  check('a failing rule shows its fix in Markdown', () => assert.ok(/Fix: Set <html lang/.test(toMarkdown(bad))));
   check('no rule errors on either page', () => { const errs = [...Object.values(b), ...Object.values(g)].filter((r) => r.status === 'error'); assert.equal(errs.length, 0, errs.map((r) => `${r.rule.id}: ${r.error}`).join('; ')); });
   {
     const f = byId(await audit(base + 'formats.html', { settle: 300, mobile: false, probes: false }));

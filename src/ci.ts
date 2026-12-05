@@ -2,6 +2,7 @@
 // SARIF output and GitHub workflow annotations. Measured rules give the same result on the same page, so a gate on them
 // fails only when the page changed; judged rules are never gated.
 import { CATALOG_VERSION, RULES } from './catalog';
+import { FIXES } from './fixes';
 import type { HeuristicResult, Report, RuleResult, Status } from './report';
 
 export interface IgnoreEntry {
@@ -103,13 +104,13 @@ export function toSarif(report: Report, ignored: Ignored[] = []): object {
     level: r.status === 'fail' ? 'error' : 'warning',
     message: { text: `${r.rule.title}: ${fmt(r.value)} (pass ${r.rule.good}, fail ${r.rule.bad}).${r.evidence[0] ? ` ${r.evidence[0]}` : ''}` },
     locations: [{ physicalLocation: { artifactLocation: { uri: report.url } }, logicalLocations: r.evidence.slice(0, 5).map((e) => ({ fullyQualifiedName: e.slice(0, 200), kind: 'element' })) }],
-    properties: { heuristic: r.rule.heuristic, basis: r.rule.basis, value: r.value, evidence: r.evidence },
+    properties: { heuristic: r.rule.heuristic, basis: r.rule.basis, value: r.value, evidence: r.evidence, fix: FIXES[r.rule.id] },
     ...(why.has(r.rule.id) ? { suppressions: [{ kind: 'external', justification: why.get(r.rule.id) }] } : {}),
   }));
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json', version: '2.1.0',
     runs: [{
-      tool: { driver: { name: 'layerbench-ux', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/layerbench-ux', rules: RULES.filter((r) => (r.kind ?? 'scored') === 'scored' && r.good !== r.bad).map((r) => ({ id: r.id, name: r.title, shortDescription: { text: r.title }, fullDescription: { text: r.measures }, help: { text: `${r.measures} Threshold: pass ${r.good}, fail ${r.bad}. Source: ${r.source}` }, properties: { heuristic: r.heuristic, basis: r.basis, tags: [r.heuristic, r.basis] } })) } },
+      tool: { driver: { name: 'layerbench-ux', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/layerbench-ux', rules: RULES.filter((r) => (r.kind ?? 'scored') === 'scored' && r.good !== r.bad).map((r) => ({ id: r.id, name: r.title, shortDescription: { text: r.title }, fullDescription: { text: r.measures }, help: { text: `${r.measures} Threshold: pass ${r.good}, fail ${r.bad}. Source: ${r.source}${FIXES[r.id] ? ` Fix: ${FIXES[r.id]}` : ''}` }, properties: { heuristic: r.heuristic, basis: r.basis, tags: [r.heuristic, r.basis] } })) } },
       results,
       properties: { url: report.url, measuredAt: report.at, catalog: report.catalog, validated: report.validated },
     }],
@@ -123,7 +124,7 @@ const escProp = (s: string) => esc(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 export function githubAnnotations(report: Report, ignored: Ignored[] = []): string[] {
   const skip = new Set(ignored.map((i) => i.result.rule.id));
   return allRules(report).filter((r) => kindOf(r) === 'scored' && flagged(r.status) && !skip.has(r.rule.id))
-    .map((r) => `::${r.status === 'fail' ? 'error' : 'warning'} title=${escProp(`${r.rule.heuristic} ${r.rule.title}`)}::${esc(`${fmt(r.value)} (pass ${r.rule.good}, fail ${r.rule.bad}) on ${report.url}${r.evidence.length ? `\n${r.evidence.slice(0, 3).join('\n')}` : ''}\n[${r.rule.id}] ${r.rule.source}`)}`);
+    .map((r) => `::${r.status === 'fail' ? 'error' : 'warning'} title=${escProp(`${r.rule.heuristic} ${r.rule.title}`)}::${esc(`${fmt(r.value)} (pass ${r.rule.good}, fail ${r.rule.bad}) on ${report.url}${r.evidence.length ? `\n${r.evidence.slice(0, 3).join('\n')}` : ''}${FIXES[r.rule.id] ? `\nFix: ${FIXES[r.rule.id]}` : ''}\n[${r.rule.id}] ${r.rule.source}`)}`);
 }
 
 /** A short Markdown summary for a pull request or a job summary: scores, what changed, the gate and the ignores. */

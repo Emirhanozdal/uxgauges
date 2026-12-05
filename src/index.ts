@@ -11,3 +11,4 @@ export { runProbes, DANGER, FORM_DANGER } from './probes';
 export type { ProbeOutput } from './probes';
 export { applyIgnores, gate, diff, toSarif, githubAnnotations, ciSummary, scoreWithout } from './ci';
 export type { CiConfig, IgnoreEntry, IgnoreOutcome, GateResult, Diff, Change } from './ci';
+export { FIXES } from './fixes';

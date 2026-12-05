@@ -14,7 +14,7 @@ export type { CiConfig, IgnoreEntry, IgnoreOutcome, GateResult, Diff, Change } f
 export { FIXES } from './fixes';
 export { init, check } from './agents';
 export type { InitOptions, InitResult, CheckOptions, CheckResult } from './agents';
-export { analyzePng } from './pixels-node';
+export { analyzePng, backgroundLuminance } from './pixels-node';
 export { fixPlan, fixPlanMarkdown } from './plan';
 export type { FixPlan, FixTask } from './plan';
 export { TOOLS as MCP_TOOLS, callTool } from './mcp';

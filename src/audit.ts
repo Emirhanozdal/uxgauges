@@ -7,7 +7,7 @@ import type { Browser, Page } from 'puppeteer-core';
 import type { Measurement } from './measure';
 import { buildReport, type Report } from './report';
 import { runProbes } from './probes';
-import { analyzePng } from './pixels-node';
+import { analyzePng, backgroundLuminance } from './pixels-node';
 import { PIXEL_RULES, pixelValues } from './pixel-values';
 import { judge, type JudgeOptions } from './judge';
 import { crossPages, NAV_SIGNATURE, type NavSignature } from './pages';
@@ -94,8 +94,35 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __layerbenchUx: { measure: (a: string) => Promise<Measurement> } }).__layerbenchUx.measure(a), at)) as Measurement;
+    if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
+      // Text over images and gradients: screenshot with that text made transparent, then the text colour against the
+      // 10th, 50th and 90th percentile of what is behind it; the worst of the three decides.
+      try {
+        // Inline styles set from script: a site's Content-Security-Policy can block an added <style>, not this.
+        await page.evaluate(() => { for (const el of document.querySelectorAll<HTMLElement>('[data-lbx-cu], [data-lbx-cu] *')) { el.style.setProperty('color', 'transparent', 'important'); el.style.setProperty('-webkit-text-fill-color', 'transparent', 'important'); el.style.setProperty('text-shadow', 'none', 'important'); el.style.setProperty('caret-color', 'transparent', 'important'); } });
+        await new Promise((r) => setTimeout(r, 100));
+        const bare = await page.screenshot({ type: 'png' });
+        const lum = backgroundLuminance(bare, m.contrastUnsure.map((u) => u.box));
+        const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const raw = m.values['l.contrast'] ?? { value: 0, n: 0, evidence: [] };
+        let bad = Math.round(raw.value * (raw.n ?? 0)), n = raw.n ?? 0;
+        const found: string[] = [];
+        m.contrastUnsure.forEach((u, i) => {
+          const t = 0.2126 * lin(u.color[0]) + 0.7152 * lin(u.color[1]) + 0.0722 * lin(u.color[2]);
+          const worst = Math.min(...lum[i].map((b) => ratio(t, b)));
+          // Text drawn in the colour of what is behind it is hidden on purpose, not low contrast.
+          if (Math.max(...lum[i].map((b) => ratio(t, b))) < 1.1) return;
+          n++;
+          // A small margin for anti-aliased edges in the screenshot.
+          if (worst < u.need - 0.05) { bad++; found.push(`${u.say}: ${worst.toFixed(1)}:1 against part of the image or gradient behind it (need ${u.need}:1)`); }
+        });
+        m.values['l.contrast'] = { value: n ? bad / n : 0, n, evidence: [...found.slice(0, 4), ...raw.evidence.filter((e) => !/could not decide/.test(e)), `${m.contrastUnsure.length} element${m.contrastUnsure.length === 1 ? '' : 's'} axe-core could not decide were read from a screenshot`] };
+      } catch (e) { m.values['l.contrast']?.evidence.push(`text over images could not be checked: ${e instanceof Error ? e.message : String(e)}`); }
+    }
     // WCAG 1.4.4 and 1.4.10: the page at 200% zoom on a 1280px-wide window, as W3C ACT tests it: a viewport of 640x400
     // drawn at twice the density.
+    // After the contrast screenshot: going back from the zoomed viewport can leave the layout settling.
     let zoom: Measurement | null = null;
     if (at === 'desktop') {
       await page.setViewport({ width: 640, height: 400, deviceScaleFactor: 2 });

@@ -20,7 +20,9 @@ export type Measured = Record<string, Raw | null>;
 export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
 /** A language model's 0-4 rating of one heuristic, repeated; reported apart from the measured score. */
 export interface JudgedRating { median: number; runs: number[]; spread: number; stable: boolean; reason: string }
-export interface Measurement { ratings?: Record<string, JudgedRating>; at: 'desktop' | 'mobile' | 'zoom'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
+/** Text axe-core could not judge (over images or gradients), for the host to check against a screenshot. */
+export interface ContrastUnsure { box: [number, number, number, number]; color: [number, number, number]; need: number; say: string }
+export interface Measurement { contrastUnsure?: ContrastUnsure[]; ratings?: Record<string, JudgedRating>; at: 'desktop' | 'mobile' | 'zoom'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
 /** The page's words, for rules a language model judges. */
 export interface Digest { title: string; lang: string; headings: string[]; navigation: string[]; buttons: string[]; fields: string[]; firstScreen: string }
 /** Reserved. Pixel metrics are computed by the host from a screenshot (pixels-node.ts, pixels-web.ts), not in the page. */
@@ -754,6 +756,29 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
 
   // ── Legibility
   rule('l.contrast', () => axeShare('color-contrast'));
+  // What axe could not decide on the first screen: the host reads the pixels behind it from a screenshot.
+  const contrastUnsure: ContrastUnsure[] = [];
+  if (at === 'desktop' && axe) {
+    for (const n of (axe.incomplete.find((x) => x.id === 'color-contrast')?.nodes ?? []).slice(0, 40)) {
+      try {
+        const sel = n.target.filter((t) => typeof t === 'string').join(' ');
+        const el = sel ? document.querySelector(sel) : null;
+        if (!el || !shown(el) || el.closest('svg')) continue; // SVG text is outside this rule, as in W3C ACT
+        // The box the glyphs occupy, not the whole block: the background that matters is behind the letters.
+        const range = document.createRange(); range.selectNodeContents(el);
+        const r = range.getBoundingClientRect().width ? range.getBoundingClientRect() : el.getBoundingClientRect();
+        if (!inFold(r)) continue;
+        // Text under another element (a popup, a search box) is covered, not low in contrast: h8.overlays covers that.
+        const front = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (!front || !(el === front || el.contains(front) || front.contains(el))) continue;
+        const s = css(el), c = rgba(s.color);
+        if (!c || c[3] < 0.5) continue;
+        const size = parseFloat(s.fontSize), bold = parseInt(s.fontWeight) >= 700;
+        el.setAttribute('data-lbx-cu', String(contrastUnsure.length));
+        contrastUnsure.push({ box: [Math.max(0, r.left), Math.max(0, r.top), Math.min(r.width, W - Math.max(0, r.left)), Math.min(r.height, H - Math.max(0, r.top))], color: [c[0], c[1], c[2]], need: size >= 24 || (bold && size >= 18.66) ? 3 : 4.5, say: say(el) });
+      } catch { /* selector in a frame or shadow root */ }
+    }
+  }
   const paragraphs = textItems.filter((t) => t.el.closest('p, li, dd, blockquote, td, article') && !t.el.closest('nav, header, footer, button, [role=navigation]'));
   rule('l.body-size', () => {
     const total = paragraphs.reduce((s, t) => s + t.chars, 0);
@@ -1073,5 +1098,5 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   };
   const axeList = axe?.violations.map((v) => ({ id: v.id, impact: v.impact ?? '', help: v.help, nodes: v.nodes.length, where: v.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
   lastMarks = marks;
-  return { at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version, digest };
+  return { ...(contrastUnsure.length ? { contrastUnsure } : {}), at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version, digest };
 }

@@ -44,3 +44,31 @@ pub fn analyze(png: &[u8], css_width: u32, mobile: bool) -> Result<String, JsVal
         m.width, m.height, m.contour_density, m.colourfulness, m.feature_congestion, m.subband_entropy
     ))
 }
+
+/// Relative luminance (WCAG 2.2) of the pixels inside each box, as the 10th, 50th and 90th percentile: the background
+/// behind text that axe-core could not decide (text over images or gradients), read from a screenshot taken with that
+/// text made transparent. `boxes` is flat x, y, w, h in screenshot pixels. Returns one triple per box, or zeros.
+pub fn background_luminance(png: &[u8], boxes: &[f64]) -> Result<Vec<[f64; 3]>, String> {
+    let img = image::decode_png(png)?;
+    let lin = |c: u8| { let v = c as f64 / 255.0; if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) } };
+    let mut out = Vec::new();
+    for b in boxes.chunks(4) {
+        if b.len() < 4 { break; }
+        let (x0, y0) = (b[0].max(0.0) as usize, b[1].max(0.0) as usize);
+        let (x1, y1) = (((b[0] + b[2]) as usize).min(img.w), ((b[1] + b[3]) as usize).min(img.h));
+        let mut ls: Vec<f64> = Vec::new();
+        for y in y0..y1 { for x in x0..x1 { let i = (y * img.w + x) * 3; ls.push(0.2126 * lin(img.d[i]) + 0.7152 * lin(img.d[i + 1]) + 0.0722 * lin(img.d[i + 2])); } }
+        if ls.is_empty() { out.push([0.0, 0.0, 0.0]); continue; }
+        ls.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let q = |p: f64| ls[((ls.len() - 1) as f64 * p).round() as usize];
+        out.push([q(0.1), q(0.5), q(0.9)]);
+    }
+    Ok(out)
+}
+
+/// For JavaScript: `background_luminance` as JSON.
+#[wasm_bindgen]
+pub fn backgrounds(png: &[u8], boxes: &[f64]) -> Result<String, JsValue> {
+    let v = background_luminance(png, boxes).map_err(|e| JsValue::from_str(&e))?;
+    Ok(format!("[{}]", v.iter().map(|t| format!("[{},{},{}]", t[0], t[1], t[2])).collect::<Vec<_>>().join(",")))
+}

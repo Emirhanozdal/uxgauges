@@ -11,7 +11,8 @@ npx -y layerbench-ux http://localhost:3000 --json --out ux.json
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
 
-Options: `--json`, `--out file`, `--desktop-only`, `--no-probes` (skip the interaction probes), `--judge` (answer the
+Options: `--json`, `--out file`, `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
+other pages of the site), `--judge` (answer the
 judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API
 credit), `--runs N` (judged runs, default 5).
 
@@ -35,7 +36,7 @@ Rules have one of five bases, shown next to each:
 | reference | The literature gives a direction (less is better) but no number; thresholds are the 25th and 90th percentile of a reference set of pages |
 | descriptive | Reported with no score, because the literature gives neither a direction nor a threshold |
 
-Each rule is measured in one of five ways:
+Each rule is measured in one of six ways:
 
 - **DOM**: the rendered page and its computed styles, read inside the page.
 - **axe-core**: contrast, target size, zoom, page language and bypass blocks come from
@@ -46,6 +47,8 @@ Each rule is measured in one of five ways:
   (`scripts/aim-check.sh`, `pixels/tests`).
 - **Probes**: the CLI presses Tab, clicks toggles and menus, presses Escape and submits forms with invalid input, with
   every outgoing request blocked so nothing is sent. What they do and never do: `docs/probe-safety.md`.
+- **Pages**: the CLI visits up to three pages linked from the main navigation, as ordinary visits, and checks that the
+  navigation keeps its links and order and the logo its place (WCAG 3.2.3). `--no-pages` skips it.
 - **Judged**: eight yes/no questions no measurement settles (is the wording the visitor's, is everything on the first
   screen relevant) answered by Claude from a screenshot and the page's text, five times. The report shows the majority
   answer and how many runs agreed; below 80% agreement the answer is marked unstable. Judged answers count towards

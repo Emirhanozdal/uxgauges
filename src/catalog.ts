@@ -22,7 +22,7 @@ export type Basis = 'standard' | 'research' | 'guideline' | 'reference' | 'provi
  */
 export type Kind = 'scored' | 'descriptive' | 'judged';
 /** Where the value comes from: the DOM and computed styles, axe-core, pixels of a screenshot, or an interaction probe (CLI and MCP only). */
-export type Method = 'dom' | 'axe' | 'pixels' | 'probe' | 'judged';
+export type Method = 'dom' | 'axe' | 'pixels' | 'probe' | 'pages' | 'judged';
 
 export interface Rule {
   id: string;
@@ -72,6 +72,7 @@ export const RULES: Rule[] = [
   r({ id: 'h1.focus-visible', heuristic: 'H1', title: 'Keyboard focus is visible', measures: 'Share of focusable controls whose outline, shadow, border, background or text changes when they receive focus: reached with the Tab key in the CLI and MCP server, focused by script in the panel.', unit: 'share', good: 0.95, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 2.4.7 Focus Visible', at: 'desktop' }),
 
   r({ id: 'h1.response-time', heuristic: 'H1', title: 'Controls react at once', measures: 'Share of clicked controls (toggles, tabs, menus; never links, submit buttons or anything that deletes, pays or signs out) after which the page changes within 0.1 s.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: 0.1 s feels instantaneous (after Miller 1968)', at: 'desktop', method: 'probe' }),
+  r({ id: 'h1.busy-state', heuristic: 'H1', title: 'Slow actions show progress', measures: 'Share of clicked controls that start a request after which a sign of progress appears within 1 s while the request waits unanswered (it is held, never sent): a spinner, progress bar, skeleton, aria-busy, a disabled or relabelled control, a live region announcing loading, or a busy cursor.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: past 1 s the visitor needs to see that the system is working; Myers (1985), "The importance of percent-done progress indicators for computer-human interfaces", CHI \'85', at: 'desktop', method: 'probe' }),
 
   // H2
   r({ id: 'h2.raw-values', heuristic: 'H2', title: 'No raw program values in the interface', measures: 'Visible text that is "undefined", "NaN", "[object Object]", an unfilled {{template}} or lorem ipsum.', unit: 'count', good: 0, bad: 1, basis: 'guideline', source: 'Nielsen (1994), heuristic 2: speak the users\' language', at: 'desktop' }),
@@ -98,6 +99,7 @@ export const RULES: Rule[] = [
   r({ id: 'h4.link-distinct', heuristic: 'H4', title: 'Links in text look like links', measures: 'Share of links inside running text that are underlined or differ from the text around them by a contrast of 3:1.', unit: 'share', good: 0.95, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 1.4.1 Use of Color, technique G183 and failure F73', at: 'desktop' }),
   r({ id: 'h4.logo-home', heuristic: 'H4', title: 'The logo leads home', measures: 'The logo link at the top of the page points at the home page (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'research', source: 'Nielsen Norman Group, homepage usability guidelines (logo links to the homepage)', at: 'desktop' }),
   r({ id: 'h4.same-name', heuristic: 'H4', title: 'One name, one destination', measures: 'Share of link names used more than once that lead to different places.', unit: 'share', good: 0, bad: 0.3, basis: 'standard', source: 'WCAG 2.2 SC 2.4.4 Link Purpose and SC 3.2.4 Consistent Identification', at: 'desktop' }),
+  r({ id: 'h4.across-pages', heuristic: 'H4', title: 'Navigation stays the same across pages', measures: 'Of up to three pages linked from the main navigation, the share where at least 60% of the navigation links are still there, in the same relative order, and the logo stays within 40 px of its place.', unit: 'share', good: 1, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 3.2.3 Consistent Navigation and SC 3.2.4 Consistent Identification', at: 'desktop', method: 'pages' }),
   r({ id: 'h4.headings', heuristic: 'H4', title: 'Headings form an outline', measures: 'Outline problems: no h1, more than one h1, skipped levels (each counts once).', unit: 'count', good: 0, bad: 3, basis: 'guideline', source: 'WCAG 2.2 SC 1.3.1 and 2.4.6, technique G141', at: 'desktop' }),
 
   // H5
@@ -162,10 +164,8 @@ export const RULES: Rule[] = [
 
 /** Defined but not assessed by this version; each counts against coverage until it is. */
 export const PLANNED: Planned[] = [
-  { id: 'h1.busy-state', heuristic: 'H1', title: 'Slow actions show progress', via: 'probe' },
   { id: 'h3.back', heuristic: 'H3', title: 'Back keeps the visitor\'s state', via: 'probe' },
   { id: 'h3.undo', heuristic: 'H3', title: 'Destructive actions ask first or can be undone', via: 'probe' },
-  { id: 'h4.across-pages', heuristic: 'H4', title: 'Same function, same name and place across pages', via: 'pages' },
 ];
 
 /** No rule has yet been compared with expert evaluators; reports say so until a validation study sets this. */

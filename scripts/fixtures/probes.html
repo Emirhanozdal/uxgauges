@@ -7,6 +7,9 @@
 <div id="fastPanel" hidden><p>More details here.</p></div>
 <button id="slow" aria-expanded="false" onclick="const b = this; setTimeout(() => b.setAttribute('aria-expanded', 'true'), 600)">Slow toggle</button>
 
+<button id="more" onclick="const b = this; b.disabled = true; document.getElementById('spin').hidden = false; fetch('/api/more').catch(() => {}).finally(() => { b.disabled = false; document.getElementById('spin').hidden = true; })">Load more</button>
+<div id="spin" class="spinner" hidden>Loading</div>
+<button id="results" onclick="fetch('/api/results').then((r) => r.text()).catch(() => {})">Show more results</button>
 <button id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">Menu</button>
 <ul id="menu" role="menu" hidden><li role="menuitem"><a href="#a">One</a></li></ul>
 <button id="stuckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="stuck">Share</button>

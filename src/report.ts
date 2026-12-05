@@ -28,7 +28,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
   if (!m) return { rule, status: 'skipped', evidence: [`the ${rule.at} viewport was not measured`] };
   if (m.errors[rule.id]) return { rule, status: 'error', evidence: [], error: m.errors[rule.id] };
-  if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : rule.method === 'probe' ? 'interaction probes run only from the CLI and MCP server' : rule.method === 'judged' ? 'judged rules run with --judge and Anthropic credentials' : 'not measured'] };
+  if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : rule.method === 'probe' ? 'interaction probes run only from the CLI and MCP server' : rule.method === 'pages' ? 'other pages of the site are visited only from the CLI and MCP server' : rule.method === 'judged' ? 'judged rules run with --judge and Anthropic credentials' : 'not measured'] };
   const raw = m.values[rule.id];
   if (!raw) return { rule, status: 'n/a', evidence: rule.method === 'judged' ? ['most runs could not tell from the evidence'] : [] };
   if (kindOf(rule) === 'judged') {

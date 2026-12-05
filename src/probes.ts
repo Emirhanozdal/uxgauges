@@ -49,12 +49,13 @@ const PRELUDE = `(() => {
   document.addEventListener('submit', keepHere, true);
 })()`;
 
-interface Guarded { page: Page; close: () => Promise<void>; blocked: string[]; left: () => boolean }
+interface Guarded { page: Page; close: () => Promise<void>; blocked: string[]; left: () => boolean; /** Requests the page tried after it was cut off. */ tried: { at: number; type: string; url: string }[] }
 
 /** Open the page in a throwaway context, guarded from the first request and cut off from the network once loaded. */
-async function guarded(browser: Browser, url: string, settle: number, sink: string[]): Promise<Guarded> {
+async function guarded(browser: Browser, url: string, settle: number, sink: string[], hold = 0): Promise<Guarded> {
   const context = await browser.createBrowserContext();
   const blocked: string[] = [];
+  const tried: Guarded['tried'] = [];
   const close = () => context.close().catch(() => {});
   try {
     const page = await context.newPage();
@@ -73,7 +74,10 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
         const line = `${req.method()} ${req.url().slice(0, 120)}`;
         blocked.push(line);
         sink.push(line);
-        void req.abort('blockedbyclient').catch(() => {});
+        if (armed) tried.push({ at: Date.now(), type: req.resourceType(), url: req.url().slice(0, 120) });
+        // With hold, the request waits unanswered (it is never sent) before it fails, so a page has time to show that it is busy.
+        if (armed && hold) setTimeout(() => void req.abort('blockedbyclient').catch(() => {}), hold);
+        else void req.abort('blockedbyclient').catch(() => {});
         return;
       }
       void req.continue().catch(() => {});
@@ -85,7 +89,7 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
     const home = page.url().split('#')[0];
     // Transitions would be caught half-way when styles are read straight after an event.
     await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' }).catch(() => {});
-    return { page, close, blocked, left: () => page.url().startsWith('chrome-error:') || page.url().split('#')[0] !== home };
+    return { page, close, blocked, tried, left: () => page.url().startsWith('chrome-error:') || page.url().split('#')[0] !== home };
   } catch (e) {
     await close();
     throw e;
@@ -217,6 +221,96 @@ async function responses(browser: Browser, url: string, settle: number, sink: st
   if (!judged.length) return null;
   const fast = judged.filter((r) => r.ms !== null && r.ms <= 100);
   return { value: fast.length / judged.length, n: judged.length, evidence: results.map((r) => `${r.say}: ${r.away ? 'tries to open another page (not timed)' : r.ms === null ? 'no change around it within 1.5 s' : `the page changed after ${r.ms} ms`}`) };
+}
+
+/** Controls likely to fetch more content when clicked: "load more" first, then tabs, toggles and other buttons. */
+const pickBusy = () => {
+  const x = (window as unknown as { __lbx: Lbx }).__lbx;
+  const more = /load more|show more|see more|view more|more results|daha fazla|devamını|tümünü göster|mehr laden|mehr anzeigen|voir plus|ver más|cargar más/i;
+  const all = Array.from(document.querySelectorAll('button:not([type=submit]):not([disabled]), [role=button], [role=tab], [aria-expanded], summary, a[href="#"], a:not([href])'))
+    .filter((el) => x.shown(el) && !el.closest('form') && !(el as HTMLButtonElement).form && x.name(el) && !x.risky(el) && el.getBoundingClientRect().top < innerHeight * 3);
+  const rank = (el: Element) => (more.test(x.name(el)) ? 2 : el.matches('[role=tab], [aria-expanded]') ? 1 : 0);
+  return all.sort((a, b) => rank(b) - rank(a)).slice(0, 6);
+};
+
+/** In the page: progress signs visible now, as a list of descriptions. Signs already there before the click are passed in and left out. */
+const busySigns = (clicked: Element | null, before: { text: string; seen: Element[] }) => {
+  const x = (window as unknown as { __lbx: Lbx }).__lbx;
+  const out: string[] = [];
+  const old = new Set(before.seen);
+  if (clicked) {
+    if ((clicked as HTMLButtonElement).disabled || clicked.getAttribute('aria-disabled') === 'true' || clicked.getAttribute('aria-busy') === 'true') out.push(`${x.say(clicked)} is disabled or marked busy`);
+    const t = x.name(clicked);
+    if (t !== before.text && /load|yükl|wait|bekle|please|lütfen|…|\.\.\.|lade|charg|carg/i.test(t)) out.push(`the control now reads "${t.slice(0, 40)}"`);
+  }
+  const token = /(^|[\s_-])(spinner|spin|loader|loading|skeleton|shimmer|progress|busy|placeholder-glow)($|[\s_-])/i;
+  for (const el of Array.from(document.querySelectorAll('[aria-busy=true], [role=progressbar], progress, [class]')).slice(0, 6000)) {
+    if (old.has(el) || !x.shown(el)) continue;
+    const cls = typeof el.className === 'string' ? el.className : '';
+    if (el.matches('[aria-busy=true], [role=progressbar], progress') || token.test(cls)) { out.push(x.say(el)); if (out.length > 4) break; }
+  }
+  for (const a of document.getAnimations()) {
+    const tg = (a.effect as KeyframeEffect | null)?.target;
+    if (tg && !old.has(tg) && a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity && x.shown(tg)) { out.push(`${x.say(tg)} animates`); break; }
+  }
+  if (/^(wait|progress)$/.test(getComputedStyle(document.body).cursor)) out.push('the pointer shows a busy cursor');
+  for (const el of Array.from(document.querySelectorAll('[role=status], [aria-live]'))) if (/loading|yükleniyor|bekleyin|please wait|wird geladen|chargement|cargando/i.test(el.textContent ?? '')) { out.push(`${x.say(el)} announces loading`); break; }
+  return out;
+};
+/** In the page: what already looks busy before anything is clicked, so it is not credited to the click. */
+const busyBaseline = (clicked: Element | null) => {
+  const x = (window as unknown as { __lbx: Lbx }).__lbx;
+  const token = /(^|[\s_-])(spinner|spin|loader|loading|skeleton|shimmer|progress|busy|placeholder-glow)($|[\s_-])/i;
+  const seen = Array.from(document.querySelectorAll('[aria-busy=true], [role=progressbar], progress, [class]')).slice(0, 6000).filter((el) => x.shown(el) && (el.matches('[aria-busy=true], [role=progressbar], progress') || token.test(typeof el.className === 'string' ? el.className : '')));
+  for (const a of document.getAnimations()) { const tg = (a.effect as KeyframeEffect | null)?.target; if (tg && a.effect?.getComputedTiming().iterations === Infinity) seen.push(tg); }
+  return { text: clicked ? x.name(clicked) : '', seen };
+};
+
+// ── busy: click what fetches, keep the request waiting, and look for a sign of progress within a second
+async function busy(browser: Browser, url: string, settle: number, sink: string[]): Promise<Raw | null> {
+  const HOLD = 4000, WITHIN = 1000;
+  const g0 = await guarded(browser, url, settle, sink);
+  let count = 0;
+  try { await g0.page.evaluate(HELPERS); count = (await g0.page.evaluate(`(${pickBusy.toString()})().length`)) as number; } finally { await g0.close(); }
+  if (!count) return null;
+  const results: { say: string; fetched: boolean; away: boolean; sign: string; ms: number | null }[] = [];
+  for (let n = 0; n < count; n++) {
+    const g = await guarded(browser, url, Math.min(settle, 1200), sink, HOLD);
+    try {
+      await g.page.evaluate(HELPERS);
+      const found = (await g.page.evaluate(`((n) => {
+        const el = (${pickBusy.toString()})()[n];
+        if (!el || !window.__lbx.hits(el)) return '';
+        el.setAttribute('data-lbx-click', '1');
+        window.__lbxBefore = (${busyBaseline.toString()})(el);
+        return window.__lbx.say(el);
+      })(${n})`)) as string;
+      if (!found) continue;
+      const before = g.tried.length;
+      const el = await g.page.$('[data-lbx-click]');
+      await el?.click().catch(() => {});
+      // Wait up to 600 ms for the click to start a request.
+      let first = 0;
+      for (let t = 0; t < 6 && !first; t++) { await sleep(100); const r = g.tried.slice(before).find((q) => q.type !== 'document' && q.type !== 'image' && q.type !== 'font' && q.type !== 'stylesheet' && q.type !== 'media'); if (r) first = r.at; }
+      if (g.left() || g.tried.slice(before).some((q) => q.type === 'document')) { results.push({ say: found, fetched: false, away: true, sign: '', ms: null }); continue; }
+      if (!first) { results.push({ say: found, fetched: false, away: false, sign: '', ms: null }); continue; }
+      let sign = '', ms: number | null = null;
+      while (Date.now() - first <= WITHIN) {
+        const signs = (await g.page.evaluate(`(${busySigns.toString()})(document.querySelector('[data-lbx-click]'), window.__lbxBefore)`).catch(() => [])) as string[];
+        if (signs.length) { sign = signs.slice(0, 2).join('; '); ms = Date.now() - first; break; }
+        await sleep(100);
+      }
+      results.push({ say: found, fetched: true, away: false, sign, ms });
+    } finally { await g.close(); }
+  }
+  const judged = results.filter((r) => r.fetched);
+  if (!judged.length) return null;
+  const shown = judged.filter((r) => r.sign);
+  return {
+    value: shown.length / judged.length, n: judged.length,
+    evidence: [...judged.map((r) => `${r.say}: ${r.sign ? `showed progress after ${r.ms} ms (${r.sign})` : `no sign of progress within ${WITHIN / 1000} s while its request waited`}`),
+      ...results.filter((r) => !r.fetched).map((r) => `${r.say}: ${r.away ? 'opens another page (the browser shows its own progress)' : 'did not wait on the network'}`)].slice(0, 8),
+  };
 }
 
 /** Controls that open popups: menus, dialogs, listboxes and layers. A disclosure (accordion, "Details") need not close on Escape. */
@@ -402,6 +496,7 @@ export async function runProbes(browser: Browser, url: string, settle: number): 
   await Promise.all([
     take(['h7.tab-order', 'h1.focus-visible'], async () => { const g = await guarded(browser, url, settle, blocked); try { return await keyboard(g.page); } finally { await g.close(); } }),
     take(['h1.response-time'], async () => ({ 'h1.response-time': await responses(browser, url, settle, blocked) })),
+    take(['h1.busy-state'], async () => ({ 'h1.busy-state': await busy(browser, url, settle, blocked) })),
     take(['h3.escape', 'h3.focus-return'], () => escape(browser, url, settle, blocked)),
     take(['h9.error-shown', 'h9.error-placed', 'h9.error-kept'], async () => { const f = await forms(browser, url, settle, blocked); errorTexts = f.texts; return f.values; }),
   ]);

@@ -97,6 +97,12 @@ try {
     check('constraints: a text quantity and a text birth date fail, a picker passes', () => { assert.equal(f['h5.constraints'].n, 3, sh('h5.constraints')); assert.ok(Math.abs(f['h5.constraints'].value - 2 / 3) < 1e-9, sh('h5.constraints')); });
     check('good page: formats and constraints pass', () => { assert.equal(g['h2.formats'].status, 'pass', `${g['h2.formats'].status} ${g['h2.formats'].evidence}`); assert.equal(g['h5.constraints'].status, 'pass', `${g['h5.constraints'].status} ${g['h5.constraints'].evidence}`); });
   }
+  {
+    const n = byId(await audit(base + 'nav-home.html', { settle: 200, mobile: false, probes: false }));
+    const sh = `${n['h4.across-pages'].status} ${n['h4.across-pages'].value} ${n['h4.across-pages'].error ?? ''} | ${n['h4.across-pages'].evidence.join(' | ')}`;
+    check('across pages: one of three linked pages keeps the navigation', () => { assert.equal(n['h4.across-pages'].n, 3, sh); assert.ok(Math.abs(n['h4.across-pages'].value - 1 / 3) < 1e-9, sh); });
+    check('across pages: the reordered and the stripped navigation are named', () => assert.ok(/nav-b.*order changes/.test(sh) && /nav-c.*only 1 of the 4/.test(sh), sh));
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);
@@ -113,6 +119,7 @@ try {
   const pr = byId(await audit(base + 'probes.html', { settle: 300, mobile: false }));
   const show = (id) => `${pr[id].status} ${pr[id].value} ${pr[id].error ?? ''} | ${pr[id].evidence.join(' | ')}`;
   check('probe: response time sees the fast toggle and the slow one', () => { assert.ok(/Details.*changed after \d+ ms/.test(show('h1.response-time')), show('h1.response-time')); assert.ok(/Slow toggle.*changed after [5-9]\d\d ms/.test(show('h1.response-time')), show('h1.response-time')); });
+  check('probe: busy state credits the spinner and not the silent fetch', () => { assert.equal(pr['h1.busy-state'].n, 2, show('h1.busy-state')); assert.equal(pr['h1.busy-state'].value, 0.5, show('h1.busy-state')); assert.ok(/Load more.*showed progress/.test(show('h1.busy-state')) && /Show more results.*no sign/.test(show('h1.busy-state')), show('h1.busy-state')); });
   check('probe: Escape closes the menu and not the share dialog', () => { assert.equal(pr['h3.escape'].value, 0.5, show('h3.escape')); });
   check('probe: focus returns to the menu button', () => assert.equal(pr['h3.focus-return'].value, 1, show('h3.focus-return')));
   check('probe: tabindex=1 makes the order jump', () => assert.ok(pr['h7.tab-order'].value > 0, show('h7.tab-order')));

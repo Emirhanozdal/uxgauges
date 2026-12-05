@@ -10,6 +10,7 @@ import { runProbes } from './probes';
 import { analyzePng } from './pixels-node';
 import { PIXEL_RULES, pixelValues } from './pixel-values';
 import { judge, type JudgeOptions } from './judge';
+import { crossPages, NAV_SIGNATURE, type NavSignature } from './pages';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -51,6 +52,8 @@ export interface AuditOptions {
   probes?: boolean;
   /** Answer the judged rules with Claude (needs Anthropic credentials; costs API usage). Default false. */
   judge?: boolean | JudgeOptions;
+  /** Visit up to three pages linked from the main navigation to check that it stays consistent (ordinary visits). Default true. */
+  pages?: boolean;
 }
 
 const VIEWPORTS = {
@@ -59,7 +62,7 @@ const VIEWPORTS = {
 };
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null }> {
+async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null }> {
   const context = await browser.createBrowserContext();
   try {
     const page: Page = await context.newPage();
@@ -74,12 +77,13 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     await page.evaluate(pageScript());
     await page.evaluate(() => scrollTo(0, 0));
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
+    const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __layerbenchUx: { measure: (a: string) => Promise<Measurement> } }).__layerbenchUx.measure(a), at)) as Measurement;
     if (shot) {
       try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
       catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
     }
-    return { m, shot };
+    return { m, shot, nav };
   } finally {
     await context.close().catch(() => {});
   }
@@ -94,9 +98,18 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
-    const [shots, probes] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle)]);
+    // Other pages are visited once the home page's navigation is known, alongside the probes.
+    const pagesRun = opts.pages === false ? Promise.resolve(null) : runs[0].then((d) => (d.nav ? crossPages(browser, d.nav, settle, BLOCKED) : null)).then((v) => ({ v }), (e: unknown) => ({ e: e instanceof Error ? e.message : String(e) }));
+    const [shots, probes, pages] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle), pagesRun]);
     const measured = shots.map((x) => x.m);
     const desk = measured[0];
+    if (pages) {
+      if ('e' in pages) desk.errors['h4.across-pages'] = `cross-page check failed: ${pages.e}`;
+      else {
+        desk.values['h4.across-pages'] = pages.v;
+        if (pages.v) desk.notes = [...(desk.notes ?? []), `To check that navigation stays consistent, ${pages.v.evidence.length === 1 ? 'one other page' : `${pages.v.evidence.length} other pages`} linked from the main navigation ${pages.v.evidence.length === 1 ? 'was' : 'were'} visited, as ordinary visits.`];
+      }
+    }
     if (probes) {
       Object.assign(desk.values, probes.values);
       for (const [id, e] of Object.entries(probes.errors)) { desk.errors[id] = e; delete desk.values[id]; }

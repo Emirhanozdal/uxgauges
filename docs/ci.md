@@ -1,7 +1,8 @@
 # Running layerbench-ux in continuous integration
 
 Measured rules read the rendered page and give the same value on the same page, so a gate on them fails when the page
-changed, not when the tool changed its mind. Judged answers (`--judge`) are never gated.
+changed, not when the tool changed its mind. Judged answers (`--judge`) are never gated, and neither are timings (load speed, layout shift, blocking time, click
+response), which move from load to load; they are reported.
 
 Measured three times each in December 2026: python.org gave identical values for all 69 rules, interaction probes
 included; a Wikipedia article differed only in the third decimal of two pixel measures, with the same statuses; a news

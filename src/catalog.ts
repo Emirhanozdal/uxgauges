@@ -1,7 +1,7 @@
 // The rule catalogue: what each check measures, which threshold it is held to, and where that threshold comes from.
 // A rule turns one measured value into a score between 0 and 1 by straight-line interpolation between `bad` and `good`.
 
-export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D';
+export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D' | 'P';
 
 /**
  * How firm the threshold is.
@@ -41,6 +41,8 @@ export interface Rule {
   method?: Method;
   /** For judged rules: the yes/no question, where yes means the page does well. */
   question?: string;
+  /** A timing: the value moves from load to load, so continuous integration does not gate on it. */
+  timing?: boolean;
   /** For judged rules: two rewordings of the question with the same meaning, asked in the robustness audit. */
   paraphrases?: [string, string];
 }
@@ -64,6 +66,7 @@ export const HEURISTICS: Record<HeuristicId, string> = {
   H10: 'Help and documentation',
   L: 'Legibility',
   D: 'Deceptive patterns',
+  P: 'Performance',
 };
 
 const r = (rule: Rule) => rule;
@@ -74,7 +77,7 @@ export const RULES: Rule[] = [
   r({ id: 'h1.current-location', heuristic: 'H1', title: 'Navigation marks the current page', measures: 'Of the navigation links that point at this page, whether one is marked with aria-current or a style its siblings lack (1 = marked).', unit: 'score', good: 1, bad: 0, basis: 'guideline', source: 'WAI-ARIA 1.2 aria-current; Nielsen Norman Group, navigation "you are here" indicators', at: 'desktop' }),
   r({ id: 'h1.focus-visible', heuristic: 'H1', title: 'Keyboard focus is visible', measures: 'Share of focusable controls whose outline, shadow, border, background or text changes when they receive focus: reached with the Tab key in the CLI and MCP server, focused by script in the panel.', unit: 'share', good: 0.95, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 2.4.7 Focus Visible', at: 'desktop' }),
 
-  r({ id: 'h1.response-time', heuristic: 'H1', title: 'Controls react at once', measures: 'Share of clicked controls (toggles, tabs, menus; never links, submit buttons or anything that deletes, pays or signs out) after which the page changes within 0.1 s.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: 0.1 s feels instantaneous (after Miller 1968)', at: 'desktop', method: 'probe' }),
+  r({ id: 'h1.response-time', heuristic: 'H1', title: 'Controls react at once', measures: 'Share of clicked controls (toggles, tabs, menus; never links, submit buttons or anything that deletes, pays or signs out) after which the page changes within 0.1 s.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: 0.1 s feels instantaneous (after Miller 1968)', at: 'desktop', method: 'probe' , timing: true }),
   r({ id: 'h1.busy-state', heuristic: 'H1', title: 'Slow actions show progress', measures: 'Share of clicked controls that start a request after which a sign of progress appears within 1 s while the request waits unanswered (it is held, never sent): a spinner, progress bar, skeleton, aria-busy, a disabled or relabelled control, a live region announcing loading, or a busy cursor.', unit: 'share', good: 0.9, bad: 0.5, basis: 'research', source: 'Nielsen (1993), Usability Engineering, response time limits: past 1 s the visitor needs to see that the system is working; Myers (1985), "The importance of percent-done progress indicators for computer-human interfaces", CHI \'85', at: 'desktop', method: 'probe' }),
 
   // H2
@@ -166,6 +169,12 @@ export const RULES: Rule[] = [
   r({ id: 'd.preselected', heuristic: 'D', title: 'Marketing consent is not ticked in advance', measures: 'Checkboxes for newsletters, offers, partner sharing or marketing messages that are ticked before the visitor touches them.', unit: 'count', good: 0, bad: 1, basis: 'standard', source: 'GDPR Art. 4(11) and Recital 32; Court of Justice of the EU, Planet49 (C-673/17, 2019): a pre-ticked box is not consent', at: 'desktop' }),
   r({ id: 'd.confirmshaming', heuristic: 'D', title: 'Declining is not worded to shame', measures: 'Decline buttons and links worded to make the visitor feel bad for saying no ("No thanks, I don\'t like saving money").', unit: 'count', good: 0, bad: 1, basis: 'research', source: 'Mathur et al. (CSCW 2019), "Dark patterns at scale"; Gray et al. (CHI 2018), "The dark (patterns) side of UX design"', at: 'desktop' }),
   r({ id: 'd.urgency', heuristic: 'D', title: 'Urgency and scarcity messages', measures: 'Countdown timers that tick on the page and scarcity or social-pressure messages ("only 2 left", "12 people are viewing"). Reported, not scored: a true deadline or stock level is not deceptive, and the page cannot show which it is.', unit: 'count', good: 0, bad: 0, basis: 'research', source: 'Mathur et al. (CSCW 2019): countdown timers and scarcity messages among the most common patterns, many of them false', at: 'desktop', kind: 'descriptive' }),
+
+  // Performance, read from the browser's performance timeline during one phone load on Lighthouse's mobile settings
+  // (lab data; the thresholds are those of field data at the 75th percentile)
+  r({ id: 'p.lcp', heuristic: 'P', title: 'The main content appears quickly', measures: 'Largest Contentful Paint of the phone load on slow 4G with a CPU four times slower: when the largest image or text block in view was drawn.', unit: 's', good: 2.5, bad: 4, basis: 'guideline', source: 'web.dev Core Web Vitals thresholds (LCP good at 2.5 s, poor above 4 s); Lighthouse mobile throttling settings', at: 'mobile' , timing: true }),
+  r({ id: 'p.cls', heuristic: 'P', title: 'The layout does not jump', measures: 'Cumulative Layout Shift during load: how far visible content moved without the visitor causing it (largest session window).', unit: 'score', good: 0.1, bad: 0.25, basis: 'guideline', source: 'web.dev Core Web Vitals thresholds (CLS good at 0.1, poor above 0.25)', at: 'mobile' , timing: true }),
+  r({ id: 'p.blocking', heuristic: 'P', title: 'The page responds while it loads', measures: 'Total Blocking Time during the throttled phone load: the time beyond 50 ms of each long task on the main thread, summed; while it runs, taps and keys wait.', unit: 'ms', good: 200, bad: 600, basis: 'guideline', source: 'Lighthouse Total Blocking Time thresholds (good at 200 ms, poor above 600 ms), a lab stand-in for Interaction to Next Paint', at: 'mobile' , timing: true }),
 
   // Judged: answered by a language model from the page's evidence, five times, with agreement reported (src/judge.ts).
   r({ id: 'h2.wording', heuristic: 'H2', title: "Wording is the visitor's, not the system's", measures: 'Yes/no judgement by a language model from a screenshot and the text of the page, run five times; the value is the share of runs that answered yes.', unit: 'share', good: 1, bad: 0, basis: 'guideline', source: "Nielsen (1994), heuristic 2", at: 'desktop', kind: 'judged', method: 'judged', question: "Is the interface text (headings, buttons, labels, messages) written in words the intended visitor would use, without internal jargon, codes or system terms?", paraphrases: ["Would the intended visitor understand the headings, buttons, labels and messages without knowing the organisation's internal terms, codes or technical vocabulary?", 'Is the interface free of jargon, internal codes and system terms that the intended visitor would not use themselves?'] }),

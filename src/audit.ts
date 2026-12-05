@@ -70,9 +70,21 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
   try {
     const page: Page = await context.newPage();
     await page.setViewport(VIEWPORTS[at]);
-    if (at === 'mobile') await page.setUserAgent(MOBILE_UA);
-    const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e)) || page.url() === 'about:blank') throw e; return null; });
+    // Long tasks are not kept in the performance buffer: record them from the first script on.
+    await page.evaluateOnNewDocument(() => { try { const w = window as unknown as { __lbxLong: { startTime: number; duration: number }[] }; w.__lbxLong = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__lbxLong.push({ startTime: e.startTime, duration: e.duration }); }).observe({ type: 'longtask', buffered: true }); } catch { /* not supported */ } });
+    let cdp: Awaited<ReturnType<Page['createCDPSession']>> | null = null;
+    if (at === 'mobile') {
+      await page.setUserAgent(MOBILE_UA);
+      // The phone load runs on Lighthouse's mobile settings (slow 4G, a CPU four times slower), so load timings are
+      // comparable with the thresholds; throttling is lifted before the page is measured.
+      cdp = await page.createCDPSession();
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    }
+    const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 }).catch((e) => { if (!/timeout/i.test(String(e)) || page.url() === 'about:blank') throw e; return null; });
     await new Promise((r) => setTimeout(r, settle));
+    if (cdp) { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); }
     if (/^(chrome-error:|about:blank)/.test(page.url())) throw new Error(`Could not load ${url}`);
     const why = (await page.evaluate(BLOCKED)) as string;
     if (why || (res && [401, 403, 429, 503].includes(res.status()))) throw new BlockedError(url, why || `the site answered ${res!.status()}`);

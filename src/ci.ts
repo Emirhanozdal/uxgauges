@@ -77,17 +77,18 @@ export function gate(report: Report, cfg: CiConfig, ignored: Ignored[] = [], bas
   const skip = new Set(ignored.map((i) => i.result.rule.id));
   const reasons: string[] = [];
   const failOn = cfg.failOn ?? 'fail';
-  const open = allRules(report).filter((r) => kindOf(r) === 'scored' && !skip.has(r.rule.id));
+  // Timings move from load to load: shown, never gated.
+  const open = allRules(report).filter((r) => kindOf(r) === 'scored' && !skip.has(r.rule.id) && !r.rule.timing);
   if (failOn === 'fail' || failOn === 'warn') {
     for (const r of open) if (r.status === 'fail' || (failOn === 'warn' && r.status === 'warn')) reasons.push(`${r.rule.id} ${r.status}s: ${r.rule.title} (${fmt(r.value)})`);
   }
   if (failOn === 'new') {
     if (!baseline) reasons.push('fail-on new needs a baseline report (--baseline)');
-    else for (const c of diff(baseline, report).changes) if (c.worse && !skip.has(c.rule) && flagged(c.to.status)) reasons.push(`${c.rule} is worse than in the baseline: ${c.from.status} ${fmt(c.from.value)} → ${c.to.status} ${fmt(c.to.value)}`);
+    else for (const c of diff(baseline, report).changes) if (c.worse && !skip.has(c.rule) && flagged(c.to.status) && !RULES.find((x) => x.id === c.rule)?.timing) reasons.push(`${c.rule} is worse than in the baseline: ${c.from.status} ${fmt(c.from.value)} → ${c.to.status} ${fmt(c.to.value)}`);
   }
   if (cfg.failUnder !== undefined) {
     for (const h of report.heuristics) {
-      const s = scoreWithout(h, skip);
+      const s = scoreWithout(h, new Set([...skip, ...h.rules.filter((r) => r.rule.timing).map((r) => r.rule.id)]));
       if (s !== null && s < cfg.failUnder) reasons.push(`${h.id} ${h.name} scores ${s}, under ${cfg.failUnder}`);
     }
   }

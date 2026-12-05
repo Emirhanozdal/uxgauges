@@ -64,4 +64,7 @@ export const FIXES: Record<string, string> = {
   'd.cookie-reject': 'Put a "Reject all" (or "Necessary only") button on the first layer of the cookie notice, next to "Accept all", with the same size and style.',
   'd.preselected': 'Leave marketing and newsletter checkboxes unticked; ask for consent with an action the visitor takes.',
   'd.confirmshaming': 'Word the decline option neutrally ("No thanks", "Not now"), without blaming or mocking the visitor.',
+  'p.lcp': 'Make the largest first-screen element load first: preload the hero image or font, serve it compressed and sized, avoid client-side rendering for the first screen.',
+  'p.cls': 'Reserve space for images, embeds and ads (width and height or aspect-ratio), and do not insert banners above content after load.',
+  'p.blocking': 'Split long JavaScript tasks, defer scripts that are not needed for the first screen, and move heavy work off the main thread.',
 };

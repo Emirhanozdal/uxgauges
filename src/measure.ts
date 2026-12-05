@@ -58,6 +58,11 @@ export function highlight(ruleId?: string): number {
 
 export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = {}): Promise<Measurement> {
   const t0 = performance.now();
+  // The performance timeline of the load, read before anything here adds work to it.
+  const timeline = (type: string) => new Promise<PerformanceEntry[]>((done) => {
+    try { const po = new PerformanceObserver((l) => { po.disconnect(); done(l.getEntries()); }); po.observe({ type, buffered: true } as PerformanceObserverInit); setTimeout(() => { po.disconnect(); done([]); }, 300); } catch { done([]); }
+  });
+  const [lcpEntries, shiftEntries, longTasks] = await Promise.all([timeline('largest-contentful-paint'), timeline('layout-shift'), timeline('longtask')]);
   // axe-core runs first and on the untouched page; the caller injects it.
   let axe: AxeResults | null = null, axeError = '';
   if (window.axe) {
@@ -918,6 +923,32 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     const scarcity = /\b(only \d+ (left|remaining)|\d+ left in stock|selling fast|almost gone|last chance|\d+ (people|others) (are )?(viewing|looking|watching)|in \d+ (carts|baskets)|son \d+ (ürün|adet)|stokta (sadece|son) \d+|tükenmek üzere|\d+ kişi (bakıyor|inceliyor|görüntülüyor)|son fırsat)\b/i;
     const msgs = [...ticking.map((c) => `${say(c.t.el)} counts down`), ...textItems.filter((t) => scarcity.test(t.nodes.map((n) => n.data).join(' '))).map((t) => say(t.el))];
     return { value: msgs.length, evidence: top(msgs) };
+  });
+
+  // ── Performance
+  rule('p.lcp', () => {
+    const last = lcpEntries[lcpEntries.length - 1] as (PerformanceEntry & { element?: Element; size?: number }) | undefined;
+    if (!last) return null;
+    return { value: Math.round(last.startTime / 10) / 100, evidence: [`${last.element ? say(last.element) : 'the largest element'} drawn at ${Math.round(last.startTime)} ms (one load on slow 4G with a CPU four times slower)`] };
+  });
+  rule('p.cls', () => {
+    // Largest session window: shifts less than 1 s apart, at most 5 s long, without recent input.
+    const shifts = (shiftEntries as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node?: Node }[] })[]).filter((e) => !e.hadRecentInput);
+    let best = 0, cur = 0, start = 0, prev = -Infinity;
+    const movers = new Map<Element, number>();
+    for (const e of shifts) {
+      if (e.startTime - prev > 1000 || e.startTime - start > 5000) { cur = 0; start = e.startTime; }
+      cur += e.value; prev = e.startTime; best = Math.max(best, cur);
+      for (const s of e.sources ?? []) if (s.node instanceof Element) movers.set(s.node, (movers.get(s.node) ?? 0) + e.value);
+    }
+    return { value: Math.round(best * 1000) / 1000, n: shifts.length, evidence: [...movers].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([el, v]) => `${say(el)} moved (${v.toFixed(3)})`) };
+  });
+  rule('p.blocking', () => {
+    const recorded = (window as unknown as { __lbxLong?: { startTime: number; duration: number }[] }).__lbxLong;
+    if (!recorded && !longTasks.length) return null; // loaded before anyone was listening: nothing to say
+    const tasks = (recorded ?? longTasks).filter((t) => t.startTime < t0);
+    const tbt = tasks.reduce((sum, t) => sum + Math.max(0, t.duration - 50), 0);
+    return { value: Math.round(tbt), n: tasks.length, evidence: [`${tasks.length} long task${tasks.length === 1 ? '' : 's'} during load, longest ${Math.round(Math.max(0, ...tasks.map((t) => t.duration)))} ms (one load on slow 4G with a CPU four times slower)`] };
   });
 
   // ── last, because it moves focus

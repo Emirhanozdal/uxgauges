@@ -132,7 +132,7 @@ export async function check(opts: CheckOptions): Promise<CheckResult> {
   if (!before || before.url !== report.url) return { ran: true, why: 'first measurement; later edits are compared with it', worse: [], better: [], report };
   const d = diff(before, report);
   const line = (c: (typeof d.changes)[number]) => `${c.rule} ${c.title}: ${c.from.status} → ${c.to.status}${c.to.value !== undefined ? ` (${Math.round(c.to.value * 1000) / 1000})` : ''}`;
-  const worse = d.changes.filter((c) => c.worse && (c.to.status === 'fail' || c.to.status === 'warn')).map((c) => {
+  const worse = d.changes.filter((c) => c.worse && (c.to.status === 'fail' || c.to.status === 'warn') && !report.heuristics.flatMap((h) => h.rules).find((x) => x.rule.id === c.rule)?.rule.timing).map((c) => {
     const r = report.heuristics.flatMap((h) => h.rules).find((x) => x.rule.id === c.rule);
     return `${line(c)}${r?.evidence[0] ? `\n    ${r.evidence.slice(0, 2).join('\n    ')}` : ''}${FIXES[c.rule] ? `\n    Fix: ${FIXES[c.rule]}` : ''}`;
   });

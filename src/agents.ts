@@ -7,6 +7,7 @@ import { audit } from './audit';
 import { diff } from './ci';
 import { FIXES } from './fixes';
 import type { Report } from './report';
+import { scanFiles } from './scan';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skillSource = () => readFileSync(join(here, '..', 'skill', 'SKILL.md'), 'utf8');
@@ -103,9 +104,24 @@ export interface CheckResult { ran: boolean; why?: string; worse: string[]; bett
 /** A fast desktop measurement compared with the previous one; the state file keeps the last report. */
 export async function check(opts: CheckOptions): Promise<CheckResult> {
   if (opts.editedFile && !UI_FILE.test(opts.editedFile)) return { ran: false, why: 'not a UI file', worse: [], better: [] };
-  try { const res = await fetch(opts.url, { signal: AbortSignal.timeout(3000) }); if (!res.ok && res.status >= 500) return { ran: false, why: `the server answered ${res.status}`, worse: [], better: [] }; }
-  catch { return { ran: false, why: `nothing is listening at ${opts.url}`, worse: [], better: [] }; }
   const dir = opts.stateDir ?? '.layerbench-ux';
+  let up = true;
+  try { const res = await fetch(opts.url, { signal: AbortSignal.timeout(3000) }); if (!res.ok && res.status >= 500) up = false; } catch { up = false; }
+  if (!up) {
+    // No server to measure: read the edited file itself, and report only findings it did not have before.
+    if (!opts.editedFile || !existsSync(opts.editedFile)) return { ran: false, why: `nothing is listening at ${opts.url}`, worse: [], better: [] };
+    const now = scanFiles([opts.editedFile]).findings;
+    const stateFile = join(dir, 'scan.json');
+    const state: Record<string, string[]> = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
+    const key = (f: (typeof now)[number]) => `${f.rule}|${f.text}`;
+    const before = new Set(state[opts.editedFile] ?? []);
+    const added = now.filter((f) => !before.has(key(f)));
+    state[opts.editedFile] = now.map(key);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(stateFile, JSON.stringify(state));
+    const lines = added.map((f) => `${f.file}:${f.line} ${f.rule}: ${f.text}${FIXES[f.rule] ? `\n    Fix: ${FIXES[f.rule]}` : ''}`);
+    return { ran: true, why: `nothing is listening at ${opts.url}; read the edited file instead`, worse: lines, better: [] };
+  }
   const last = join(dir, 'last.json');
   // Hot reload needs a moment after the edit.
   await new Promise((r) => setTimeout(r, 1500));

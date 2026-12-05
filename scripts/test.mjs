@@ -122,6 +122,18 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
   check('rating: shown in its own column and never in the score', () => { const md = toMarkdown(rep); assert.ok(/Judged rating \(0-4\)/.test(md) && /3 \(unstable\)/.test(md), md.slice(0, 600)); assert.equal(rep.heuristics.find((h) => h.id === 'H1').score, null); });
 }
 
+// source scan: rules read from markup and styles, with file and line
+{
+  const { scanFiles, scanSarif } = await import('../dist/index.mjs');
+  const r = scanFiles(['scripts/fixtures/src']);
+  const ids = (file) => r.findings.filter((f) => f.file.endsWith(file)).map((f) => f.rule).sort();
+  check('scan: the bad component', () => assert.deepEqual(ids('Bad.tsx'), ['h3.autoplay-sound', 'h3.new-window', 'h5.autocomplete', 'h5.input-types', 'h6.link-purpose', 'h7.pointer-only', 'h7.tab-order'].sort()));
+  check('scan: the bad stylesheet', () => assert.deepEqual(ids('bad.css'), ['h1.focus-visible', 'l.justified', 'l.line-height'].sort()));
+  check('scan: the good component has no findings', () => assert.deepEqual(ids('Good.tsx'), []));
+  check('scan: a style rule is reported on its own line', () => assert.equal(r.findings.find((x) => x.rule === 'l.line-height').line, 2));
+  check('scan: findings carry lines and SARIF regions', () => { const f = r.findings.find((x) => x.rule === 'h7.tab-order'); assert.equal(f.line, 8); assert.equal(scanSarif(r).runs[0].results.find((x) => x.ruleId === 'h7.tab-order').locations[0].physicalLocation.region.startLine, 8); });
+}
+
 // fixtures through Chrome
 const fixesMod = await import('../dist/index.mjs');
 const server = createServer((req, res) => {

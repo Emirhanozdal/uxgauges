@@ -37,7 +37,8 @@ npx -y layerbench-ux http://localhost:3000 --fail-on fail --sarif ux.sarif   # e
 npx -y layerbench-ux http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
 ```
 
-A GitHub Action, ignore entries with reasons and the options are described in `docs/ci.md`.
+`npx -y layerbench-ux scan src` checks source files without a browser, with file and line for each finding. A GitHub
+Action, code scanning, ignore entries with reasons and the options are described in `docs/ci.md`.
 
 ## What a report contains
 

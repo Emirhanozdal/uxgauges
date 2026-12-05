@@ -5,12 +5,23 @@ import { CATALOG_VERSION } from './catalog';
 import { applyIgnores, ciSummary, diff, gate, githubAnnotations, toSarif, type CiConfig } from './ci';
 import { check, init } from './agents';
 import { serve } from './mcp';
+import { scanFiles, scanSarif, scanText } from './scan';
 import { fixPlan, fixPlanMarkdown } from './plan';
 
 const args = process.argv.slice(2);
 
 // Subcommands for coding agents: init installs the skill and hook, check is what the hook runs, mcp serves the tools.
 if (args[0] === 'mcp') { serve(CATALOG_VERSION); await new Promise(() => {}); }
+if (args[0] === 'scan') {
+  const val = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
+  const paths = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !['--sarif', '--fail-on'].includes(all[i - 1]));
+  const r = scanFiles(paths.length ? paths : ['.']);
+  if (args.includes('--json')) console.log(JSON.stringify(r, null, 1)); else console.log(scanText(r));
+  if (val('--sarif')) writeFileSync(val('--sarif')!, JSON.stringify(scanSarif(r), null, 1));
+  if (args.includes('--github')) for (const f of r.findings) console.log(`::${f.level} file=${f.file},line=${f.line},title=${f.rule}::${f.text}`);
+  const failOn = val('--fail-on') ?? 'error';
+  process.exit(r.findings.some((f) => failOn === 'warning' || (failOn === 'error' && f.level === 'error')) && failOn !== 'none' ? 2 : 0);
+}
 if (args[0] === 'init') {
   const val = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
   const r = init({ url: val('--url'), force: args.includes('--force'), hook: !args.includes('--no-hook'), mcp: !args.includes('--no-mcp'), targets: val('--targets')?.split(',') });
@@ -56,6 +67,7 @@ const HELP = `Usage: layerbench-ux <url> [options]
        layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--no-mcp] [--force]
        layerbench-ux check [url] [--hook]
        layerbench-ux mcp                  (Model Context Protocol server over stdio)
+       layerbench-ux scan [paths] [--json] [--sarif file] [--github] [--fail-on error|warning|none]   (source files, no browser)
 
 Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics and legibility) at desktop and phone width.
 

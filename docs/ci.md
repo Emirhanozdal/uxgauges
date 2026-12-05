@@ -45,6 +45,24 @@ Measure the main branch, keep its JSON report, and compare pull requests against
 With `fail-on: new` only rules that got worse fail the job; a page that was already imperfect does not block every
 pull request. The summary lists what got worse and what got better.
 
+## Source scan on pull requests
+
+`layerbench-ux scan` reads HTML, JSX/TSX, Vue, Svelte, Astro and CSS files without a browser and reports the rules that
+can be read from what is written (language, zoom, positive tabindex, field types and autocomplete, generic link text,
+new-tab links, autoplay, click handlers without keyboard access, removed focus outlines, justified text, capitals and
+tight line height in running text), each with file and line. Its SARIF has file locations, so GitHub code scanning
+shows findings on the changed lines:
+
+```yaml
+      - run: npx -y layerbench-ux scan src --sarif ux-scan.sarif --fail-on none
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ux-scan.sarif
+```
+
+A scan sees the source, not the page: it finds fewer problems than a measurement and can be wrong where markup is built
+at run time. Use it next to the measurement, not instead of it.
+
 ## Options
 
 | CLI | Action input | Effect |

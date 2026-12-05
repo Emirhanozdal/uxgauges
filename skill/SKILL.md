@@ -30,6 +30,9 @@ worse, each with its evidence and a fix. Run it after changing markup or styles;
 Continue, Junie and agents that read `AGENTS.md` or `.agents/skills`, and adds a Claude Code hook that runs `check` after
 every edit of a UI file.
 
+When no dev server is running, `npx -y layerbench-ux scan <files>` reads the source itself (fewer rules, with file and
+line), and the hook falls back to it for the edited file.
+
 ## Read the report
 
 - Statuses: `FAIL` and `WARN` are measured against the rule's threshold; `INFO` is a descriptive value with no

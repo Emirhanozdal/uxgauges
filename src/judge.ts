@@ -54,7 +54,7 @@ const SCALE = `Rate each heuristic H1 to H10 for this page on this scale:
 0 = problems that stop or seriously mislead most visitors
 null = the evidence cannot show it (for example H9 when no error message was observed)
 Rate only what the evidence shows; do not average in what the site is known for.
-${(Object.keys(HEURISTICS) as (keyof typeof HEURISTICS)[]).filter((h) => h !== 'L').map((h) => `${h}: ${HEURISTICS[h]}`).join('\n')}`;
+${(Object.keys(HEURISTICS) as (keyof typeof HEURISTICS)[]).filter((h) => /^H\d+$/.test(h)).map((h) => `${h}: ${HEURISTICS[h]}`).join('\n')}`;
 
 const SYSTEM = `You evaluate one web page against usability questions, as an experienced UX reviewer doing a heuristic evaluation.
 Answer each question from the evidence given (a screenshot of the first screen at 1440x900 and the text read from the page), not from what the site is known for.
@@ -133,7 +133,7 @@ export async function judge(digest: Digest, screenshot: Uint8Array, errorMessage
   }
   // Heuristic ratings: the median of the runs that rated it, stable when no two runs are more than one point apart.
   const ratings: Record<string, JudgedRating> = {};
-  for (const h of Object.keys(HEURISTICS).filter((x) => x !== 'L')) {
+  for (const h of Object.keys(HEURISTICS).filter((x) => /^H\d+$/.test(x))) {
     const rs = main.rated.map((list) => list.find((x) => x.heuristic === h)).filter((x): x is Rating => !!x && x.score !== null);
     if (rs.length < Math.min(3, runs)) continue;
     const runsOf = rs.map((x) => x.score!).sort((a, b) => a - b);

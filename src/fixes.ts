@@ -61,4 +61,7 @@ export const FIXES: Record<string, string> = {
   'l.all-caps': 'Write running text in sentence case; keep capitals for short labels.',
   'l.text-overlap': 'Remove fixed heights and absolute positions that stack text on text; let containers grow with their content and test at 390px width and 200% zoom.',
   'l.text-clipped': 'Let text wrap (remove fixed heights and white-space: nowrap) or truncate deliberately with text-overflow: ellipsis and the full text available, for example in a title.',
+  'd.cookie-reject': 'Put a "Reject all" (or "Necessary only") button on the first layer of the cookie notice, next to "Accept all", with the same size and style.',
+  'd.preselected': 'Leave marketing and newsletter checkboxes unticked; ask for consent with an action the visitor takes.',
+  'd.confirmshaming': 'Word the decline option neutrally ("No thanks", "Not now"), without blaming or mocking the visitor.',
 };

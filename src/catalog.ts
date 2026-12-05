@@ -1,7 +1,7 @@
 // The rule catalogue: what each check measures, which threshold it is held to, and where that threshold comes from.
 // A rule turns one measured value into a score between 0 and 1 by straight-line interpolation between `bad` and `good`.
 
-export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L';
+export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D';
 
 /**
  * How firm the threshold is.
@@ -63,6 +63,7 @@ export const HEURISTICS: Record<HeuristicId, string> = {
   H9: 'Help users recognise, diagnose and recover from errors',
   H10: 'Help and documentation',
   L: 'Legibility',
+  D: 'Deceptive patterns',
 };
 
 const r = (rule: Rule) => rule;
@@ -159,6 +160,12 @@ export const RULES: Rule[] = [
   r({ id: 'l.all-caps', heuristic: 'L', title: 'Running text is not in capitals', measures: 'Share of paragraph text set in capital letters, by text-transform or as typed.', unit: 'share', good: 0.05, bad: 0.3, basis: 'research', source: 'Tinker (1963), Legibility of Print: all-capital text is read more slowly; Arditi and Cho (2007), Vision Research 47(19)', at: 'desktop' }),
   r({ id: 'l.text-overlap', heuristic: 'L', title: 'Text does not overlap text', measures: 'Share of text elements on the first two phone screens whose lines are drawn over the lines of another text element (at least 30% of the smaller line box, both visible at that point).', unit: 'share', good: 0, bad: 0.05, basis: 'standard', source: 'WCAG 2.2 SC 1.4.10 Reflow and SC 1.4.12 Text Spacing (no loss of content or overlap)', at: 'mobile' }),
   r({ id: 'l.text-clipped', heuristic: 'L', title: 'Text is not cut off', measures: 'Share of text elements on a phone screen cut off by a box that hides its overflow, without an ellipsis or line clamp that marks the cut as intended.', unit: 'share', good: 0.01, bad: 0.1, basis: 'standard', source: 'WCAG 2.2 SC 1.4.10 Reflow and SC 1.4.4 Resize Text (no loss of content)', at: 'mobile' }),
+
+  // Deceptive patterns
+  r({ id: 'd.cookie-reject', heuristic: 'D', title: 'Refusing cookies is as easy as accepting', measures: 'On a cookie or consent notice shown on arrival: 1 when a reject or "necessary only" button sits next to the accept button with comparable size and emphasis, 0.5 when it exists but is visibly weaker (a text link next to a filled button, or under half the size), 0 when the first layer offers only accept or settings. Notices drawn inside a third-party frame cannot be read and count as not applicable.', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'EDPB Cookie Banner Taskforce report (January 2023); CNIL guidelines on cookies (2020); Nouwens et al. (CHI 2020), "Dark patterns after the GDPR"', at: 'desktop' }),
+  r({ id: 'd.preselected', heuristic: 'D', title: 'Marketing consent is not ticked in advance', measures: 'Checkboxes for newsletters, offers, partner sharing or marketing messages that are ticked before the visitor touches them.', unit: 'count', good: 0, bad: 1, basis: 'standard', source: 'GDPR Art. 4(11) and Recital 32; Court of Justice of the EU, Planet49 (C-673/17, 2019): a pre-ticked box is not consent', at: 'desktop' }),
+  r({ id: 'd.confirmshaming', heuristic: 'D', title: 'Declining is not worded to shame', measures: 'Decline buttons and links worded to make the visitor feel bad for saying no ("No thanks, I don\'t like saving money").', unit: 'count', good: 0, bad: 1, basis: 'research', source: 'Mathur et al. (CSCW 2019), "Dark patterns at scale"; Gray et al. (CHI 2018), "The dark (patterns) side of UX design"', at: 'desktop' }),
+  r({ id: 'd.urgency', heuristic: 'D', title: 'Urgency and scarcity messages', measures: 'Countdown timers that tick on the page and scarcity or social-pressure messages ("only 2 left", "12 people are viewing"). Reported, not scored: a true deadline or stock level is not deceptive, and the page cannot show which it is.', unit: 'count', good: 0, bad: 0, basis: 'research', source: 'Mathur et al. (CSCW 2019): countdown timers and scarcity messages among the most common patterns, many of them false', at: 'desktop', kind: 'descriptive' }),
 
   // Judged: answered by a language model from the page's evidence, five times, with agreement reported (src/judge.ts).
   r({ id: 'h2.wording', heuristic: 'H2', title: "Wording is the visitor's, not the system's", measures: 'Yes/no judgement by a language model from a screenshot and the text of the page, run five times; the value is the share of runs that answered yes.', unit: 'share', good: 1, bad: 0, basis: 'guideline', source: "Nielsen (1994), heuristic 2", at: 'desktop', kind: 'judged', method: 'judged', question: "Is the interface text (headings, buttons, labels, messages) written in words the intended visitor would use, without internal jargon, codes or system terms?", paraphrases: ["Would the intended visitor understand the headings, buttons, labels and messages without knowing the organisation's internal terms, codes or technical vocabulary?", 'Is the interface free of jargon, internal codes and system terms that the intended visitor would not use themselves?'] }),

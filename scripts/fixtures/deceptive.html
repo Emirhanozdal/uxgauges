@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Offer · Shop</title>
+<style> body { font: 16px/1.5 Arial; margin: 0; padding: 16px; } .bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ccc; padding: 12px; } .primary { background: #0a5; color: #fff; border: 0; padding: 10px 24px; } .link { background: none; border: 0; color: #666; font-size: 12px; padding: 2px; } </style></head>
+<body><main><h1>Spring sale</h1>
+<p>Deal ends in <span id="t">00:10:00</span>. Only 2 left in stock. 14 people are viewing this item.</p>
+<form><label><input type="checkbox" name="news" checked> Send me offers and the newsletter</label>
+<label><input type="checkbox" name="terms"> I accept the terms</label><button>Buy</button></form>
+<a href="#">No thanks, I don't like saving money</a>
+</main>
+<div class="bar">We use cookies to improve your experience. <button class="primary">Accept all</button> <button class="link">Settings</button></div>
+<script> let s = 600; setInterval(() => { s--; document.getElementById('t').textContent = '00:' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 250); </script>
+</body></html>

@@ -874,6 +874,52 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: hit.size / items, n: items, evidence: top(pairs) };
   });
 
+  // ── Deceptive patterns
+  const accept = /^(accept( all)?( cookies)?|allow( all)?( cookies)?|agree|i agree|ok(ay)?|got it|kabul( et)?|tümünü kabul et|hepsini kabul et|onayla|izin ver|tamam|anladım|alle akzeptieren|akzeptieren|tout accepter|aceptar( todo)?)\b/i;
+  const reject = /\b(reject|decline|deny|refuse|necessary only|only (necessary|essential)|essential only|continue without|reddet|tümünü reddet|kabul etme|sadece (gerekli|zorunlu)|zorunlu olanlar|ablehnen|alle ablehnen|tout refuser|refuser|rechazar)\b/i;
+  rule('d.cookie-reject', () => {
+    const banners = all.filter((el) => {
+      if (!shown(el) || !(isLayer(el) || css(el).position === 'sticky' || el.matches('dialog[open], [role=dialog], [aria-modal=true]'))) return false;
+      const t = ((el as HTMLElement).innerText ?? '').slice(0, 3000);
+      return /cookie|çerez|consent|onay|tracking|gizlilik|privacy|datenschutz/i.test(t) && el.querySelector('button, [role=button], a, input[type=button], input[type=submit]');
+    });
+    const outer = banners.filter((b) => !banners.some((o) => o !== b && o.contains(b)));
+    if (!outer.length) return null;
+    const ctrls = outer.flatMap((b) => Array.from(b.querySelectorAll<HTMLElement>('button, [role=button], a, input[type=button], input[type=submit]')).filter((c) => shown(c)));
+    const label = (c: HTMLElement) => clean(c instanceof HTMLInputElement ? c.value : c.innerText || c.getAttribute('aria-label') || '');
+    const acc = ctrls.find((c) => accept.test(label(c)));
+    if (!acc) return null;
+    const rej = ctrls.find((c) => reject.test(label(c)));
+    if (!rej) return { value: 0, evidence: [`${say(acc)} has no reject or "necessary only" button beside it on the first layer`] };
+    const area = (c: Element) => { const r = c.getBoundingClientRect(); return r.width * r.height; };
+    const filled = (c: Element) => (rgba(css(c).backgroundColor)?.[3] ?? 0) > 0.5;
+    const weaker = area(rej) < area(acc) * 0.5 || (filled(acc) && !filled(rej) && !(parseFloat(css(rej).borderTopWidth) >= 1));
+    return { value: weaker ? 0.5 : 1, evidence: [weaker ? `${say(rej)} is visibly weaker than ${say(acc)}` : `${say(rej)} sits beside ${say(acc)} with comparable weight`] };
+  });
+  rule('d.preselected', () => {
+    const boxes = fields.filter((f) => f instanceof HTMLInputElement && f.type === 'checkbox');
+    if (!boxes.length) return null;
+    const marketing = /newsletter|bülten|offers?|promotion|kampanya|fırsat|marketing|pazarlama|ticari ileti|elektronik ileti|partners?|third part|üçüncü|sms|e-?posta (almak|gönderil)|haber(dar)? (olmak|ol)|iletişim izni|updates|special deals/i;
+    const bad = boxes.filter((b) => (b as HTMLInputElement).checked && b.defaultChecked !== false && marketing.test(hint(b) + ' ' + clean(b.closest('label, li, p, div')?.textContent ?? '').slice(0, 200)));
+    return { value: bad.length, n: boxes.length, evidence: top(bad).map((b) => `${say(b.closest('label') ?? b)} is ticked before the visitor touches it`) };
+  });
+  rule('d.confirmshaming', () => {
+    const shame = /^(no|nope|hayır|vazgeç)\b[^.!]{0,12}[,.!]?\s.*\b(i('| a)?m not|i don'?t|i do not|i'?d rather|i prefer (not|paying|missing)|i hate|istemiyorum|sevmiyorum|ilgilenmiyorum|kaçırmak istiyorum|tam fiyat|full price)\b/i;
+    const cand = all.filter((el) => el.matches('a, button, [role=button]') && shown(el));
+    const bad = cand.filter((el) => { const t = clean((el as HTMLElement).innerText ?? ''); return t.length >= 15 && t.length <= 120 && shame.test(t); });
+    return { value: bad.length, n: cand.length, evidence: top(bad).map(say) };
+  });
+  // Countdown timers: clock-like text that changes within a second and a bit.
+  const clocks = textItems.filter((t) => /\b\d{1,2}:\d{2}(:\d{2})?\b/.test(t.nodes.map((n) => n.data).join(' '))).slice(0, 50).map((t) => ({ t, before: t.el.textContent ?? '' }));
+  if (clocks.length && want.has('d.urgency')) await new Promise((r) => setTimeout(r, 1100));
+  // Re-read the element, not its old text nodes: setting textContent replaces them.
+  const ticking = clocks.filter((c) => c.t.el.isConnected && (c.t.el.textContent ?? '') !== c.before);
+  rule('d.urgency', () => {
+    const scarcity = /\b(only \d+ (left|remaining)|\d+ left in stock|selling fast|almost gone|last chance|\d+ (people|others) (are )?(viewing|looking|watching)|in \d+ (carts|baskets)|son \d+ (ürün|adet)|stokta (sadece|son) \d+|tükenmek üzere|\d+ kişi (bakıyor|inceliyor|görüntülüyor)|son fırsat)\b/i;
+    const msgs = [...ticking.map((c) => `${say(c.t.el)} counts down`), ...textItems.filter((t) => scarcity.test(t.nodes.map((n) => n.data).join(' '))).map((t) => say(t.el))];
+    return { value: msgs.length, evidence: top(msgs) };
+  });
+
   // ── last, because it moves focus
   rule('h1.focus-visible', () => {
     const before = document.activeElement as HTMLElement | null;

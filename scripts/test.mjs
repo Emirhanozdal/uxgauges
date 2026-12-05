@@ -287,6 +287,14 @@ try {
     await br.close();
     check('highlight: the misplaced label and its field are outlined, then cleared', () => { assert.ok(marked >= 1 && boxes === marked, `${marked} ${boxes}`); assert.equal(cleared, 0); });
   }
+  {
+    const [dx, fx] = await Promise.all(['deceptive.html', 'fair.html'].map((f) => audit(base + f, { settle: 200, mobile: false, probes: false, pages: false }).then(byId)));
+    const sh = (r, id) => `${r[id].status} ${r[id].value} | ${r[id].evidence.join(' | ')}`;
+    check('deceptive: accept-only cookie bar fails, accept and reject side by side passes', () => { assert.equal(dx['d.cookie-reject'].value, 0, sh(dx, 'd.cookie-reject')); assert.equal(fx['d.cookie-reject'].value, 1, sh(fx, 'd.cookie-reject')); });
+    check('deceptive: a pre-ticked newsletter box is found, the unticked one is not', () => { assert.equal(dx['d.preselected'].value, 1, sh(dx, 'd.preselected')); assert.equal(fx['d.preselected'].value, 0, sh(fx, 'd.preselected')); });
+    check('deceptive: confirmshaming is found, a plain "No thanks" is not', () => { assert.equal(dx['d.confirmshaming'].value, 1, sh(dx, 'd.confirmshaming')); assert.equal(fx['d.confirmshaming'].value, 0, sh(fx, 'd.confirmshaming')); });
+    check('deceptive: the ticking countdown and the scarcity lines are reported', () => { assert.ok(/counts down/.test(sh(dx, 'd.urgency')) && dx['d.urgency'].value >= 2, sh(dx, 'd.urgency')); assert.equal(fx['d.urgency'].value, 0, sh(fx, 'd.urgency')); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

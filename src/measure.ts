@@ -786,6 +786,26 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const small = paragraphs.filter((t) => parseFloat(t.s.fontSize) < 14);
     return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: total, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
   });
+  const lineHeight = (s: CSSStyleDeclaration) => (s.lineHeight === 'normal' ? parseFloat(s.fontSize) * 1.2 : parseFloat(s.lineHeight));
+  // Headings that wrap: their lines and last line, read from the text's own line boxes.
+  const headingLines = all.filter((e) => /^H[1-4]$/.test(e.tagName) && shown(e)).slice(0, 60).map((h) => {
+    const range = document.createRange(); range.selectNodeContents(h);
+    const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+    const tops = [...new Set(rects.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+    return { h, s: css(h), lines: tops.length, last: tops.length ? rects.filter((r) => Math.round(r.top) === tops[tops.length - 1]).reduce((w, r) => w + r.width, 0) : 0, width: h.getBoundingClientRect().width };
+  });
+  rule('l.heading-leading', () => {
+    const multi = headingLines.filter((x) => x.lines >= 2);
+    if (!multi.length) return null;
+    const tight = multi.filter((x) => lineHeight(x.s) / parseFloat(x.s.fontSize) < 1.05);
+    return { value: tight.length / multi.length, n: multi.length, evidence: top(tight).map((x) => `${say(x.h)} line height ${(lineHeight(x.s) / parseFloat(x.s.fontSize)).toFixed(2)} over ${x.lines} lines`) };
+  });
+  rule('l.straggler', () => {
+    const multi = headingLines.filter((x) => x.lines >= 2);
+    if (!multi.length) return null;
+    const lone = multi.filter((x) => { const words = clean((x.h as HTMLElement).innerText ?? '').split(' '); return words.length >= 3 && x.last < x.width * 0.25 && !/\s/.test(clean(words[words.length - 1])); });
+    return { value: lone.length, n: multi.length, evidence: top(lone).map((x) => `${say(x.h)} ends with a word alone on its last line`) };
+  });
   rule('l.ui-text-size', () => {
     // Labels, buttons, navigation and field text: the words people act on.
     const ui = textItems.filter((t) => t.el.closest('button, [role=button], a, label, nav, [role=tab], [role=menuitem], select, legend, th') && t.chars >= 2 && !t.el.closest('sup, sub, footer small, [aria-hidden=true]'));
@@ -796,7 +816,6 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   });
   const prose = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, header, footer, [role=navigation]'))
     .map((el) => ({ el, s: css(el), chars: clean((el as HTMLElement).innerText ?? '').length, r: el.getBoundingClientRect() })).filter((p) => p.chars >= 80);
-  const lineHeight = (s: CSSStyleDeclaration) => (s.lineHeight === 'normal' ? parseFloat(s.fontSize) * 1.2 : parseFloat(s.lineHeight));
   rule('l.line-height', () => {
     const total = prose.reduce((t, p) => t + p.chars, 0);
     if (total < 300) return null;

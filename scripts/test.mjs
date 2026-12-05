@@ -246,6 +246,7 @@ try {
     check('type: the capitals paragraph is found', () => assert.ok(/set in capitals/.test(sh('l.all-caps')) && ty['l.all-caps'].value > 0.15, sh('l.all-caps')));
     check('type: the cut-off label is found, the ellipsis one is not', () => { assert.ok(/far too long/i.test(sh('l.text-clipped')), sh('l.text-clipped')); assert.ok(!/ellipsis on purpose/i.test(sh('l.text-clipped')), sh('l.text-clipped')); });
     check('type: text drawn over text is found', () => assert.ok(/Overlapping badge|Price label/.test(sh('l.text-overlap')) && ty['l.text-overlap'].status !== 'pass', sh('l.text-overlap')));
+    check('type: the tight wrapped heading is found', () => assert.ok(/too tight/.test(sh('l.heading-leading')) && !/Settings/.test(sh('l.heading-leading')), sh('l.heading-leading')));
     check('good page: type rules pass or do not apply', () => { for (const id of ['l.justified', 'l.all-caps', 'l.text-clipped', 'l.text-overlap']) assert.ok(['pass', 'n/a'].includes(g[id].status), `${id} ${g[id].status} ${g[id].evidence}`); });
   }
   // agents: init writes the skill and hook; check reports what an edit made worse

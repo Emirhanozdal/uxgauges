@@ -89,6 +89,14 @@ try {
     check(`good page: ${id} passes`, () => { const r = g[id]; assert.ok(r, 'missing'); assert.equal(r.status, 'pass', `${r.status} ${r.value} ${r.error ?? ''} ${r.evidence.join(' | ')}`); });
   }
   check('no rule errors on either page', () => { const errs = [...Object.values(b), ...Object.values(g)].filter((r) => r.status === 'error'); assert.equal(errs.length, 0, errs.map((r) => `${r.rule.id}: ${r.error}`).join('; ')); });
+  {
+    const f = byId(await audit(base + 'formats.html', { settle: 300, mobile: false, probes: false }));
+    const sh = (id) => `${f[id].status} ${f[id].value} ${f[id].error ?? ''} | ${f[id].evidence.join(' | ')}`;
+    check('formats: a Turkish page with point decimals and a month/day date fails', () => { assert.equal(f['h2.formats'].status, 'fail', sh('h2.formats')); assert.equal(f['h2.formats'].n, 5, sh('h2.formats')); assert.ok(Math.abs(f['h2.formats'].value - 3 / 5) < 1e-9, sh('h2.formats')); });
+    check('formats: the English passage and the code are left out', () => assert.ok(!/\$1,299/.test(sh('h2.formats')) && !/version/.test(sh('h2.formats')), sh('h2.formats')));
+    check('constraints: a text quantity and a text birth date fail, a picker passes', () => { assert.equal(f['h5.constraints'].n, 3, sh('h5.constraints')); assert.ok(Math.abs(f['h5.constraints'].value - 2 / 3) < 1e-9, sh('h5.constraints')); });
+    check('good page: formats and constraints pass', () => { assert.equal(g['h2.formats'].status, 'pass', `${g['h2.formats'].status} ${g['h2.formats'].evidence}`); assert.equal(g['h5.constraints'].status, 'pass', `${g['h5.constraints'].status} ${g['h5.constraints'].evidence}`); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

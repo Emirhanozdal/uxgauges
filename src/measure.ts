@@ -231,6 +231,51 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: Math.round(mean * 10) / 10, n: sentences.length, evidence: top([...sentences].sort((a, b) => b.words - a.words), 3).map((s) => `${s.words} words: "${s.text.slice(0, 90)}${s.text.length > 90 ? '…' : ''}"`) };
   });
 
+  rule('h2.formats', () => {
+    // Only unambiguous values count: a number with both a thousands and a decimal separator, a money amount or
+    // percentage with a one- or two-digit fraction, and a numeric date whose day is above 12.
+    const lang = (document.documentElement.lang || '').toLowerCase();
+    const base = lang.split('-')[0];
+    const region = lang.split('-')[1] ?? '';
+    const COMMA = /^(tr|de|fr|es|it|pt|nl|ru|pl|sv|da|fi|nb|no|nn|cs|sk|sl|hr|sr|bs|hu|ro|bg|el|uk|be|lt|lv|et|id|vi|az|kk|ka|hy|ca|eu|gl)$/;
+    const POINT = /^(en|ja|zh|ko|he|th|ms|tl|fil|hi|bn|ta|te|ur|ga|cy|mt)$/;
+    if (region === 'ch' || region === 'li') return null; // Swiss usage mixes conventions
+    const decimal = COMMA.test(base) ? ',' : POINT.test(base) ? '.' : '';
+    // Day-month order: everywhere a two-part numeric date is written except the US and a few others; year-first in East Asia.
+    const order = lang === 'en-us' || base === 'fil' || lang === 'en-ph' ? 'MD' : /^(zh|ja|ko|hu|lt)$/.test(base) ? 'YMD' : base === 'en' && !region ? '' : decimal || base ? 'DM' : '';
+    if (!decimal && !order) return null;
+    const MONEY = '(?:[$€£₺¥₹₽]|\\b(?:TL|TRY|USD|EUR|GBP|CHF)\\b)';
+    const both = /(?<![\d.,])\d{1,3}([.,])\d{3}(?:\1\d{3})*(?!\1)([.,])\d{1,2}(?![\d.,]*\d)/g;
+    const money = new RegExp(`(?:(?:${MONEY}|%)\\s?(\\d{1,3}(?:[.,\\s ]\\d{3})*|\\d+)([.,])(\\d{1,2})(?![\\d.,]*\\d))|(?:(?<![\\d.,])(\\d+)([.,])(\\d{1,2})\\s?(?:${MONEY}|%))`, 'g');
+    const date = /(?<![\d.\/-])(\d{1,2})([./])(\d{1,2})\2(\d{4}|\d{2})(?![\d.\/-]*\d)/g;
+    const seen: string[] = [], bad: string[] = [];
+    for (const t of textItems) {
+      if (t.el.closest('pre, code, kbd, samp, [contenteditable]')) continue;
+      const own = t.el.closest('[lang]')?.getAttribute('lang')?.toLowerCase();
+      if (own && own.split('-')[0] !== base) continue; // a passage in another language follows its own conventions
+      const s = t.nodes.map((n) => n.data).join(' ');
+      if (decimal) {
+        for (const m of s.matchAll(both)) { if (m[1] === m[2]) continue; seen.push(m[0]); if (m[2] !== decimal) bad.push(`${say(t.el)}: "${m[0]}" uses "${m[2]}" as the decimal mark`); }
+        for (const m of s.matchAll(money)) {
+          const mark = m[2] ?? m[5], whole = m[1] ?? m[4];
+          if (!mark || /[.,]/.test(whole ?? '')) continue; // already counted above
+          seen.push(m[0].trim()); if (mark !== decimal) bad.push(`${say(t.el)}: "${m[0].trim()}" uses "${mark}" as the decimal mark`);
+        }
+      }
+      if (order === 'DM' || order === 'MD') {
+        for (const m of s.matchAll(date)) {
+          const a = +m[1], b = +m[3];
+          if (!a || !b || (a > 12 && b > 12) || a > 31 || b > 31) continue;
+          const shows = a > 12 ? 'DM' : b > 12 ? 'MD' : '';
+          if (!shows) continue;
+          seen.push(m[0]); if (shows !== order) bad.push(`${say(t.el)}: "${m[0]}" is ${shows === 'MD' ? 'month/day' : 'day/month'}, the page language writes ${order === 'MD' ? 'month/day' : 'day/month'}`);
+        }
+      }
+    }
+    if (seen.length < 3) return null;
+    return { value: bad.length / seen.length, n: seen.length, evidence: bad.length ? top(bad) : [`${seen.length} values follow ${lang}: ${top(seen, 4).map((x) => `"${x}"`).join(', ')}`] };
+  });
+
   // ── H3
   /** A fixed layer in front of the content: not a decorative backdrop behind it, not something the pointer passes through. */
   const isLayer = (el: Element) => { const s = css(el); return s.position === 'fixed' && s.pointerEvents !== 'none' && !(parseInt(s.zIndex) < 0); };
@@ -421,6 +466,26 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: 1 - bad.length / req.length, n: req.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id}] is required but not marked`) };
   });
   rule('h5.target-size', () => axeShare('target-size'));
+  rule('h5.constraints', () => {
+    // Fields whose label says they take a number or a date, but that accept any text.
+    const cand: { f: HTMLInputElement; want: 'number' | 'date' }[] = [];
+    for (const f of fields) {
+      if (!(f instanceof HTMLInputElement)) continue;
+      const h = hint(f);
+      // Word starts only: Turkish and German add suffixes ("tarihi", "Geburtsdatum").
+      const start = '(?:^|[^\\p{L}])';
+      const want = new RegExp(`${start}(quantity|qty|amount|age\\b|count\\b|number of|how many|adet|miktar|tutar|yaş|kaç|anzahl|menge|cantidad|quantité)`, 'u').test(h) && !/phone|telefon|card|kart|iban|account|hesap|\bid\b|\bno\b/.test(h) ? 'number'
+        : new RegExp(`${start}(date|birth|dob\\b|tarih|doğum|datum|geburt|fecha|naissance)|datum`, 'u').test(h) ? 'date' : null;
+      if (!want || !/^(text|search|number|date|datetime-local|month|week|tel)$/.test(f.type)) continue;
+      cand.push({ f, want });
+    }
+    if (!cand.length) return null;
+    const ok = ({ f, want }: { f: HTMLInputElement; want: 'number' | 'date' }) =>
+      want === 'number' ? f.type === 'number' || /^(numeric|decimal)$/.test(f.inputMode) || !!f.pattern
+        : /^(date|datetime-local|month|week)$/.test(f.type) || !!f.pattern || (f.readOnly && !!f.getAttribute('aria-haspopup')) || /^(dialog|grid|true)$/.test(f.getAttribute('aria-haspopup') ?? '');
+    const bad = cand.filter((c) => !ok(c));
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] takes a ${want} but is type=${f.type} with no ${want === 'number' ? 'inputmode or pattern' : 'date type, pattern or picker'}`) };
+  });
 
   // ── H6
   rule('h6.unlabelled-fields', () => {

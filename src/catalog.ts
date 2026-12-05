@@ -78,6 +78,8 @@ export const RULES: Rule[] = [
   r({ id: 'h2.lang', heuristic: 'H2', title: 'Page language is declared', measures: 'The html element carries a valid lang attribute (axe-core rules html-has-lang and html-lang-valid; 1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'WCAG 2.2 SC 3.1.1 Language of Page', at: 'desktop', method: 'axe' }),
   r({ id: 'h2.sentence-length', heuristic: 'H2', title: 'Sentences are short', measures: 'Mean words per sentence in paragraphs and list items.', unit: 'words', good: 20, bad: 30, basis: 'guideline', source: 'Plain language guidance: GOV.UK content design (25 words at most), US Federal Plain Language Guidelines (15 to 20 on average)', at: 'desktop' }),
 
+  r({ id: 'h2.formats', heuristic: 'H2', title: 'Dates and numbers follow the page language', measures: 'Share of unambiguous numbers, money amounts, percentages and numeric dates in the text whose decimal mark or day-month order differs from the convention of the page language (at least 3 such values; passages marked with another language are left out).', unit: 'share', good: 0, bad: 0.3, basis: 'guideline', source: 'Unicode CLDR locale data (decimal symbol, short date pattern); W3C Internationalization, "Date formats"; Nielsen (1994), heuristic 2: follow real-world conventions', at: 'desktop' }),
+
   // H3
   r({ id: 'h3.dialog-close', heuristic: 'H3', title: 'Open dialogs can be closed', measures: 'Share of dialogs and large overlays open on load that contain a close or decline control.', unit: 'share', good: 1, bad: 0, basis: 'guideline', source: 'WAI-ARIA Authoring Practices, dialog pattern; Nielsen (1994), heuristic 3: clearly marked emergency exit', at: 'desktop' }),
   r({ id: 'h3.new-window', heuristic: 'H3', title: 'Own pages open in the same tab', measures: 'Share of links to the same site that open a new tab or window without saying so.', unit: 'share', good: 0.02, bad: 0.2, basis: 'standard', source: 'WCAG 2.2 technique G201 (advisory); SC 3.2.5 Change on Request', at: 'desktop' }),
@@ -102,6 +104,7 @@ export const RULES: Rule[] = [
   r({ id: 'h5.input-types', heuristic: 'H5', title: 'Fields ask for the right keyboard', measures: 'Share of email, phone and web address fields declared as plain text.', unit: 'share', good: 0, bad: 0.5, basis: 'standard', source: 'HTML Living Standard, input types email, tel and url', at: 'mobile' }),
   r({ id: 'h5.autocomplete', heuristic: 'H5', title: 'Personal fields can be filled automatically', measures: 'Share of name, contact, address and sign-in fields without a valid autocomplete value.', unit: 'share', good: 0, bad: 0.5, basis: 'standard', source: 'WCAG 2.2 SC 1.3.5 Identify Input Purpose', at: 'desktop' }),
   r({ id: 'h5.required-marked', heuristic: 'H5', title: 'Required fields are marked', measures: 'Share of required fields whose label or nearby text says so.', unit: 'share', good: 0.9, bad: 0.3, basis: 'standard', source: 'WCAG 2.2 SC 3.3.2 Labels or Instructions', at: 'desktop' }),
+  r({ id: 'h5.constraints', heuristic: 'H5', title: 'Fields limit input to what is valid', measures: 'Share of fields labelled as a quantity, amount, age or date that accept any text: no number or date type, inputmode, pattern or date picker.', unit: 'share', good: 0, bad: 0.5, basis: 'standard', source: 'HTML Living Standard: input types number and date, the inputmode and pattern attributes; Nielsen (1994), heuristic 5: constraints prevent errors', at: 'desktop' }),
   r({ id: 'h5.target-size', heuristic: 'H5', title: 'Touch targets are large enough', measures: 'Share of controls on a phone screen that fail axe-core target-size: smaller than 24 by 24 px without the spacing exception.', unit: 'share', good: 0.02, bad: 0.2, basis: 'standard', source: 'WCAG 2.2 SC 2.5.8 Target Size (Minimum)', at: 'mobile', method: 'axe' }),
 
   // H6
@@ -160,11 +163,9 @@ export const RULES: Rule[] = [
 /** Defined but not assessed by this version; each counts against coverage until it is. */
 export const PLANNED: Planned[] = [
   { id: 'h1.busy-state', heuristic: 'H1', title: 'Slow actions show progress', via: 'probe' },
-  { id: 'h2.formats', heuristic: 'H2', title: 'Dates and numbers follow the page language', via: 'dom' },
   { id: 'h3.back', heuristic: 'H3', title: 'Back keeps the visitor\'s state', via: 'probe' },
   { id: 'h3.undo', heuristic: 'H3', title: 'Destructive actions ask first or can be undone', via: 'probe' },
   { id: 'h4.across-pages', heuristic: 'H4', title: 'Same function, same name and place across pages', via: 'pages' },
-  { id: 'h5.constraints', heuristic: 'H5', title: 'Fields limit input to what is valid', via: 'dom' },
 ];
 
 /** No rule has yet been compared with expert evaluators; reports say so until a validation study sets this. */

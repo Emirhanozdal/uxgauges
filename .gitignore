@@ -7,3 +7,4 @@ pixels/target
 dist-pixels
 validation/snapshots
 validation/ratings
+.internal/

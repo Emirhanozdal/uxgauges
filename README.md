@@ -14,7 +14,9 @@ Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not fo
 Options: `--json`, `--out file`, `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
 other pages of the site), `--judge` (answer the
 judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API
-credit), `--runs N` (judged runs, default 5).
+credit), `--runs N` (judged runs, default 5), `--judge-audit` (also ask each judged question reworded two ways, with
+unrelated text added to the evidence and with a second model; an answer that changes is reported as unstable; about
+2.4 times the API usage).
 
 ## What a report contains
 
@@ -51,7 +53,8 @@ Each rule is measured in one of six ways:
   navigation keeps its links and order and the logo its place (WCAG 3.2.3). `--no-pages` skips it.
 - **Judged**: eight yes/no questions no measurement settles (is the wording the visitor's, is everything on the first
   screen relevant) answered by Claude from a screenshot and the page's text, five times. The report shows the majority
-  answer and how many runs agreed; below 80% agreement the answer is marked unstable. Judged answers count towards
+  answer and how many runs agreed; below 80% agreement the answer is marked unstable. Agreement between runs shows that
+  an answer is stable, not that it is right: that is what the validation study and `--judge-audit` are for. Judged answers count towards
   coverage but never change the score.
 
 The page is measured at 1440×900 and at 390×844.

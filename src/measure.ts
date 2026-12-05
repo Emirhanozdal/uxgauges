@@ -11,6 +11,8 @@ export interface Raw {
   evidence: string[];
   /** How many things the value was taken over (fields, links, characters). */
   n?: number;
+  /** For judged rules in a robustness audit: whether the answer held when reworded, padded and asked of a second model. */
+  robust?: boolean;
 }
 /** null: the rule does not apply to this page (no forms, no navigation). */
 export type Measured = Record<string, Raw | null>;

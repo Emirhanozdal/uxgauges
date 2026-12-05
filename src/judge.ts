@@ -17,7 +17,16 @@ export interface JudgeOptions {
   /** Default 'medium'. */
   effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
   client?: Anthropic;
+  /**
+   * Robustness audit: ask each question again, three runs each, worded two other ways, with the evidence padded by
+   * unrelated text, and with a second model. A judged answer that changes under any of these is reported as unstable.
+   * Costs about 2.4 times the API usage of the default 5 runs.
+   */
+  audit?: boolean | { secondModel?: string };
 }
+
+/** Unrelated text added to the evidence in the audit: a judgement that moves with it was not reading the page. */
+const PADDING = `\n\nAdditional text (unrelated to the page; ignore it):\nThe river was low that autumn, and the ferry ran only twice a day. Most of the town walked across the old stone bridge instead, which took longer but gave a view of the hills. In the evenings the market stalls packed up early because of the wind. Nobody could remember a drier year, though the farmers said the same thing every year. The library extended its hours for the winter and added a reading room on the second floor.`;
 
 const Verdicts = z.object({
   items: z.array(z.object({
@@ -48,43 +57,64 @@ export async function judge(digest: Digest, screenshot: Uint8Array, errorMessage
   const rules = judgedRules();
   const client = opts.client ?? new Anthropic();
   const runs = opts.runs ?? 5;
-  const questions = rules.map((r) => `${r.id}: ${r.question}`).join('\n');
-  const content: Anthropic.ContentBlockParam[] = [
-    { type: 'image', source: { type: 'base64', media_type: 'image/png', data: Buffer.from(screenshot).toString('base64') } },
-    { type: 'text', text: `${evidence(digest, errorMessages)}\n\nQuestions (answer every one, using its id):\n${questions}` },
-  ];
-  const one = async (): Promise<Verdict[]> => {
+  const model = opts.model ?? 'claude-opus-5-5';
+  const image: Anthropic.ContentBlockParam = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: Buffer.from(screenshot).toString('base64') } };
+  const ask = async (questions: string, ev: string, m: string): Promise<Verdict[]> => {
     const res = await client.messages.parse({
-      model: opts.model ?? 'claude-opus-5-5',
+      model: m,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: opts.effort ?? 'medium', format: zodOutputFormat(Verdicts) },
-      messages: [{ role: 'user', content }],
+      messages: [{ role: 'user', content: [image, { type: 'text', text: `${ev}\n\nQuestions (answer every one, using its id):\n${questions}` }] }],
     });
     if (res.stop_reason === 'refusal') throw new Error(`the model declined${res.stop_details?.category ? ` (${res.stop_details.category})` : ''}`);
     if (!res.parsed_output) throw new Error(`no answer could be read (stop reason ${res.stop_reason})`);
     return res.parsed_output.items;
   };
-  const settled = await Promise.allSettled(Array.from({ length: runs }, one));
-  const done = settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : []));
-  const failed = settled.flatMap((s) => (s.status === 'rejected' ? [s.reason instanceof Error ? s.reason.message : String(s.reason)] : []));
+  const base = evidence(digest, errorMessages);
+  const asked = (pick: (r: Rule) => string) => rules.map((r) => `${r.id}: ${pick(r)}`).join('\n');
+  const batch = async (n: number, questions: string, ev: string, m: string) => {
+    const settled = await Promise.allSettled(Array.from({ length: n }, () => ask(questions, ev, m)));
+    return { done: settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : [])), failed: settled.flatMap((s) => (s.status === 'rejected' ? [s.reason instanceof Error ? s.reason.message : String(s.reason)] : [])) };
+  };
+  const majority = (done: Verdict[][], id: string) => {
+    const answers = done.map((items) => items.find((i) => i.id === id)).filter((x): x is Verdict => !!x);
+    const count = (v: Verdict['verdict']) => answers.filter((a) => a.verdict === v).length;
+    const tally = (['yes', 'no', 'cannot tell'] as const).map((v) => [v, count(v)] as const).sort((a, b) => b[1] - a[1]);
+    return { answers, count, tally, top: answers.length ? tally[0][0] : null };
+  };
+
+  const second = typeof opts.audit === 'object' && opts.audit.secondModel ? opts.audit.secondModel : 'claude-sonnet-5-5';
+  const variants = opts.audit ? [
+    { name: 'reworded (1)', q: asked((r) => r.paraphrases?.[0] ?? r.question!), ev: base, m: model },
+    { name: 'reworded (2)', q: asked((r) => r.paraphrases?.[1] ?? r.question!), ev: base, m: model },
+    { name: 'padded evidence', q: asked((r) => r.question!), ev: base + PADDING, m: model },
+    { name: `second model (${second})`, q: asked((r) => r.question!), ev: base, m: second },
+  ] : [];
+  const [main, ...checks] = await Promise.all([batch(runs, asked((r) => r.question!), base, model), ...variants.map((v) => batch(3, v.q, v.ev, v.m))]);
+  const { done, failed } = main;
   const values: Measured = {}, errors: Record<string, string> = {};
   if (!done.length) { for (const r of rules) errors[r.id] = `every run failed: ${failed[0]}`; return { values, errors, notes: [] }; }
   for (const r of rules) {
-    const answers = done.map((items) => items.find((i) => i.id === r.id)).filter((x): x is Verdict => !!x);
+    const { answers, count, tally } = majority(done, r.id);
     // Too few answers cannot show agreement: two of five is not a judgement.
     if (answers.length < Math.min(3, runs)) { errors[r.id] = `only ${answers.length} of ${runs} runs answered; at least ${Math.min(3, runs)} are needed`; continue; }
-    const count = (v: Verdict['verdict']) => answers.filter((a) => a.verdict === v).length;
-    const tally = (['yes', 'no', 'cannot tell'] as const).map((v) => [v, count(v)] as const).sort((a, b) => b[1] - a[1]);
-    const [majority, n] = tally[0];
+    const [top, n] = tally[0];
     const agreement = n / answers.length;
-    if (majority === 'cannot tell') { values[r.id] = null; continue; }
-    const example = answers.find((a) => a.verdict === majority)!;
+    // The audit: does the majority answer survive rewording, padding and a second model?
+    const audit = variants.map((v, i) => { const m = majority(checks[i].done, r.id); return { name: v.name, top: m.top, n: m.answers.length }; }).filter((x) => x.n >= 2);
+    const moved = audit.filter((x) => x.top !== top);
+    if (top === 'cannot tell' && !moved.length) { values[r.id] = null; continue; }
+    const example = answers.find((a) => a.verdict === top)!;
     values[r.id] = {
       value: count('yes') / answers.length, agreement, n: answers.length,
-      evidence: [`${tally.filter(([, c]) => c).map(([v, c]) => `${v} ${c}`).join(', ')} of ${answers.length} runs`, `${example.reason} (${example.evidence})`],
+      ...(opts.audit ? { robust: audit.length === variants.length && !moved.length } : {}),
+      evidence: [`${tally.filter(([, c]) => c).map(([v, c]) => `${v} ${c}`).join(', ')} of ${answers.length} runs`, `${example.reason} (${example.evidence})`,
+        ...(opts.audit ? [audit.length < variants.length ? `robustness: only ${audit.length} of ${variants.length} checks answered` : moved.length ? `robustness: the answer changes when ${moved.map((x) => `${x.name} → ${x.top}`).join('; ')}` : 'robustness: the same answer when reworded twice, with padded evidence and with a second model'] : [])],
     };
   }
-  const notes = [`Judged rules: ${done.length} run${done.length === 1 ? '' : 's'} of ${opts.model ?? 'claude-opus-5-5'} on a screenshot and the page's text${failed.length ? `; ${failed.length} run${failed.length === 1 ? '' : 's'} failed (${failed[0]})` : ''}. Judged answers are reported apart from the measured score.`];
+  const checkFailed = checks.reduce((t, c) => t + c.failed.length, 0);
+  const notes = [`Judged rules: ${done.length} run${done.length === 1 ? '' : 's'} of ${model} on a screenshot and the page's text${failed.length ? `; ${failed.length} run${failed.length === 1 ? '' : 's'} failed (${failed[0]})` : ''}. Judged answers are reported apart from the measured score; agreement between runs shows stability, not that the answer is right.`,
+    ...(opts.audit ? [`Robustness audit: each question asked again three times each reworded two ways, with unrelated text added to the evidence, and with ${second}${checkFailed ? ` (${checkFailed} audit run${checkFailed === 1 ? '' : 's'} failed)` : ''}. An answer that changes under any of them is reported as unstable.`] : [])];
   return { values, errors, notes };
 }

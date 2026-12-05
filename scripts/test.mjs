@@ -82,6 +82,28 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
   check('judge: Markdown labels judged answers', () => { const md = toMarkdown(rep); assert.ok(/JUDGED YES\*\* Wording/.test(md) && /UNSTABLE\*\* Only content/.test(md), md.slice(0, 300)); });
 }
 
+// robustness audit: a stand-in judge whose wording answer flips when reworded, whose conventions answer flips with the
+// second model, and whose padded runs never change anything
+{
+  const ids = judgedRules().map((r) => r.id);
+  const asked = [];
+  const fake = { messages: { parse: async (req) => {
+    const text = req.messages[0].content[1].text;
+    asked.push({ model: req.model, padded: /unrelated to the page/.test(text), reworded: /Would the intended visitor understand/.test(text) });
+    const reworded = /Would the intended visitor understand/.test(text), second = req.model !== 'claude-opus-5-5';
+    return { stop_reason: 'end_turn', parsed_output: { items: ids.map((id) => ({ id, evidence: 'e', reason: 'r.',
+      verdict: id === 'h2.wording' ? (reworded ? 'no' : 'yes') : id === 'h4.conventions' ? (second ? 'no' : 'yes') : 'yes' })) } };
+  } } };
+  const digest = { title: 'T', lang: 'en', headings: [], navigation: [], buttons: [], fields: [], firstScreen: '' };
+  const j = await judge(digest, new Uint8Array([1]), [], { client: fake, runs: 5, audit: true });
+  const st = (id) => scoreRule(RULES.find((r) => r.id === id), { at: 'desktop', values: j.values, errors: {} }).status;
+  check('audit: 5 main runs and 4 checks of 3 runs each', () => { assert.equal(asked.length, 17); assert.equal(asked.filter((a) => a.padded).length, 3); assert.equal(asked.filter((a) => a.model === 'claude-sonnet-5-5').length, 3); });
+  check('audit: an answer that flips when reworded is unstable', () => { assert.equal(j.values['h2.wording'].robust, false); assert.equal(st('h2.wording'), 'unstable'); assert.ok(/reworded \(1\) → no/.test(j.values['h2.wording'].evidence.join(' ')), j.values['h2.wording'].evidence.join(' | ')); });
+  check('audit: an answer that flips with the second model is unstable', () => assert.equal(st('h4.conventions'), 'unstable'));
+  check('audit: an answer that holds everywhere stays a judgement', () => { assert.equal(j.values['h8.relevance'].robust, true); assert.equal(st('h8.relevance'), 'pass'); });
+  check('audit: the note says what the audit did', () => assert.ok(/Robustness audit/.test(j.notes.join(' '))));
+}
+
 // fixtures through Chrome
 const server = createServer((req, res) => {
   const name = req.url.split('?')[0].replace(/^\/fixtures\//, '');

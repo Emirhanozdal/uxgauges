@@ -34,7 +34,7 @@ export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
   if (kindOf(rule) === 'judged') {
     // A judgement the runs disagree on is shown, but not as an answer.
     const agreement = raw.agreement ?? 1;
-    return { rule, status: agreement < 0.8 ? 'unstable' : raw.value >= 0.5 ? 'pass' : 'fail', value: raw.value, n: raw.n, agreement, evidence: raw.evidence };
+    return { rule, status: agreement < 0.8 || raw.robust === false ? 'unstable' : raw.value >= 0.5 ? 'pass' : 'fail', value: raw.value, n: raw.n, agreement, evidence: raw.evidence };
   }
   if (kindOf(rule) === 'descriptive') return { rule, status: 'info', value: raw.value, n: raw.n, evidence: raw.evidence };
   const score = clamp((raw.value - rule.bad) / (rule.good - rule.bad));

@@ -315,7 +315,9 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
       await el?.click().catch(() => {});
       // Wait up to 600 ms for the click to start a request.
       let first = 0;
-      for (let t = 0; t < 6 && !first; t++) { await sleep(100); const r = g.tried.slice(before).find((q) => q.type !== 'document' && q.type !== 'image' && q.type !== 'font' && q.type !== 'stylesheet' && q.type !== 'media'); if (r) first = r.at; }
+      // Only data requests count: a script chunk or a tracking call is not something the visitor waits for.
+      const TRACKING = /google-analytics|googletagmanager|doubleclick|facebook\.(com|net)\/tr|hotjar|segment\.(io|com)|mixpanel|amplitude|clarity\.ms|plausible|matomo|piwik|yandex|criteo|tiktok|snapchat|bat\.bing|\/collect\b|\/analytics|\/track|\/beacon|\/pixel|\/log(ging)?\b|\/events?\b|sentry|datadog|newrelic|rum\b/i;
+      for (let t = 0; t < 6 && !first; t++) { await sleep(100); const r = g.tried.slice(before).find((q) => /^(fetch|xhr|eventsource)$/.test(q.type) && !TRACKING.test(q.url)); if (r) first = r.at; }
       if (g.left() || g.tried.slice(before).some((q) => q.type === 'document')) { results.push({ say: found, fetched: false, away: true, sign: '', ms: null }); continue; }
       if (!first) { results.push({ say: found, fetched: false, away: false, sign: '', ms: null }); continue; }
       let sign = '', ms: number | null = null;

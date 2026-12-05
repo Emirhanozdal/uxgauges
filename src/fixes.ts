@@ -67,4 +67,10 @@ export const FIXES: Record<string, string> = {
   'p.lcp': 'Make the largest first-screen element load first: preload the hero image or font, serve it compressed and sized, avoid client-side rendering for the first screen.',
   'p.cls': 'Reserve space for images, embeds and ads (width and height or aspect-ratio), and do not insert banners above content after load.',
   'p.blocking': 'Split long JavaScript tasks, defer scripts that are not needed for the first screen, and move heavy work off the main thread.',
+  't.contact': 'Link to a contact page from the header or footer, and show an email address, phone number or postal address there.',
+  't.about': 'Link to an about page that names the organisation and the people behind it.',
+  't.privacy': 'Link to the privacy notice (and the KVKK disclosure for Turkish visitors) from every page footer and from forms that collect personal data.',
+  't.https': 'Serve the site over HTTPS and redirect HTTP to it.',
+  'i.direction': 'Set dir="rtl" on the html element (and lang) for right-to-left languages, and use logical CSS properties (margin-inline-start) instead of left and right.',
+  'i.expansion': 'Let buttons, tabs and navigation items grow with their text: no fixed widths, allow wrapping, and test with text 40% longer.',
 };

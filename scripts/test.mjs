@@ -298,6 +298,15 @@ try {
     check('deceptive: confirmshaming is found, a plain "No thanks" is not', () => { assert.equal(dx['d.confirmshaming'].value, 1, sh(dx, 'd.confirmshaming')); assert.equal(fx['d.confirmshaming'].value, 0, sh(fx, 'd.confirmshaming')); });
     check('deceptive: the ticking countdown and the scarcity lines are reported', () => { assert.ok(/counts down/.test(sh(dx, 'd.urgency')) && dx['d.urgency'].value >= 2, sh(dx, 'd.urgency')); assert.equal(fx['d.urgency'].value, 0, sh(fx, 'd.urgency')); });
   }
+  {
+    const tr = byId(await audit(base + 'trust.html', { settle: 200, mobile: false, probes: false, pages: false }));
+    const sh = (id) => `${tr[id].status} ${tr[id].value} | ${tr[id].evidence.join(' | ')}`;
+    check('trust: contact, about and privacy links are found', () => { for (const id of ['t.contact', 't.about', 't.privacy']) assert.equal(tr[id].value, 1, sh(id)); });
+    check('trust: a local address is not judged for HTTPS', () => assert.equal(tr['t.https'].status, 'n/a', sh('t.https')));
+    check('i18n: fixed-width buttons stop fitting when text grows, free ones do not', () => { assert.ok(/Subscribe|Save now/.test(sh('i.expansion')) && !/Continue/.test(sh('i.expansion')), sh('i.expansion')); });
+    check('i18n: the text is put back after the expansion test', () => assert.ok(!/xx/.test(JSON.stringify(tr['h4.button-styles'].evidence)) && !/Subscribex/.test(sh('l.contrast'))));
+    check('forms and menus: label position, form length and choices are reported', () => { assert.equal(tr['h5.label-position'].value, 0, sh('h5.label-position')); assert.equal(tr['h5.form-length'].value, 2, sh('h5.form-length')); assert.equal(tr['h6.choices'].value, 3, sh('h6.choices')); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

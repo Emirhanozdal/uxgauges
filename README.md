@@ -42,9 +42,12 @@ Action, code scanning, ignore entries with reasons and the options are described
 
 ## Beyond Nielsen
 
-Besides the ten heuristics and legibility, the report has two more groups: **deceptive patterns** (refusing cookies as
+Besides the ten heuristics and legibility, the report has three more groups: **trust and credibility** (contact,
+about and privacy links, HTTPS, signs of upkeep), **deceptive patterns** (refusing cookies as
 easily as accepting, no pre-ticked marketing consent, no confirmshaming, urgency and scarcity messages) and
-**performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings). `--lens` reads the
+**performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings). Internationalisation rules check
+right-to-left pages and whether labels still fit when translation makes them 40% longer; Fitts's index for the main
+action, the largest menu's choices, label placement and form length are reported without a score. `--lens` reads the
 same results through ISO 9241-110:2020, Shneiderman's eight golden rules or Norman's design principles
 (`--lens iso9241-110,shneiderman,norman` or `--lens all`), with a score and coverage per principle.
 

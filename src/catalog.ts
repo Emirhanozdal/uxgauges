@@ -1,7 +1,7 @@
 // The rule catalogue: what each check measures, which threshold it is held to, and where that threshold comes from.
 // A rule turns one measured value into a score between 0 and 1 by straight-line interpolation between `bad` and `good`.
 
-export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D' | 'P';
+export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D' | 'P' | 'T';
 
 /**
  * How firm the threshold is.
@@ -67,6 +67,7 @@ export const HEURISTICS: Record<HeuristicId, string> = {
   L: 'Legibility',
   D: 'Deceptive patterns',
   P: 'Performance',
+  T: 'Trust and credibility',
 };
 
 const r = (rule: Rule) => rule;
@@ -175,6 +176,25 @@ export const RULES: Rule[] = [
   r({ id: 'p.lcp', heuristic: 'P', title: 'The main content appears quickly', measures: 'Largest Contentful Paint of the phone load on slow 4G with a CPU four times slower: when the largest image or text block in view was drawn.', unit: 's', good: 2.5, bad: 4, basis: 'guideline', source: 'web.dev Core Web Vitals thresholds (LCP good at 2.5 s, poor above 4 s); Lighthouse mobile throttling settings', at: 'mobile' , timing: true }),
   r({ id: 'p.cls', heuristic: 'P', title: 'The layout does not jump', measures: 'Cumulative Layout Shift during load: how far visible content moved without the visitor causing it (largest session window).', unit: 'score', good: 0.1, bad: 0.25, basis: 'guideline', source: 'web.dev Core Web Vitals thresholds (CLS good at 0.1, poor above 0.25)', at: 'mobile' , timing: true }),
   r({ id: 'p.blocking', heuristic: 'P', title: 'The page responds while it loads', measures: 'Total Blocking Time during the throttled phone load: the time beyond 50 ms of each long task on the main thread, summed; while it runs, taps and keys wait.', unit: 'ms', good: 200, bad: 600, basis: 'guideline', source: 'Lighthouse Total Blocking Time thresholds (good at 200 ms, poor above 600 ms), a lab stand-in for Interaction to Next Paint', at: 'mobile' , timing: true }),
+
+  // Trust and credibility: what Fogg's studies found visitors look for before they trust a site
+  r({ id: 't.contact', heuristic: 'T', title: 'The organisation can be reached', measures: 'A contact page link, an email or phone link, or a postal address on the page (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'research', source: 'Fogg et al. (CHI 2001), "What makes Web sites credible?": a physical address and contact details raise credibility; Stanford Guidelines for Web Credibility (2002)', at: 'desktop' }),
+  r({ id: 't.about', heuristic: 'T', title: 'It says who is behind the site', measures: 'A link to an about, company or team page (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'research', source: 'Fogg et al. (CHI 2001); Stanford Guidelines for Web Credibility (2002): show the real organisation and people behind the site', at: 'desktop' }),
+  r({ id: 't.privacy', heuristic: 'T', title: 'A privacy notice is linked', measures: 'A link to a privacy policy, privacy notice or KVKK disclosure (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'GDPR Art. 12-13 (information to the data subject); KVKK Art. 10 (Turkey); Fogg et al. (CHI 2001)', at: 'desktop' }),
+  r({ id: 't.https', heuristic: 'T', title: 'The page is served securely', measures: 'The page is loaded over HTTPS (1 = yes; local development addresses count as not applicable).', unit: 'score', good: 1, bad: 0, basis: 'guideline', source: 'Browsers mark HTTP pages "Not secure" (Chrome since 2018); W3C TAG, "Securing the Web" (2015)', at: 'desktop' }),
+  r({ id: 't.freshness', heuristic: 'T', title: 'Signs the site is kept up to date', measures: 'Years between today and the newest year written on the page (copyright line, dated items). Reported, not scored: a page can be current without saying so.', unit: 'years', good: 0, bad: 0, basis: 'research', source: 'Fogg et al. (CHI 2001): sites that look recently updated are rated more credible', at: 'desktop', kind: 'descriptive' }),
+
+  // Internationalisation
+  r({ id: 'i.direction', heuristic: 'H2', title: 'Right-to-left languages are set right to left', measures: 'On pages in Arabic, Hebrew, Persian or Urdu, whether the html element or body carries dir="rtl" (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'HTML Living Standard, the dir attribute; W3C Internationalization, "Structural markup and right-to-left text in HTML"', at: 'desktop' }),
+  r({ id: 'i.expansion', heuristic: 'L', title: 'Labels survive longer translations', measures: 'Share of buttons, navigation links and field labels whose text overflows or is cut off when their words are made 40% longer, as translation often makes them.', unit: 'share', good: 0.05, bad: 0.3, basis: 'guideline', source: 'W3C Internationalization, "Text size in translation" (short strings grow most; IBM guidance of 40% and more for strings over 70 characters, far more for short ones)', at: 'desktop' }),
+
+  // Interaction cost, reported
+  r({ id: 'h7.fitts', heuristic: 'H7', title: 'Reaching the main action', measures: 'Fitts index of difficulty, log2(D/W + 1), from the centre of the first screen to the main action, with W its smaller side. Reported, not scored: Fitts\'s law predicts pointing time, and no study ties a page-level value to usability.', unit: 'bits', good: 0, bad: 0, basis: 'research', source: 'Fitts (1954); MacKenzie (1992), Shannon formulation', at: 'desktop', kind: 'descriptive' }),
+  r({ id: 'h6.choices', heuristic: 'H6', title: 'Choices in the largest menu', measures: 'Links in the largest single navigation list. Reported, not scored: choice time grows with the log of the options for experts (Hick-Hyman), while novices search menus item by item, and no fixed limit is supported.', unit: 'count', good: 0, bad: 0, basis: 'research', source: 'Hick (1952); Hyman (1953); Cockburn, Gutwin and Greenberg (CHI 2007), a predictive model of menu performance', at: 'desktop', kind: 'descriptive' }),
+
+  // Forms, reported
+  r({ id: 'h5.label-position', heuristic: 'H5', title: 'Labels placed above fields', measures: 'Share of visible field labels set above their field rather than beside it. Reported, not scored: top-aligned labels were completed fastest in eye-tracking studies, but left-aligned ones suit long forms that people scan.', unit: 'share', good: 0, bad: 0, basis: 'research', source: 'Penzo (2006), "Label placement in forms", UXmatters; Das, McEwan and Douglas (2008)', at: 'desktop', kind: 'descriptive' }),
+  r({ id: 'h5.form-length', heuristic: 'H5', title: 'Fields in the longest form', measures: 'Visible fields in the longest form on the page. Reported, not scored: what a form needs depends on its task.', unit: 'count', good: 0, bad: 0, basis: 'research', source: 'Baymard Institute checkout studies: the average checkout shows about twice as many fields as it needs', at: 'desktop', kind: 'descriptive' }),
 
   // Judged: answered by a language model from the page's evidence, five times, with agreement reported (src/judge.ts).
   r({ id: 'h2.wording', heuristic: 'H2', title: "Wording is the visitor's, not the system's", measures: 'Yes/no judgement by a language model from a screenshot and the text of the page, run five times; the value is the share of runs that answered yes.', unit: 'share', good: 1, bad: 0, basis: 'guideline', source: "Nielsen (1994), heuristic 2", at: 'desktop', kind: 'judged', method: 'judged', question: "Is the interface text (headings, buttons, labels, messages) written in words the intended visitor would use, without internal jargon, codes or system terms?", paraphrases: ["Would the intended visitor understand the headings, buttons, labels and messages without knowing the organisation's internal terms, codes or technical vocabulary?", 'Is the interface free of jargon, internal codes and system terms that the intended visitor would not use themselves?'] }),

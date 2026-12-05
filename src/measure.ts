@@ -1,6 +1,7 @@
 // Runs inside the page. Reads the rendered DOM and computed styles and returns one raw value per rule.
 // Nothing here sends a request or submits anything. It moves keyboard focus through up to 40 controls (which fires their
-// focus and blur handlers) and scrolls to the top; focus and scroll position are put back at the end.
+// focus and blur handlers), scrolls to the top, and for a moment makes the text of up to 80 labels longer to see whether
+// it still fits; focus, scroll position and text are put back.
 import { RULES } from './catalog';
 
 export interface Raw {
@@ -948,6 +949,86 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     const tasks = (recorded ?? longTasks).filter((t) => t.startTime < t0);
     const tbt = tasks.reduce((sum, t) => sum + Math.max(0, t.duration - 50), 0);
     return { value: Math.round(tbt), n: tasks.length, evidence: [`${tasks.length} long task${tasks.length === 1 ? '' : 's'} during load, longest ${Math.round(Math.max(0, ...tasks.map((t) => t.duration)))} ms (one load on slow 4G with a CPU four times slower)`] };
+  });
+
+  // ── Trust and credibility
+  const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'));
+  const linkTo = (words: RegExp, paths: RegExp) => anchors.find((a) => words.test(clean(a.textContent ?? '') + ' ' + (a.getAttribute('aria-label') ?? '')) || paths.test(urlOf(a)?.pathname ?? ''));
+  rule('t.contact', () => {
+    const page = linkTo(/contact|iletişim|bize ulaşın|kontakt|contacto|nous contacter/i, /\/(contact|iletisim|contact-us|kontakt|contacto)\b/i);
+    const direct = anchors.find((a) => /^(mailto|tel):/i.test(a.getAttribute('href') ?? ''));
+    const address = document.querySelector('address') ?? textItems.find((t) => /\b(street|st\.|avenue|road|cad(desi)?\.?|sok(ak|\.)|mah(allesi|\.)|no ?: ?\d+|posta kodu|\d{5} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\b/.test(t.nodes.map((n) => n.data).join(' ')))?.el;
+    const found = page ?? direct ?? address;
+    return { value: found ? 1 : 0, evidence: [found ? `${say(found as Element)}` : 'no contact page, email, phone or address found'] };
+  });
+  rule('t.about', () => {
+    const a = linkTo(/about|hakkımızda|hakkında|kurumsal|biz kimiz|who we are|our team|ekibimiz|company|über uns|à propos|quiénes somos|من نحن|عن |אודות|درباره/i, /\/(about|hakkimizda|hakkinda|kurumsal|company|team|ueber-uns|a-propos)/i);
+    return { value: a ? 1 : 0, evidence: [a ? say(a) : 'no about or company page link found'] };
+  });
+  rule('t.privacy', () => {
+    const a = linkTo(/privacy|gizlilik|kvkk|kişisel veri|aydınlatma metni|datenschutz|confidentialité|privacidad/i, /\/(privacy|gizlilik|kvkk|datenschutz|privacidad|confidentialite)/i);
+    return { value: a ? 1 : 0, evidence: [a ? say(a) : 'no privacy notice link found'] };
+  });
+  rule('t.https', () => {
+    if (/^(localhost|127\.|\[::1\])|\.(localhost|test)$/.test(location.hostname) || location.protocol === 'file:') return null;
+    return { value: location.protocol === 'https:' ? 1 : 0, evidence: [location.protocol] };
+  });
+  rule('t.freshness', () => {
+    const now = new Date().getFullYear();
+    let newest = 0, where: Element | null = null;
+    for (const t of textItems) for (const m of t.nodes.map((n) => n.data).join(' ').matchAll(/\b(19[9]\d|20\d\d)\b/g)) { const y = +m[1]; if (y <= now && y > newest) { newest = y; where = t.el; } }
+    if (!newest) return null;
+    return { value: now - newest, evidence: [`newest year on the page: ${newest}${where ? ` in ${say(where)}` : ''}`] };
+  });
+
+  // ── Internationalisation
+  rule('i.direction', () => {
+    const lang = (document.documentElement.lang || '').toLowerCase().split('-')[0];
+    if (!/^(ar|he|fa|ur|ps|yi|dv|ckb)$/.test(lang)) return null;
+    const rtl = document.documentElement.dir === 'rtl' || document.body?.dir === 'rtl' || css(document.body).direction === 'rtl';
+    return { value: rtl ? 1 : 0, evidence: [rtl ? 'the page is set right to left' : `lang="${lang}" but the page runs left to right`] };
+  });
+  rule('i.expansion', () => {
+    // Make each short label 40% longer for a moment, see whether it still fits, and put the text back.
+    const ctrls = all.filter((el) => el.matches('button, [role=button], nav a, [role=tab], label') && shown(el) && el.getBoundingClientRect().top < H * 2).slice(0, 80);
+    const cand = ctrls.map((el) => ({ el, nodes: Array.from(el.childNodes).filter((n): n is Text => n.nodeType === 3 && !!(n as Text).data.trim()) })).filter((c) => c.nodes.length && clean(c.nodes.map((n) => n.data).join('')).length >= 2);
+    if (cand.length < 3) return null;
+    const fits = (el: Element) => { const e = el as HTMLElement; return e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1; };
+    const before = cand.map((c) => fits(c.el));
+    const saved = cand.map((c) => c.nodes.map((n) => n.data));
+    const bad: string[] = [];
+    try {
+      for (const c of cand) for (const n of c.nodes) { const extra = Math.max(1, Math.ceil(n.data.trim().length * 0.4)); n.data = n.data.replace(/(\S)(\s*)$/, `$1${'x'.repeat(extra)}$2`); }
+      cand.forEach((c, i) => { if (before[i] && !fits(c.el)) bad.push(`${say(c.el)} no longer fits`); });
+    } finally { cand.forEach((c, i) => c.nodes.forEach((n, j) => { n.data = saved[i][j]; })); }
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad) };
+  });
+
+  // ── Interaction cost and forms, reported
+  rule('h7.fitts', () => {
+    const main = buttonLike.filter((el) => { const r = el.getBoundingClientRect(); return inFold(r) && (rgba(css(el).backgroundColor)?.[3] ?? 0) > 0.5; }).sort((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return rb.width * rb.height - ra.width * ra.height; })[0];
+    if (!main) return null;
+    const r = main.getBoundingClientRect();
+    const d = Math.hypot(r.left + r.width / 2 - W / 2, r.top + r.height / 2 - H / 2), w = Math.min(r.width, r.height);
+    return { value: Math.round(Math.log2(d / w + 1) * 100) / 100, evidence: [`${say(main)}: ${Math.round(d)}px from the centre, ${Math.round(w)}px across`] };
+  });
+  rule('h6.choices', () => {
+    const lists = Array.from(document.querySelectorAll('nav ul, nav ol, [role=navigation] ul, [role=menubar], header ul')).map((l) => ({ l, n: l.querySelectorAll(':scope > li > a, :scope > li > button, :scope > a, :scope > [role=menuitem]').length })).filter((x) => x.n);
+    if (!lists.length) return null;
+    const big = lists.sort((a, b) => b.n - a.n)[0];
+    return { value: big.n, evidence: [`${say(big.l)} lists ${big.n} items`] };
+  });
+  rule('h5.label-position', () => {
+    const pairs = fields.filter((f) => shown(f) && !/^(checkbox|radio)$/.test((f as HTMLInputElement).type)).map((f) => ({ f, l: Array.from(f.labels ?? []).find((l) => shown(l) && !l.contains(f)) })).filter((p): p is { f: HTMLInputElement; l: HTMLLabelElement } => !!p.l);
+    if (!pairs.length) return null;
+    const above = pairs.filter(({ f, l }) => l.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 4);
+    return { value: above.length / pairs.length, n: pairs.length, evidence: [`${above.length} of ${pairs.length} labels sit above their field`] };
+  });
+  rule('h5.form-length', () => {
+    const forms = Array.from(document.forms).map((f) => ({ f, n: Array.from(f.elements).filter((e) => e.matches(fieldSel) && shown(e)).length })).filter((x) => x.n);
+    if (!forms.length) return null;
+    const big = forms.sort((a, b) => b.n - a.n)[0];
+    return { value: big.n, evidence: [`${say(big.f)} has ${big.n} visible fields`] };
   });
 
   // ── last, because it moves focus

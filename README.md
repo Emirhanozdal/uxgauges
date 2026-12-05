@@ -11,7 +11,7 @@ npx -y layerbench-ux http://localhost:3000 --json --out ux.json
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
 
-Options: `--json`, `--out file`, `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
+Options: `--json`, `--out file`, `--fast` (desktop only, no probes or other pages: a few seconds), `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
 other pages of the site), `--judge` (answer the
 judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API
 credit), `--runs N` (judged runs, default 5), `--judge-audit` (also ask each judged question reworded two ways, with

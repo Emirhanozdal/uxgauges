@@ -76,6 +76,7 @@ Report
   --json                 JSON instead of Markdown
   --out <file>           write the report to a file instead of stdout
   --desktop-only         skip the phone-width measurement
+  --fast                 desktop only, no probes, no other pages: a few seconds, for quick checks
   --no-probes            skip the interaction probes
   --no-pages             do not visit other pages of the site
   --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman (comma-separated)
@@ -109,7 +110,8 @@ try {
   const baseline = opt('--baseline') ? readJson<Report>(opt('--baseline')!, 'baseline report') : undefined;
 
   const repeat = Math.max(1, Math.min(9, Number(opt('--repeat')) || 1));
-  const once = (judgeToo: boolean) => audit(full, { mobile: !flag('--desktop-only'), probes: !flag('--no-probes'), pages: !flag('--no-pages'), judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
+  const fast = flag('--fast');
+  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800 } : {}), judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
   // Repeats run one after another, so a site is not hit by several loads at once; judged questions are asked once.
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));

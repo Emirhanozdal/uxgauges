@@ -54,6 +54,17 @@ const PRELUDE = `(() => {
   document.addEventListener('submit', keepHere, true);
 })()`;
 
+/** Responses of the first load of a run, served to every later copy: the copies load from memory, the site is asked once. */
+type Cached = { status: number; headers: Record<string, string>; body: Buffer };
+const caches = new WeakMap<string[], Map<string, Cached>>();
+const cacheOf = (sink: string[]) => { let c = caches.get(sink); if (!c) { c = new Map(); caches.set(sink, c); } return c; };
+
+/** Run fn for 0..count-1, at most `size` at a time. */
+async function pool(count: number, size: number, fn: (i: number) => Promise<void>): Promise<void> {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, count) }, async () => { while (next < count) await fn(next++); }));
+}
+
 interface Guarded { page: Page; close: () => Promise<void>; blocked: string[]; left: () => boolean; /** Requests the page tried after it was cut off. */ tried: { at: number; type: string; url: string }[] }
 
 /** Open the page in a throwaway context, guarded from the first request and cut off from the network once loaded. */
@@ -72,9 +83,18 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
     page.on('dialog', (d) => void d.dismiss().catch(() => {}));
     let armed = false;
     await page.setRequestInterception(true);
+    const cache = cacheOf(sink);
+    page.on('response', (res) => {
+      // Fill the run's cache from loads that went to the network (not from it, not after the copy was cut off).
+      const req = res.request();
+      if (armed || req.method() !== 'GET' || res.status() !== 200 || cache.has(req.url()) || cache.size > 600) return;
+      void res.buffer().then((body) => { if (body.length < 8_000_000) cache.set(req.url(), { status: 200, headers: Object.fromEntries(Object.entries(res.headers()).filter(([k]) => !/^(content-encoding|content-length|transfer-encoding|set-cookie)$/i.test(k))), body }); }).catch(() => {});
+    });
     page.on('request', (req) => {
       if (req.isInterceptResolutionHandled()) return;
       const writes = !/^(GET|HEAD|OPTIONS)$/.test(req.method());
+      const hit = !armed && req.method() === 'GET' ? cache.get(req.url()) : undefined;
+      if (hit) { void req.respond({ status: hit.status, headers: hit.headers, body: hit.body }).catch(() => {}); return; }
       if (armed || writes) {
         const line = `${req.method()} ${req.url().slice(0, 120)}`;
         blocked.push(line);
@@ -87,7 +107,8 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
       }
       void req.continue().catch(() => {});
     });
-    await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+    // A copy served from the run's cache needs no wait for the network to go quiet.
+    await page.goto(url, { waitUntil: cache.size ? 'load' : 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
     await sleep(settle);
     armed = true;
     await page.setOfflineMode(true);
@@ -211,8 +232,8 @@ async function responses(browser: Browser, url: string, settle: number, sink: st
   try { await g0.page.evaluate(HELPERS); count = (await g0.page.evaluate(`(${pickToggles.toString()})().length`)) as number; } finally { await g0.close(); }
   if (!count) return null;
   const results: { say: string; ms: number | null; away: boolean }[] = [];
-  for (let n = 0; n < count; n++) {
-    const g = await guarded(browser, url, Math.min(settle, 1200), sink);
+  await pool(count, 1, async (n) => {
+    const g = await guarded(browser, url, Math.min(settle, 800), sink);
     try {
       await g.page.evaluate(HELPERS);
       const found = (await g.page.evaluate(`((n) => {
@@ -232,15 +253,16 @@ async function responses(browser: Browser, url: string, settle: number, sink: st
         new MutationObserver(mark).observe(document.body, { childList: true });
         return x.say(el);
       })(${n})`)) as string;
-      if (!found) continue;
+      if (!found) return;
       const el = await g.page.$('[data-lbx-click]');
       await el?.click().catch(() => {});
-      await sleep(1500);
-      if (g.left()) { results.push({ say: found, ms: null, away: true }); continue; }
+      // Wait until the change is seen (and a little after), at most 1.5 s.
+      for (let w = 0; w < 30; w++) { await sleep(50); if (g.left() || (await g.page.evaluate(() => (window as unknown as { __lbxT1: number }).__lbxT1 > 0).catch(() => true))) break; }
+      if (g.left()) { results.push({ say: found, ms: null, away: true }); return; }
       const t = await g.page.evaluate(() => { const w = window as unknown as { __lbxT0: number; __lbxT1: number }; return w.__lbxT0 && w.__lbxT1 ? w.__lbxT1 - w.__lbxT0 : null; });
       results.push({ say: found, ms: t === null ? null : Math.round(t), away: false });
     } finally { await g.close(); }
-  }
+  });
   const judged = results.filter((r) => !r.away);
   if (!judged.length) return null;
   const fast = judged.filter((r) => r.ms !== null && r.ms <= 100);
@@ -298,8 +320,8 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
   try { await g0.page.evaluate(HELPERS); count = (await g0.page.evaluate(`(${pickBusy.toString()})().length`)) as number; } finally { await g0.close(); }
   if (!count) return null;
   const results: { say: string; fetched: boolean; away: boolean; sign: string; ms: number | null }[] = [];
-  for (let n = 0; n < count; n++) {
-    const g = await guarded(browser, url, Math.min(settle, 1200), sink, HOLD);
+  await pool(count, 3, async (n) => {
+    const g = await guarded(browser, url, Math.min(settle, 800), sink, HOLD);
     try {
       await g.page.evaluate(HELPERS);
       const found = (await g.page.evaluate(`((n) => {
@@ -309,7 +331,7 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
         window.__lbxBefore = (${busyBaseline.toString()})(el);
         return window.__lbx.say(el);
       })(${n})`)) as string;
-      if (!found) continue;
+      if (!found) return;
       const before = g.tried.length;
       const el = await g.page.$('[data-lbx-click]');
       await el?.click().catch(() => {});
@@ -318,8 +340,8 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
       // Only data requests count: a script chunk or a tracking call is not something the visitor waits for.
       const TRACKING = /google-analytics|googletagmanager|doubleclick|facebook\.(com|net)\/tr|hotjar|segment\.(io|com)|mixpanel|amplitude|clarity\.ms|plausible|matomo|piwik|yandex|criteo|tiktok|snapchat|bat\.bing|\/collect\b|\/analytics|\/track|\/beacon|\/pixel|\/log(ging)?\b|\/events?\b|sentry|datadog|newrelic|rum\b/i;
       for (let t = 0; t < 6 && !first; t++) { await sleep(100); const r = g.tried.slice(before).find((q) => /^(fetch|xhr|eventsource)$/.test(q.type) && !TRACKING.test(q.url)); if (r) first = r.at; }
-      if (g.left() || g.tried.slice(before).some((q) => q.type === 'document')) { results.push({ say: found, fetched: false, away: true, sign: '', ms: null }); continue; }
-      if (!first) { results.push({ say: found, fetched: false, away: false, sign: '', ms: null }); continue; }
+      if (g.left() || g.tried.slice(before).some((q) => q.type === 'document')) { results.push({ say: found, fetched: false, away: true, sign: '', ms: null }); return; }
+      if (!first) { results.push({ say: found, fetched: false, away: false, sign: '', ms: null }); return; }
       let sign = '', ms: number | null = null;
       while (Date.now() - first <= WITHIN) {
         const signs = (await g.page.evaluate(`(${busySigns.toString()})(document.querySelector('[data-lbx-click]'), window.__lbxBefore)`).catch(() => [])) as string[];
@@ -328,7 +350,7 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
       }
       results.push({ say: found, fetched: true, away: false, sign, ms });
     } finally { await g.close(); }
-  }
+  });
   const judged = results.filter((r) => r.fetched);
   if (!judged.length) return null;
   const shown = judged.filter((r) => r.sign);
@@ -359,8 +381,8 @@ async function escape(browser: Browser, url: string, settle: number, sink: strin
   let count = 0;
   try { await g0.page.evaluate(HELPERS); count = (await g0.page.evaluate(`(${pickTriggers.toString()})().length`)) as number; } finally { await g0.close(); }
   const opened: { say: string; closed: boolean; returned: boolean }[] = [];
-  for (let i = 0; i < count; i++) {
-    const g = await guarded(browser, url, Math.min(settle, 1200), sink);
+  await pool(count, 3, async (i) => {
+    const g = await guarded(browser, url, Math.min(settle, 800), sink);
     try {
       await g.page.evaluate(HELPERS);
       const say = (await g.page.evaluate(`((n) => {
@@ -372,10 +394,10 @@ async function escape(browser: Browser, url: string, settle: number, sink: strin
         window.__lbxBefore = new Set(Array.from(document.querySelectorAll('dialog, [role=dialog], [role=alertdialog], [aria-modal=true], [role=menu], [role=listbox]')).filter(x.shown));
         return x.say(el);
       })(${i})`)) as string;
-      if (!say) continue;
+      if (!say) return;
       await (await g.page.$('[data-lbx-trigger]'))?.click().catch(() => {});
       await sleep(700);
-      if (g.left()) continue;
+      if (g.left()) return;
       const state = () => g.page.evaluate(() => {
         const x = (window as unknown as { __lbx: Lbx }).__lbx;
         const w = window as unknown as { __lbxBefore: Set<Element>; __lbxPath: number[] };
@@ -389,7 +411,7 @@ async function escape(browser: Browser, url: string, settle: number, sink: strin
         return { expanded: t?.getAttribute('aria-expanded') === 'true', layers: layers.length, controlledShown: !!controlled && x.shown(controlled), focusOnTrigger: !!t && !!a && (a === t || t.contains(a)), focusInside: !!open && !!a && open.contains(a) };
       });
       const open = await state();
-      if (!open.expanded && !open.layers && !open.controlledShown) continue; // nothing opened: nothing to test
+      if (!open.expanded && !open.layers && !open.controlledShown) return; // nothing opened: nothing to test
       // A keyboard user who opened it would be inside it: move focus to its first control if the page did not.
       if (!open.focusInside) await g.page.evaluate(() => {
         const w = window as unknown as { __lbxBefore: Set<Element>; __lbx: Lbx };
@@ -404,7 +426,7 @@ async function escape(browser: Browser, url: string, settle: number, sink: strin
       const closed = !(after.expanded || after.layers || (open.controlledShown && after.controlledShown));
       opened.push({ say, closed, returned: closed && after.focusOnTrigger });
     } finally { await g.close(); }
-  }
+  });
   if (!opened.length) return { 'h3.escape': null, 'h3.focus-return': null };
   const closed = opened.filter((o) => o.closed);
   return {
@@ -434,8 +456,8 @@ async function forms(browser: Browser, url: string, settle: number, sink: string
   const none = { values: { 'h9.error-shown': null, 'h9.error-placed': null, 'h9.error-kept': null }, texts: [] };
   if (!count) return none;
   const out: { say: string; shown: boolean | null; placed: boolean; kept: boolean | null; how: string; texts: string[] }[] = [];
-  for (let i = 0; i < count; i++) {
-    const g = await guarded(browser, url, Math.min(settle, 1200), sink);
+  await pool(count, 3, async (i) => {
+    const g = await guarded(browser, url, Math.min(settle, 800), sink);
     try {
       await g.page.evaluate(HELPERS);
       const say = (await g.page.evaluate(`((n) => {
@@ -449,7 +471,7 @@ async function forms(browser: Browser, url: string, settle: number, sink: string
         window.__lbxText = new Set(Array.from(document.querySelectorAll('body *')).filter((e) => e.childElementCount === 0 && x.shown(e)).map((e) => x.clean(e.innerText)).filter(Boolean));
         return x.say(form);
       })(${i})`)) as string;
-      if (!say) continue;
+      if (!say) return;
       // Fill what can be filled wrongly; leave required text fields empty. Passwords and files are never touched.
       const typed: { sel: string; value: string; name: string }[] = [];
       const fields = await g.page.$$('[data-lbx-form] input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]):not([type=checkbox]):not([type=radio]):not([type=password]):not([type=file])');
@@ -467,11 +489,11 @@ async function forms(browser: Browser, url: string, settle: number, sink: string
       const before = g.blocked.length;
       const submit = await g.page.$('[data-lbx-form] button:not([type=button]):not([type=reset]), [data-lbx-form] input[type=submit]');
       const safe = submit ? await submit.evaluate((e) => (window as unknown as { __lbx: Lbx }).__lbx.hits(e, true)) : true;
-      if (!safe) continue;
+      if (!safe) return;
       if (submit) await submit.click().catch(() => {}); else await g.page.keyboard.press('Enter');
       await sleep(1500);
       const tried = g.blocked.length > before || g.left();
-      if (g.left()) { out.push({ say, shown: null, placed: false, kept: null, how: 'the form went to the server without checking first (the request was blocked), so the server may check it', texts: [] }); continue; }
+      if (g.left()) { out.push({ say, shown: null, placed: false, kept: null, how: 'the form went to the server without checking first (the request was blocked), so the server may check it', texts: [] }); return; }
       const res = await g.page.evaluate((sels: { sel: string; value: string; name: string }[]) => {
         const x = (window as unknown as { __lbx: Lbx }).__lbx;
         const w = window as unknown as { __lbxInvalid: number; __lbxText: Set<string> };
@@ -496,7 +518,7 @@ async function forms(browser: Browser, url: string, settle: number, sink: string
       const how = res.native > 0 ? 'the browser\'s own validation message' : res.fresh.length ? `new text: "${res.fresh.join('" · "')}"` : res.invalid ? 'fields marked aria-invalid' : tried ? 'nothing on the page; the form tried to send (the request was blocked), so it may check on the server' : 'nothing';
       out.push({ say, shown: !shown && tried ? null : shown, placed: res.native > 0 || res.placed, kept: res.kept, how, texts: res.fresh });
     } finally { await g.close(); }
-  }
+  });
   const judged = out.filter((o) => o.shown !== null);
   const withErr = judged.filter((o) => o.shown);
   const keptKnown = out.filter((o) => o.kept !== null);
@@ -519,8 +541,11 @@ export async function runProbes(browser: Browser, url: string, settle: number): 
   const take = async (ids: string[], fn: () => Promise<Record<string, Raw | null>>) => {
     try { Object.assign(values, await within(LIMIT, fn())); } catch (e) { for (const id of ids) errors[id] = `probe failed: ${e instanceof Error ? e.message : String(e)}`; }
   };
+  // The keyboard copy loads first and fills the run's cache; every other copy then loads from memory.
+  const first = guarded(browser, url, settle, blocked);
+  await first.catch(() => {});
   await Promise.all([
-    take(['h7.tab-order', 'h1.focus-visible'], async () => { const g = await guarded(browser, url, settle, blocked); try { return await keyboard(g.page); } finally { await g.close(); } }),
+    take(['h7.tab-order', 'h1.focus-visible'], async () => { const g = await first; try { return await keyboard(g.page); } finally { await g.close(); } }),
     take(['h1.response-time'], async () => ({ 'h1.response-time': await responses(browser, url, settle, blocked) })),
     take(['h1.busy-state'], async () => ({ 'h1.busy-state': await busy(browser, url, settle, blocked) })),
     take(['h3.escape', 'h3.focus-return'], () => escape(browser, url, settle, blocked)),

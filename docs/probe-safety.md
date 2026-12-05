@@ -25,7 +25,9 @@ The safety does not depend on recognising dangerous buttons. Each probe opens it
    (and are bypassed), `window.open` does nothing, forms, buttons and links cannot target a new tab, WebSockets never
    connect and their sends are dropped, data-channel sends are dropped, `sendBeacon` sends nothing. A new tab that
    appears anyway is closed at once.
-4. **Nothing is left behind.** Each copy lives in its own browser context, closed with its cookies and storage, also
+4. **The site is asked once.** The first copy's responses are kept in memory for the run, and later copies are served
+   from them; nothing is written to disk.
+5. **Nothing is left behind.** Each copy lives in its own browser context, closed with its cookies and storage, also
    when loading fails. Alerts and prompts are dismissed.
 
 `scripts/test.mjs` checks this against a page built to get out every way it can: a POST on load, a service worker that

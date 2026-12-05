@@ -46,8 +46,12 @@ export async function crossPages(browser: Browser, home: NavSignature, settle: n
     try {
       const page = await context.newPage();
       await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-      const res = await page.goto(u, { waitUntil: 'networkidle2', timeout: 30000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; return null; });
-      await new Promise((r) => setTimeout(r, Math.min(settle, 1500)));
+      // Only the header is read: no fonts, media or video are needed, and the page need not finish loading.
+      await page.setRequestInterception(true);
+      page.on('request', (req) => { if (req.isInterceptResolutionHandled()) return; void (/^(media|font)$/.test(req.resourceType()) ? req.abort() : req.continue()).catch(() => {}); });
+      const res = await page.goto(u, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; return null; });
+      await page.waitForSelector('header a, nav a, [role=navigation] a', { timeout: 5000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, Math.min(settle, 1000)));
       if (/^(chrome-error:|about:blank)/.test(page.url())) return 'did not load';
       if ((res && res.status() >= 400) || (await page.evaluate(blockedCheck))) return 'served an error or a bot check';
       return (await page.evaluate(NAV_SIGNATURE)) as NavSignature;

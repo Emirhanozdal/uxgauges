@@ -1,0 +1,68 @@
+// Lenses: the same measurements read through other frameworks than Nielsen's. Each principle lists the rules that bear
+// on it; its score is the mean of those scored rules that applied, its coverage the share of them that were assessed.
+// The mapping is ours, written from each framework's own definitions, and is a reading aid, not part of any standard.
+import type { Report, RuleResult } from './report';
+
+export interface Lens { id: string; name: string; source: string; principles: { name: string; says: string; rules: string[] }[] }
+
+export const LENSES: Lens[] = [
+  {
+    id: 'iso9241-110', name: 'ISO 9241-110:2020 interaction principles', source: 'ISO 9241-110:2020, Ergonomics of human-system interaction, Part 110: Interaction principles',
+    principles: [
+      { name: 'Suitability for the user\'s tasks', says: 'the page supports the task without unnecessary steps or content', rules: ['h8.relevance', 'h8.fold-elements', 'h8.cta-competition', 'h6.options-visible', 'h7.search', 'h5.autocomplete', 'h7.accelerators'] },
+      { name: 'Self-descriptiveness', says: 'visitors can tell where they are, what things are and what is happening', rules: ['h1.page-title', 'h1.current-location', 'h1.busy-state', 'h1.focus-visible', 'h6.icon-only', 'h6.link-purpose', 'h6.unlabelled-fields', 'h6.label-proximity', 'h5.required-marked', 'h6.breadcrumbs'] },
+      { name: 'Conformity with user expectations', says: 'the page behaves as visitors expect from convention and from its other pages', rules: ['h4.logo-home', 'h4.same-name', 'h4.across-pages', 'h4.link-distinct', 'h4.headings', 'h4.conventions', 'h2.lang', 'h2.formats', 'h2.wording', 'h3.new-window'] },
+      { name: 'Learnability', says: 'the page helps visitors learn to use it', rules: ['h10.help', 'h10.contextual', 'h4.button-styles', 'h4.font-sizes', 'h2.sentence-length'] },
+      { name: 'Controllability', says: 'visitors start, pace, stop and leave what happens', rules: ['h3.escape', 'h3.focus-return', 'h3.dialog-close', 'h3.autoplay-sound', 'h8.motion', 'h8.overlays', 'h7.zoom', 'h7.bypass', 'h7.tab-order', 'h7.pointer-only', 'd.cookie-reject'] },
+      { name: 'Use error robustness', says: 'errors are prevented, and when they happen they are easy to recover from', rules: ['h5.constraints', 'h5.input-types', 'h5.target-size', 'h5.destructive', 'h9.error-shown', 'h9.error-placed', 'h9.error-kept', 'h9.error-fix'] },
+      { name: 'User engagement', says: 'the page is inviting, trustworthy and pleasant to use', rules: ['h8.contour-density', 'h8.feature-congestion', 'h8.subband-entropy', 'l.contrast', 'l.body-size', 'l.line-height', 'l.line-length', 'p.lcp', 'p.cls', 'p.blocking', 'd.preselected', 'd.confirmshaming'] },
+    ],
+  },
+  {
+    id: 'shneiderman', name: 'Shneiderman\'s eight golden rules', source: 'Shneiderman et al., Designing the User Interface, 6th edition (2016), chapter 3',
+    principles: [
+      { name: 'Strive for consistency', says: 'same terms, layouts and actions throughout', rules: ['h4.font-families', 'h4.font-sizes', 'h4.text-colors', 'h4.button-styles', 'h4.spacing-grid', 'h4.radii', 'h4.same-name', 'h4.across-pages', 'h4.link-distinct'] },
+      { name: 'Seek universal usability', says: 'novices, experts, people with disabilities and every device are served', rules: ['l.contrast', 'l.body-size', 'h7.zoom', 'h5.target-size', 'h7.bypass', 'h7.pointer-only', 'h1.focus-visible', 'h2.lang', 'l.text-clipped', 'l.text-overlap'] },
+      { name: 'Offer informative feedback', says: 'every action gets a response proportionate to it', rules: ['h1.response-time', 'h1.busy-state', 'h1.focus-visible', 'h9.error-shown', 'h1.current-location'] },
+      { name: 'Design dialogs to yield closure', says: 'sequences have a clear beginning, middle and end', rules: ['h3.dialog-close', 'h3.focus-return', 'h9.error-placed'] },
+      { name: 'Prevent errors', says: 'make errors hard to make', rules: ['h5.constraints', 'h5.input-types', 'h5.autocomplete', 'h5.required-marked', 'h5.target-size', 'h5.destructive'] },
+      { name: 'Permit easy reversal of actions', says: 'actions can be undone or left', rules: ['h3.escape', 'h3.focus-return', 'h9.error-kept'] },
+      { name: 'Keep users in control', says: 'visitors initiate, the page responds', rules: ['h3.new-window', 'h3.autoplay-sound', 'h8.motion', 'h8.overlays', 'd.cookie-reject', 'd.preselected', 'd.confirmshaming'] },
+      { name: 'Reduce short-term memory load', says: 'show rather than make visitors remember', rules: ['h6.unlabelled-fields', 'h6.label-proximity', 'h6.icon-only', 'h6.nav-visible', 'h6.breadcrumbs', 'h6.options-visible', 'h8.fold-elements'] },
+    ],
+  },
+  {
+    id: 'norman', name: 'Norman\'s design principles', source: 'Norman, The Design of Everyday Things, revised edition (2013)',
+    principles: [
+      { name: 'Signifiers and affordances', says: 'what can be done is visible', rules: ['h4.link-distinct', 'h7.pointer-only', 'h6.icon-only', 'h6.nav-visible', 'h8.cta-competition', 'h6.link-purpose'] },
+      { name: 'Feedback', says: 'actions show their result at once', rules: ['h1.response-time', 'h1.busy-state', 'h1.focus-visible', 'h9.error-shown', 'h9.error-placed'] },
+      { name: 'Mapping', says: 'controls and labels sit where they act', rules: ['h6.label-proximity', 'h3.focus-return', 'h1.current-location'] },
+      { name: 'Constraints', says: 'the design limits what can go wrong', rules: ['h5.constraints', 'h5.input-types', 'h5.autocomplete', 'h5.target-size'] },
+      { name: 'Conceptual model and consistency', says: 'the page matches how visitors think it works', rules: ['h2.wording', 'h4.conventions', 'h4.across-pages', 'h4.same-name', 'h4.logo-home', 'h2.formats'] },
+    ],
+  },
+];
+
+export interface LensResult { lens: Lens; principles: { name: string; says: string; score: number | null; coverage: number; rules: RuleResult[] }[] }
+
+export function applyLens(report: Report, id: string): LensResult {
+  const lens = LENSES.find((l) => l.id === id);
+  if (!lens) throw new Error(`unknown lens ${id}; known: ${LENSES.map((l) => l.id).join(', ')}`);
+  const by = new Map(report.heuristics.flatMap((h) => h.rules).map((r) => [r.rule.id, r]));
+  return {
+    lens,
+    principles: lens.principles.map((p) => {
+      const rules = p.rules.map((id) => by.get(id)).filter((r): r is RuleResult => !!r);
+      const scored = rules.filter((r) => r.score !== undefined);
+      const assessed = rules.filter((r) => ['pass', 'warn', 'fail', 'n/a', 'info'].includes(r.status));
+      return { name: p.name, says: p.says, rules, score: scored.length ? Math.round((scored.reduce((t, r) => t + r.score!, 0) / scored.length) * 100) : null, coverage: rules.length ? assessed.length / rules.length : 0 };
+    }),
+  };
+}
+
+export function lensMarkdown(r: LensResult): string {
+  const mark: Record<string, string> = { pass: 'pass', warn: 'warn', fail: 'FAIL', 'n/a': 'n/a', info: 'info', skipped: 'not assessed', error: 'error', unstable: 'unstable' };
+  return [`## ${r.lens.name}`, '', `Source: ${r.lens.source}. The rules under each principle are this tool's reading of the framework, not part of it.`, '',
+    '| Principle | Score | Coverage | Rules |', '|---|---|---|---|',
+    ...r.principles.map((p) => `| ${p.name} | ${p.score ?? '–'} | ${Math.round(p.coverage * 100)}% | ${p.rules.map((x) => `${x.rule.id} ${mark[x.status] ?? x.status}`).join(', ')} |`), ''].join('\n');
+}

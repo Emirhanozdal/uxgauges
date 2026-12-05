@@ -125,6 +125,7 @@ const JUDGED_LABEL: Partial<Record<Status, string>> = { pass: 'JUDGED YES', fail
 
 export { RULES, PLANNED, HEURISTICS, CATALOG_VERSION } from './catalog';
 export { FIXES } from './fixes';
+export { LENSES, applyLens, lensMarkdown } from './lenses';
 export type { Rule, HeuristicId } from './catalog';
 export type { Measurement } from './measure';
 

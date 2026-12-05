@@ -19,7 +19,7 @@ export const FIXES: Record<string, string> = {
   'h4.font-sizes': 'Define a type scale of about five to eight sizes as tokens and use only those.',
   'h4.text-colors': 'Reduce text colours to a few tokens (body, muted, link, error) and replace one-off colours with them.',
   'h4.button-styles': 'Define primary, secondary and tertiary button variants and use only those; give same-level buttons the same height, radius and weight.',
-  'h4.spacing-grid': 'Take padding, gaps and vertical margins from a 4px or 8px scale.',
+  'h4.spacing-grid': 'Take padding, gaps and vertical margins from one spacing scale (4px, 5px or 8px steps) defined as tokens.',
   'h4.radii': 'Use one or two corner radius tokens (plus fully rounded for pills) across components.',
   'h4.link-distinct': 'Underline links in running text, or give them a colour with at least 3:1 contrast against the surrounding text and a non-colour cue on hover and focus.',
   'h4.logo-home': 'Link the logo in the header to the home page.',

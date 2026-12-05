@@ -229,6 +229,9 @@ try {
       check('mcp: the catalogue for legibility', () => assert.ok(/l\.contrast/.test(rules.result.content[0].text) && !/h1\./.test(rules.result.content[0].text)));
       check('mcp: a fix plan for the bad page', () => { const p = JSON.parse(fp.result.content[0].text); assert.ok(p.tasks.length > 5 && p.tasks[0].fix); });
     }
+    // lenses: the same results through ISO 9241-110, Shneiderman and Norman
+    check('lens: every rule a lens names exists in the catalogue', () => { const ids = new Set(RULES.map((r) => r.id)); for (const l of ci.LENSES) for (const p of l.principles) for (const id of p.rules) assert.ok(ids.has(id), `${l.id}: ${id}`); });
+    check('lens: ISO 9241-110 has its seven principles, each with a score or coverage', () => { const r = ci.applyLens(bad, 'iso9241-110'); assert.equal(r.principles.length, 7); assert.ok(r.principles.some((p) => p.score !== null && p.score < 100)); assert.ok(/Use error robustness/.test(ci.lensMarkdown(r))); });
     const run = promisify(execFile);
     const sarifFile = `${process.env.TMPDIR || '/tmp'}/lbx-test.sarif`;
     const res = await run('node', ['dist/cli.mjs', base + 'bad.html', '--desktop-only', '--no-probes', '--no-pages', '--fail-on', 'fail', '--sarif', sarifFile, '--out', '/dev/null']).then(() => ({ code: 0 }), (e) => ({ code: e.code, stderr: e.stderr }));

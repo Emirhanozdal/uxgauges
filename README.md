@@ -40,6 +40,14 @@ npx -y layerbench-ux http://localhost:3000 --baseline main.json --fail-on new  #
 `npx -y layerbench-ux scan src` checks source files without a browser, with file and line for each finding. A GitHub
 Action, code scanning, ignore entries with reasons and the options are described in `docs/ci.md`.
 
+## Beyond Nielsen
+
+Besides the ten heuristics and legibility, the report has two more groups: **deceptive patterns** (refusing cookies as
+easily as accepting, no pre-ticked marketing consent, no confirmshaming, urgency and scarcity messages) and
+**performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings). `--lens` reads the
+same results through ISO 9241-110:2020, Shneiderman's eight golden rules or Norman's design principles
+(`--lens iso9241-110,shneiderman,norman` or `--lens all`), with a score and coverage per principle.
+
 ## What a report contains
 
 For each heuristic:

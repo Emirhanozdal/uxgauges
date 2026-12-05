@@ -20,3 +20,5 @@ export type { FixPlan, FixTask } from './plan';
 export { TOOLS as MCP_TOOLS, callTool } from './mcp';
 export { scanFiles, scanText, scanSarif } from './scan';
 export type { ScanFinding, ScanResult } from './scan';
+export { LENSES, applyLens, lensMarkdown } from './lenses';
+export type { Lens, LensResult } from './lenses';

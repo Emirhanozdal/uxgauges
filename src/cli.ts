@@ -7,6 +7,7 @@ import { check, init } from './agents';
 import { serve } from './mcp';
 import { scanFiles, scanSarif, scanText } from './scan';
 import { fixPlan, fixPlanMarkdown } from './plan';
+import { applyLens, lensMarkdown, LENSES } from './lenses';
 
 const args = process.argv.slice(2);
 
@@ -59,7 +60,7 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
+const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -77,6 +78,7 @@ Report
   --desktop-only         skip the phone-width measurement
   --no-probes            skip the interaction probes
   --no-pages             do not visit other pages of the site
+  --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman (comma-separated)
   --repeat <n>           measure n times and report each rule's median (for pages whose content changes)
   --judge                answer the judged questions with Claude (API credentials and usage)
   --runs <n>             judged runs, default 5
@@ -112,7 +114,8 @@ try {
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));
   const report = medianReport(reports);
-  const text = flag('--json') ? JSON.stringify(report, null, 2) : toMarkdown(report);
+  const lenses = (opt('--lens') ?? '').split(',').filter(Boolean).flatMap((id) => (id === 'all' ? LENSES.map((l) => l.id) : [id])).map((id) => applyLens(report, id));
+  const text = flag('--json') ? JSON.stringify(lenses.length ? { ...report, lenses: lenses.map((l) => ({ id: l.lens.id, principles: l.principles.map((p) => ({ name: p.name, score: p.score, coverage: p.coverage, rules: p.rules.map((r) => ({ id: r.rule.id, status: r.status })) })) })) } : report, null, 2) : [toMarkdown(report), ...lenses.map(lensMarkdown)].join('\n');
   const out = opt('--out');
   if (out) { writeFileSync(out, text); console.error(`Wrote ${out}`); } else console.log(text);
   if (opt('--plan')) { writeFileSync(opt('--plan')!, JSON.stringify(fixPlan(report), null, 1)); console.error(`Wrote ${opt('--plan')} (${fixPlan(report).tasks.length} tasks)`); }

@@ -425,22 +425,21 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: list.length, n: buttonLike.length, evidence: top(list, 8).map(([k, els]) => `${els.length}× fill/border/radius/size/weight/height ${k}, e.g. ${say(els[0])}`) };
   });
   rule('h4.spacing-grid', () => {
-    const vals = new Map<number, number>();
-    let n = 0, on = 0;
+    // The grid is the page's own: the base among 4, 5 and 6 px that the most spacing values fit (8 is a multiple of 4).
+    const xs: number[] = [];
     for (const el of all.slice(0, 4000)) {
       if (!shown(el)) continue;
       const s = css(el);
       const list = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft, s.marginTop, s.marginBottom];
       if (/flex|grid/.test(s.display)) list.push(s.rowGap, s.columnGap);
-      for (const v of list) {
-        const x = parseFloat(v);
-        if (!Number.isFinite(x) || x <= 0 || x > 200) continue;
-        n++;
-        if (Math.abs(x - Math.round(x / 4) * 4) <= 0.5) on++; else vals.set(Math.round(x * 10) / 10, (vals.get(Math.round(x * 10) / 10) ?? 0) + 1);
-      }
+      for (const v of list) { const x = parseFloat(v); if (Number.isFinite(x) && x > 0 && x <= 200) xs.push(x); }
     }
-    if (n < 30) return null;
-    return { value: on / n, n, evidence: [`off the grid: ${[...vals].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([v, c]) => `${v}px ×${c}`).join(', ') || 'none'}`] };
+    if (xs.length < 30) return null;
+    const fits = (x: number, b: number) => Math.abs(x - Math.round(x / b) * b) <= 0.5;
+    const [base, on] = [4, 5, 6].map((b) => [b, xs.filter((x) => fits(x, b)).length] as const).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    const off = new Map<number, number>();
+    for (const x of xs) if (!fits(x, base)) off.set(Math.round(x * 10) / 10, (off.get(Math.round(x * 10) / 10) ?? 0) + 1);
+    return { value: on / xs.length, n: xs.length, evidence: [`grid of ${base}px`, `off the grid: ${[...off].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([v, c]) => `${v}px ×${c}`).join(', ') || 'none'}`] };
   });
   rule('h4.radii', () => {
     const m = new Map<string, number>();

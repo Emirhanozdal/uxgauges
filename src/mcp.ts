@@ -7,11 +7,12 @@ import { CATALOG_VERSION, HEURISTICS, RULES } from './catalog';
 import { FIXES } from './fixes';
 import { fixPlan, fixPlanMarkdown } from './plan';
 import { toMarkdown } from './report';
+import { applyLens, lensMarkdown, LENSES } from './lenses';
 
 const url = { type: 'string', description: 'Address of the page, for example http://localhost:3000 or https://example.com' };
 export const TOOLS = [
   { name: 'ux_audit', description: "Measure a page against Nielsen's 10 usability heuristics and legibility rules. Every finding has a measured value, a cited threshold, the elements behind it and a fix; every heuristic says how much of it was assessed. Rules are checked against W3C ACT test cases and public ratings but heuristic scores are not validated against experts: present them as a checklist with evidence. Takes 10 to 60 seconds.",
-    inputSchema: { type: 'object', properties: { url, format: { type: 'string', enum: ['markdown', 'json'] }, desktop_only: { type: 'boolean' }, probes: { type: 'boolean', description: 'interaction probes (default true)' } }, required: ['url'] } },
+    inputSchema: { type: 'object', properties: { url, format: { type: 'string', enum: ['markdown', 'json'] }, desktop_only: { type: 'boolean' }, probes: { type: 'boolean', description: 'interaction probes (default true)' }, lens: { type: 'string', description: `also read the result through another framework: ${'iso9241-110, shneiderman, norman'}` } }, required: ['url'] } },
   { name: 'ux_check', description: 'Fast desktop measurement compared with the previous one for the same address: lists only the measured rules that got worse, with evidence and fixes. Use after each UI change.',
     inputSchema: { type: 'object', properties: { url }, required: ['url'] } },
   { name: 'ux_fix_plan', description: 'Measure a page and return the failing and warning rules as ordered tasks (standards first): value now, value to reach, elements, fix and the command to verify. Apply one task, run ux_check, keep the change if the rule improved.',
@@ -27,7 +28,7 @@ const web = (a: Record<string, unknown>) => {
 };
 
 export async function callTool(name: string, a: Record<string, unknown>): Promise<string> {
-  if (name === 'ux_audit') { const r = await audit(web(a), { mobile: a.desktop_only !== true, probes: a.probes !== false }); return a.format === 'json' ? JSON.stringify(r) : toMarkdown(r); }
+  if (name === 'ux_audit') { const r = await audit(web(a), { mobile: a.desktop_only !== true, probes: a.probes !== false }); const lens = typeof a.lens === 'string' && a.lens ? lensMarkdown(applyLens(r, a.lens)) : ''; return a.format === 'json' ? JSON.stringify(r) : `${toMarkdown(r)}${lens ? `\n${lens}` : ''}`; }
   if (name === 'ux_check') { const r = await check({ url: web(a) }); return !r.ran ? `Not measured: ${r.why}.` : r.worse.length ? `Worse since the last check:\n${r.worse.join('\n')}${r.better.length ? `\nBetter: ${r.better.join('; ')}` : ''}` : r.why ?? `No measured rule got worse.${r.better.length ? ` Better: ${r.better.join('; ')}` : ''}`; }
   if (name === 'ux_fix_plan') { const p = fixPlan(await audit(web(a), { probes: false, pages: false })); return a.format === 'json' ? JSON.stringify(p) : fixPlanMarkdown(p); }
   if (name === 'ux_rules') {

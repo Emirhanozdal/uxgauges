@@ -124,6 +124,7 @@ const LABEL: Record<Status, string> = { pass: 'PASS', warn: 'WARN', fail: 'FAIL'
 const JUDGED_LABEL: Partial<Record<Status, string>> = { pass: 'JUDGED YES', fail: 'JUDGED NO', 'n/a': 'CANNOT TELL', unstable: 'UNSTABLE' };
 
 export { RULES, PLANNED, HEURISTICS, CATALOG_VERSION } from './catalog';
+export { FIXES } from './fixes';
 export type { Rule, HeuristicId } from './catalog';
 export type { Measurement } from './measure';
 

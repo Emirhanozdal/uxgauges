@@ -33,6 +33,29 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 type Rgba = [number, number, number, number];
 
+/** Elements behind each rule's evidence from the last measure() in this page. */
+let lastMarks = new Map<string, Element[]>();
+
+/** Outline the elements behind one rule's evidence on the page, with a numbered label; call with no id to clear. Returns how many were marked. */
+export function highlight(ruleId?: string): number {
+  document.querySelectorAll('[data-lbx-mark]').forEach((n) => n.remove());
+  if (!ruleId) return 0;
+  const els = (lastMarks.get(ruleId) ?? []).filter((e) => e.isConnected);
+  els.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const box = document.createElement('div');
+    box.setAttribute('data-lbx-mark', '');
+    box.style.cssText = `position:absolute;left:${r.left + scrollX - 3}px;top:${r.top + scrollY - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:2px solid #d4183d;border-radius:4px;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2147483647`;
+    const tag = document.createElement('span');
+    tag.textContent = String(i + 1);
+    tag.style.cssText = 'position:absolute;top:-12px;left:-12px;min-width:18px;height:18px;border-radius:9px;background:#d4183d;color:#fff;font:600 11px/18px system-ui,sans-serif;text-align:center;padding:0 4px';
+    box.appendChild(tag);
+    document.body.appendChild(box);
+  });
+  els[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  return els.length;
+}
+
 export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = {}): Promise<Measurement> {
   const t0 = performance.now();
   // axe-core runs first and on the untouched page; the caller injects it.
@@ -48,6 +71,9 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
 
   // ── helpers
   const styles = new Map<Element, CSSStyleDeclaration>();
+  // The elements each rule names in its evidence, kept so a host can show them on the page (highlight()).
+  const marks = new Map<string, Element[]>();
+  let current = '';
   const css = (el: Element) => { let s = styles.get(el); if (!s) { s = getComputedStyle(el); styles.set(el, s); } return s; };
   const shownCache = new Map<Element, boolean>();
   const shown = (el: Element): boolean => {
@@ -62,6 +88,7 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
   };
   const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
   const say = (el: Element) => {
+    if (current) { const list = marks.get(current) ?? []; if (list.length < 40 && !list.includes(el)) list.push(el); marks.set(current, list); }
     const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.') : '';
     const text = clean((el as HTMLElement).innerText ?? el.textContent ?? '').slice(0, 50);
     return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : cls ? `.${cls}` : ''}${text ? ` "${text}"` : ''}`;
@@ -158,7 +185,9 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
   const want = new Set(RULES.filter((r) => r.at === at).map((r) => r.id));
   const rule = (id: string, fn: () => Raw | null) => {
     if (!want.has(id)) return;
+    current = id;
     try { values[id] = fn(); } catch (e) { errors[id] = e instanceof Error ? e.message : String(e); }
+    current = '';
   };
   const share = (bad: number, total: number) => (total ? bad / total : 0);
   const axeRule = (id: string) => {
@@ -166,7 +195,8 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     const find = (list: AxeRule[]) => list.find((x) => x.id === id);
     return { fail: find(axe.violations), pass: find(axe.passes), unsure: find(axe.incomplete), na: !!find(axe.inapplicable) };
   };
-  const axeWhere = (rule?: AxeRule) => (rule?.nodes ?? []).slice(0, 6).map((n) => `${n.target.join(' ')}${n.failureSummary ? `: ${clean(n.failureSummary.replace(/^Fix (any|all) of the following:/i, '')).slice(0, 120)}` : ''}`);
+  const axeMark = (rule?: AxeRule) => { for (const n of (rule?.nodes ?? []).slice(0, 40)) { try { const sel = n.target.filter((t) => typeof t === 'string').join(' '); const el = sel ? document.querySelector(sel) : null; if (el && current) { const list = marks.get(current) ?? []; if (!list.includes(el)) list.push(el); marks.set(current, list); } } catch { /* a selector inside a frame or shadow root */ } } };
+  const axeWhere = (rule?: AxeRule) => (axeMark(rule), (rule?.nodes ?? []).slice(0, 6)).map((n) => `${n.target.join(' ')}${n.failureSummary ? `: ${clean(n.failureSummary.replace(/^Fix (any|all) of the following:/i, '')).slice(0, 120)}` : ''}`);
   /** Share of the elements a rule looked at that fail it; null when nothing applied. */
   const axeShare = (id: string): Raw | null => {
     const { fail, pass, unsure } = axeRule(id);
@@ -884,5 +914,6 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     firstScreen: clean(foldText.map((t) => t.nodes.map((n) => n.data).join(' ')).join(' · ')).slice(0, 2500),
   };
   const axeList = axe?.violations.map((v) => ({ id: v.id, impact: v.impact ?? '', help: v.help, nodes: v.nodes.length, where: v.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
+  lastMarks = marks;
   return { at, url: location.href, title: document.title, width: W, height: H, elements: document.getElementsByTagName('*').length, ms: Math.round(performance.now() - t0), values, errors, axe: axeList, axeVersion: axe?.testEngine.version, digest };
 }

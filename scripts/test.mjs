@@ -273,6 +273,20 @@ try {
     check('check: no server, no measurement and no complaint', () => assert.ok(!down.ran && /nothing is listening/.test(down.why)));
     rmSync(dir, { recursive: true, force: true });
   }
+  {
+    // highlight: the elements behind a rule's evidence are outlined on the page
+    const puppeteer = (await import('puppeteer-core')).default;
+    const br = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+    const pg = await br.newPage();
+    await pg.goto(base + 'labels.html');
+    await pg.evaluate(readFileSync('dist/page.js', 'utf8'));
+    await pg.evaluate(() => window.__layerbenchUx.measure('desktop'));
+    const marked = await pg.evaluate(() => window.__layerbenchUx.highlight('h6.label-proximity'));
+    const boxes = await pg.evaluate(() => document.querySelectorAll('[data-lbx-mark]').length);
+    const cleared = await pg.evaluate(() => { window.__layerbenchUx.highlight(); return document.querySelectorAll('[data-lbx-mark]').length; });
+    await br.close();
+    check('highlight: the misplaced label and its field are outlined, then cleared', () => { assert.ok(marked >= 1 && boxes === marked, `${marked} ${boxes}`); assert.equal(cleared, 0); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

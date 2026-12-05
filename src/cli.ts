@@ -1,15 +1,19 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { audit } from './audit';
 import { medianReport, toMarkdown, type Report } from './report';
+import { CATALOG_VERSION } from './catalog';
 import { applyIgnores, ciSummary, diff, gate, githubAnnotations, toSarif, type CiConfig } from './ci';
 import { check, init } from './agents';
+import { serve } from './mcp';
+import { fixPlan, fixPlanMarkdown } from './plan';
 
 const args = process.argv.slice(2);
 
-// Subcommands for coding agents: init installs the skill and hook, check is what the hook runs.
+// Subcommands for coding agents: init installs the skill and hook, check is what the hook runs, mcp serves the tools.
+if (args[0] === 'mcp') { serve(CATALOG_VERSION); await new Promise(() => {}); }
 if (args[0] === 'init') {
   const val = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
-  const r = init({ url: val('--url'), force: args.includes('--force'), hook: !args.includes('--no-hook'), targets: val('--targets')?.split(',') });
+  const r = init({ url: val('--url'), force: args.includes('--force'), hook: !args.includes('--no-hook'), mcp: !args.includes('--no-mcp'), targets: val('--targets')?.split(',') });
   for (const w of r.written) console.log(`wrote   ${w}`);
   for (const w of r.skipped) console.log(`kept    ${w} (exists; --force to overwrite)`);
   for (const n of r.notes) console.log(n);
@@ -44,13 +48,14 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
+const VALUED = ['--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
 const HELP = `Usage: layerbench-ux <url> [options]
-       layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--force]
+       layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--no-mcp] [--force]
        layerbench-ux check [url] [--hook]
+       layerbench-ux mcp                  (Model Context Protocol server over stdio)
 
 Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics and legibility) at desktop and phone width.
 
@@ -71,6 +76,7 @@ Continuous integration (measured rules only; judged answers are never gated)
   --fail-under <score>   exit 2 if any heuristic scores below this (ignored rules left out)
   --baseline <file>      an earlier JSON report of the same page, to show and gate on what changed
   --config <file>        ignore entries and defaults; .layerbench-ux.json is read when present
+  --plan <file>          write a fix plan (JSON) for coding agents: failing rules as ordered tasks
   --sarif <file>         write SARIF 2.1.0
   --github               GitHub annotations, and a job summary when GITHUB_STEP_SUMMARY is set
   --summary <file>       write the short CI summary (Markdown) to a file`;
@@ -97,6 +103,7 @@ try {
   const text = flag('--json') ? JSON.stringify(report, null, 2) : toMarkdown(report);
   const out = opt('--out');
   if (out) { writeFileSync(out, text); console.error(`Wrote ${out}`); } else console.log(text);
+  if (opt('--plan')) { writeFileSync(opt('--plan')!, JSON.stringify(fixPlan(report), null, 1)); console.error(`Wrote ${opt('--plan')} (${fixPlan(report).tasks.length} tasks)`); }
 
   // Gate only when asked: a plain run never fails on findings.
   const gating = cfg.failOn !== undefined || cfg.failUnder !== undefined || flag('--github') || !!opt('--sarif') || !!opt('--summary') || !!baseline;

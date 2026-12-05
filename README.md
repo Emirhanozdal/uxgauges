@@ -18,6 +18,18 @@ credit), `--runs N` (judged runs, default 5), `--judge-audit` (also ask each jud
 unrelated text added to the evidence and with a second model; an answer that changes is reported as unstable; about
 2.4 times the API usage).
 
+## In coding agents
+
+```sh
+npx -y layerbench-ux init --url http://localhost:3000
+```
+
+Installs the skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo, Continue, Junie and
+agents that read `AGENTS.md`; registers the MCP server (`layerbench-ux mcp`: `ux_audit`, `ux_check`, `ux_fix_plan`,
+`ux_rules`) for Claude Code, Cursor and VS Code; and adds a Claude Code hook that measures the dev server after each edit
+of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
+rules as ordered tasks for an agent to work through and verify with `layerbench-ux check`.
+
 ## In continuous integration
 
 ```sh

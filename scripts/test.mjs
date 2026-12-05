@@ -196,6 +196,27 @@ try {
     const mr = med.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.raw-values');
     check('repeat: two clean loads outvote one odd load', () => { assert.equal(mr.status, 'pass'); assert.equal(mr.value, 0); assert.ok(/median of 3 runs/.test(mr.evidence[0]), mr.evidence[0]); });
     check('repeat: identical runs say so', () => { const same = ci.medianReport([bad, bad]).heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.lang'); assert.ok(/the same in all 2 runs/.test(same.evidence[0]), same.evidence[0]); });
+    // fix plan: failing rules as ordered tasks, standards first
+    const plan = ci.fixPlan(bad);
+    check('plan: one task per failing or warning rule, each with a fix', () => { assert.equal(plan.tasks.length, flaggedCount); assert.ok(plan.tasks.every((x) => x.fix)); });
+    check('plan: standards come first', () => { const order = { standard: 0, research: 1, guideline: 2, reference: 3, provisional: 4 }; assert.ok(plan.tasks.every((x, i) => i === 0 || order[plan.tasks[i - 1].basis] <= order[x.basis])); });
+    // MCP over stdio: initialize, list tools, call the catalogue and a fix plan
+    {
+      const { spawn } = await import('node:child_process');
+      const child = spawn('node', ['dist/cli.mjs', 'mcp'], { stdio: ['pipe', 'pipe', 'ignore'] });
+      const replies = new Map();
+      let buf = '';
+      child.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) { const m = JSON.parse(line); replies.set(m.id, m); } } });
+      const ask = (id, method, params) => new Promise((res) => { child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); const t0 = Date.now(); const poll = () => (replies.has(id) ? res(replies.get(id)) : Date.now() - t0 > 90000 ? res(null) : setTimeout(poll, 50)); poll(); });
+      const init0 = await ask(1, 'initialize', { protocolVersion: '2025-06-18' });
+      const list = await ask(2, 'tools/list', {});
+      const rules = await ask(3, 'tools/call', { name: 'ux_rules', arguments: { heuristic: 'L' } });
+      const fp = await ask(4, 'tools/call', { name: 'ux_fix_plan', arguments: { url: base + 'bad.html', format: 'json' } });
+      child.stdin.end();
+      check('mcp: initializes and lists four tools', () => { assert.equal(init0.result.serverInfo.name, 'layerbench-ux'); assert.deepEqual(list.result.tools.map((x) => x.name), ['ux_audit', 'ux_check', 'ux_fix_plan', 'ux_rules']); });
+      check('mcp: the catalogue for legibility', () => assert.ok(/l\.contrast/.test(rules.result.content[0].text) && !/h1\./.test(rules.result.content[0].text)));
+      check('mcp: a fix plan for the bad page', () => { const p = JSON.parse(fp.result.content[0].text); assert.ok(p.tasks.length > 5 && p.tasks[0].fix); });
+    }
     const run = promisify(execFile);
     const sarifFile = `${process.env.TMPDIR || '/tmp'}/lbx-test.sarif`;
     const res = await run('node', ['dist/cli.mjs', base + 'bad.html', '--desktop-only', '--no-probes', '--no-pages', '--fail-on', 'fail', '--sarif', sarifFile, '--out', '/dev/null']).then(() => ({ code: 0 }), (e) => ({ code: e.code, stderr: e.stderr }));
@@ -222,6 +243,7 @@ try {
     check('init: skill for three agents, config and hook', () => { for (const f of ['.claude/skills/ux-heuristics/SKILL.md', '.agents/skills/ux-heuristics/SKILL.md', '.cursor/rules/ux-heuristics.mdc', '.layerbench-ux.json']) assert.ok(r.written.includes(f), r.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.ok(/layerbench-ux check --hook/.test(JSON.stringify(st.hooks.PostToolUse))); assert.ok(/^---\ndescription: /.test(readFileSync(`${dir}/.cursor/rules/ux-heuristics.mdc`, 'utf8'))); });
     const again = init({ cwd: dir });
     check('init: twelve agent targets, shared files get a marked section and keep their own text', () => { for (const f of ['.windsurf/rules/ux-heuristics.md', '.clinerules/ux-heuristics.md', '.github/instructions/ux-heuristics.instructions.md', '.kiro/steering/ux-heuristics.md', '.roo/rules/ux-heuristics.md', '.continue/rules/ux-heuristics.md', 'GEMINI.md', '.junie/guidelines.md']) assert.ok(r.written.some((w) => w.startsWith(f)), f); const a = readFileSync(`${dir}/AGENTS.md`, 'utf8'); assert.ok(a.startsWith('# Project rules') && /Use pnpm/.test(a) && a.includes('<!-- layerbench-ux:begin -->')); });
+    check('init: MCP server entries for Claude Code, Cursor and VS Code', () => { assert.ok(JSON.parse(readFileSync(`${dir}/.mcp.json`, 'utf8')).mcpServers['layerbench-ux']); assert.ok(JSON.parse(readFileSync(`${dir}/.cursor/mcp.json`, 'utf8')).mcpServers['layerbench-ux']); assert.equal(JSON.parse(readFileSync(`${dir}/.vscode/mcp.json`, 'utf8')).servers['layerbench-ux'].type, 'stdio'); });
     check('init: a second run keeps files and does not add the hook twice', () => { assert.equal(again.written.length, 0, again.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.equal(st.hooks.PostToolUse.length, 1); });
     let html = readFileSync('scripts/fixtures/good.html', 'utf8');
     const dev = createServer((q, res) => { res.setHeader('content-type', 'text/html'); res.end(html); }).listen(0);

@@ -11,7 +11,7 @@ import type { Report } from './report';
 const here = dirname(fileURLToPath(import.meta.url));
 const skillSource = () => readFileSync(join(here, '..', 'skill', 'SKILL.md'), 'utf8');
 
-export interface InitOptions { cwd?: string; url?: string; force?: boolean; hook?: boolean; targets?: string[] }
+export interface InitOptions { cwd?: string; url?: string; force?: boolean; hook?: boolean; targets?: string[]; mcp?: boolean }
 export interface InitResult { written: string[]; skipped: string[]; notes: string[] }
 
 /** Where each agent reads project instructions, and how the skill is wrapped for it. */
@@ -75,6 +75,20 @@ export function init(opts: InitOptions = {}): InitResult {
       mkdirSync(dirname(settingsFile), { recursive: true });
       writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
       out.written.push('.claude/settings.json (post-edit hook)');
+    }
+  }
+  if (opts.mcp !== false) {
+    // MCP server entries for Claude Code (.mcp.json), Cursor (.cursor/mcp.json) and VS Code (.vscode/mcp.json), merged.
+    const entry = { command: 'npx', args: ['-y', 'layerbench-ux', 'mcp'] };
+    for (const [rel, key, value] of [['.mcp.json', 'mcpServers', entry], ['.cursor/mcp.json', 'mcpServers', entry], ['.vscode/mcp.json', 'servers', { type: 'stdio', ...entry }]] as const) {
+      const file = join(cwd, rel);
+      let cfg: Record<string, Record<string, unknown>> = {};
+      if (existsSync(file)) { try { cfg = JSON.parse(readFileSync(file, 'utf8')); } catch { out.notes.push(`${rel} is not valid JSON; the MCP server was not added`); continue; } }
+      if (cfg[key]?.['layerbench-ux']) { out.skipped.push(`${rel} (MCP server already there)`); continue; }
+      (cfg[key] ??= {})['layerbench-ux'] = value;
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n');
+      out.written.push(`${rel} (MCP server)`);
     }
   }
   out.notes.push('Set "url" in .layerbench-ux.json to your dev server. The hook stays silent while the server is not running.');

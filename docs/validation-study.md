@@ -80,4 +80,22 @@ tool on a large crawl, corrected by the gap between tool and experts on the labe
 ## 8. Calibration data used before the study
 
 - Reference set (`reference/`): percentiles for rules with a direction but no published threshold (basis `reference`).
-- UICrit (CC BY 4.0): rater ceilings for mobile screens and, later, the judged items.
+- UICrit (CC BY 4.0): its 1-10 ratings are not usable as a criterion; on the public file, 966 screens with three raters
+  each give ICC(1) between 0.00 and 0.05 per dimension. Its located critiques remain usable for the judged items on
+  mobile screens.
+
+## 9. Public-data studies before the expert panel
+
+They validate parts of the tool, not the heuristic scores; what they can support is stated with each.
+
+1. W3C ACT Rules test cases (1,134 cases, expert-consensus outcomes): the standard-based DOM rules against the expected
+   outcome of their ACT counterparts; two judged questions against the error-message and descriptive-label cases.
+2. Miniukovich and Marchese (CHI 2020, CC0, 1,506 webpage screenshots, complexity and aesthetics ratings; reliability of
+   the mean 0.82 and 0.77): the pixel metrics against perceived complexity, with compressed file size as the baseline
+   to beat, and whether they predict perceived usability beyond aesthetics (Miniukovich and Figl 2024, CC0).
+3. Vibe Design Arena (CC BY 4.0, 60 live web apps, 1,770 pairs with 30 votes each, 1440x900): the full tool on live
+   pages against Bradley-Terry strengths of visual-design preference.
+4. WebQuality (NAACL 2025): DOM and pixel scores against a three-level design label at scale (Chinese pages).
+
+What still needs the panel: per-heuristic validity on live pages, the precision bar, the probe rules, most judged
+questions, Turkish pages and severity.

@@ -628,337 +628,6 @@
   ]
  },
  {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 1",
-  "url": "https://act-rules.github.io/testcases/afw4f7/197c12643bd300777222da7115d0339d131903f2.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 2",
-  "url": "https://act-rules.github.io/testcases/afw4f7/e9a5aad9a2416a190840e583fbf3d52e247843aa.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 3",
-  "url": "https://act-rules.github.io/testcases/afw4f7/b84e9e1a57fce9aeba150ee3b3f9284c6a86620b.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 4",
-  "url": "https://act-rules.github.io/testcases/afw4f7/b09119e2816b6b59ed986cf7659cbfb0834ae42a.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 6",
-  "url": "https://act-rules.github.io/testcases/afw4f7/cc241e39eb8d5bfa5052139f5d702d0c0ec6c2b8.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 7",
-  "url": "https://act-rules.github.io/testcases/afw4f7/0b212e48dbb2517256ee6f8235ad550ac8d5ba64.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 5",
-  "url": "https://act-rules.github.io/testcases/afw4f7/3501cb7303834d272bc333b973995e9a9ae0f0e8.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 8",
-  "url": "https://act-rules.github.io/testcases/afw4f7/d23607da24667a20e95fe4384d7f335a8ec30987.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 2",
-  "url": "https://act-rules.github.io/testcases/afw4f7/76cfbf9680b3ecc83029d8eefc6e037bd5075fab.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Passed Example 9",
-  "url": "https://act-rules.github.io/testcases/afw4f7/1934f556cad7387ea81f1d59ab137ce3034abb23.html",
-  "expected": "passed",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 1",
-  "url": "https://act-rules.github.io/testcases/afw4f7/25998b8737470e28b6a3de8bb775f1d7acc81008.html",
-  "expected": "failed",
-  "got": "failed",
-  "verdict": "agree",
-  "value": 1,
-  "evidence": [
-   "p: Element has insufficient color contrast of 2.32 (foreground color: #aaaaaa, background color: #ffffff, font size: 12.0pt"
-  ]
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 3",
-  "url": "https://act-rules.github.io/testcases/afw4f7/11ec274fc1fdac1792436368e7ad1b25bfa50370.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 6",
-  "url": "https://act-rules.github.io/testcases/afw4f7/6f8fa71c663ca8e52324a3dddbd4a2d60140dba1.html",
-  "expected": "failed",
-  "got": "failed",
-  "verdict": "agree",
-  "value": 1,
-  "evidence": [
-   "#p: Element has insufficient color contrast of 2.32 (foreground color: #aaaaaa, background color: #ffffff, font size: 12.0pt"
-  ]
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 5",
-  "url": "https://act-rules.github.io/testcases/afw4f7/71886cad36622fb466cf3177a341ade74322f0fe.html",
-  "expected": "failed",
-  "got": "failed",
-  "verdict": "agree",
-  "value": 1,
-  "evidence": [
-   "p: Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt"
-  ]
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 4",
-  "url": "https://act-rules.github.io/testcases/afw4f7/732a994857350f2e945ddd88e8767819a29e720f.html",
-  "expected": "failed",
-  "got": "failed",
-  "verdict": "agree",
-  "value": 1,
-  "evidence": [
-   "p: Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt"
-  ]
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 7",
-  "url": "https://act-rules.github.io/testcases/afw4f7/e1094dcd0697b11e6228556c7c4da9703786e3d2.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 1",
-  "url": "https://act-rules.github.io/testcases/afw4f7/d7d54e8d50c76c96d2fcaa14fe1fc4b9d0e09186.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Failed Example 8",
-  "url": "https://act-rules.github.io/testcases/afw4f7/8edb54199f19f6b983aafe6dfd04a4710f23c3ea.html",
-  "expected": "failed",
-  "got": "failed",
-  "verdict": "agree",
-  "value": 0.5,
-  "evidence": [
-   "p:nth-child(2): Element has insufficient color contrast of 3.85 (foreground color: #777777, background color: #eeeeee, font size: 12.0pt"
-  ]
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 2",
-  "url": "https://act-rules.github.io/testcases/afw4f7/d8f7599e8226f12a4414539f655bf6b36fa15f10.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 3",
-  "url": "https://act-rules.github.io/testcases/afw4f7/b4cc947734c2d828a5e7c493ee58970c3b48f4d0.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 4",
-  "url": "https://act-rules.github.io/testcases/afw4f7/abd1c7e94b8e3cafce76bfccaa15fcd5d9c3bc70.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 5",
-  "url": "https://act-rules.github.io/testcases/afw4f7/c8eeb76fd7164dcaf7289ace90352bd5d2611c44.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 7",
-  "url": "https://act-rules.github.io/testcases/afw4f7/778de4bebc6fc6e3086f5acec2749b697146bead.html",
-  "expected": "inapplicable",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 6",
-  "url": "https://act-rules.github.io/testcases/afw4f7/ae9c5ac945546b60ea8bb7bba64680da26dfe7e4.html",
-  "expected": "inapplicable",
-  "got": "passed",
-  "verdict": "agree",
-  "value": 0,
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 9",
-  "url": "https://act-rules.github.io/testcases/afw4f7/9573b85ae25b158899fcba32685475efe8e97a96.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 8",
-  "url": "https://act-rules.github.io/testcases/afw4f7/28a2fa1fbe147515d4abd03996e6d481616282da.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 10",
-  "url": "https://act-rules.github.io/testcases/afw4f7/772b21825f272c3983e4c8e55757209e41200a08.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.contrast",
-  "act": "afw4f7",
-  "scope": "same",
-  "case": "Inapplicable Example 11",
-  "url": "https://act-rules.github.io/testcases/afw4f7/54ecd88ef15080bb65a4ab322fda9f3316527fe3.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
   "rule": "h4.same-name",
   "act": "b20e66",
   "scope": "related",
@@ -1805,160 +1474,6 @@
   ]
  },
  {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Passed Example 1",
-  "url": "https://act-rules.github.io/testcases/59br37/0b144da5835b8f44b8733ab34b5da6b77ec4235b.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Passed Example 2",
-  "url": "https://act-rules.github.io/testcases/59br37/e83b0416156f7d31d564f1c3a4a5e1eab683280a.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Passed Example 3",
-  "url": "https://act-rules.github.io/testcases/59br37/a8473bbdd1332f9265e6f14bf9311406b530120c.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Passed Example 4",
-  "url": "https://act-rules.github.io/testcases/59br37/574400ce6b2d062780b7044a728727203bc9574e.html",
-  "expected": "passed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Failed Example 1",
-  "url": "https://act-rules.github.io/testcases/59br37/a31c043aa6948beb73ef2453cb103d177be03a48.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Failed Example 2",
-  "url": "https://act-rules.github.io/testcases/59br37/d8cabd702d361c095199b81eb015318b9aa0c906.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Failed Example 3",
-  "url": "https://act-rules.github.io/testcases/59br37/0413dfd271c1fba476c3e73d82f8d79a75c7300f.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Failed Example 5",
-  "url": "https://act-rules.github.io/testcases/59br37/162a0171223f6d0120a57f9d82459853db0f1a1b.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Failed Example 4",
-  "url": "https://act-rules.github.io/testcases/59br37/eb8ec44eca314d04b8b14bd014ddd2462ededcc1.html",
-  "expected": "failed",
-  "got": "inapplicable",
-  "verdict": "disagree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Inapplicable Example 1",
-  "url": "https://act-rules.github.io/testcases/59br37/236b6dc5e9bbe6eed6dc325039ce3a91223d936f.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Inapplicable Example 2",
-  "url": "https://act-rules.github.io/testcases/59br37/a54d3baafc0b2dd4883df666cf465f6df0301b11.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Inapplicable Example 3",
-  "url": "https://act-rules.github.io/testcases/59br37/37993258eb563b1de7cead3947bc6dffc7b705ad.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Inapplicable Example 4",
-  "url": "https://act-rules.github.io/testcases/59br37/b3b935471c12de40e204a5dcca18ad52142cd0f9.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
-  "rule": "l.text-clipped",
-  "act": "59br37",
-  "scope": "related",
-  "case": "Inapplicable Example 5",
-  "url": "https://act-rules.github.io/testcases/59br37/ba6172a2b0e5709cfae4c2b71d29bb5d6ba63548.html",
-  "expected": "inapplicable",
-  "got": "inapplicable",
-  "verdict": "agree",
-  "evidence": []
- },
- {
   "rule": "h1.focus-visible",
   "act": "oj04fd",
   "scope": "same",
@@ -2510,5 +2025,533 @@
   "verdict": "agree",
   "value": 0,
   "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 4",
+  "url": "https://act-rules.github.io/testcases/afw4f7/b09119e2816b6b59ed986cf7659cbfb0834ae42a.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 3",
+  "url": "https://act-rules.github.io/testcases/afw4f7/b84e9e1a57fce9aeba150ee3b3f9284c6a86620b.html",
+  "expected": "passed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 2",
+  "url": "https://act-rules.github.io/testcases/afw4f7/e9a5aad9a2416a190840e583fbf3d52e247843aa.html",
+  "expected": "passed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 1",
+  "url": "https://act-rules.github.io/testcases/afw4f7/197c12643bd300777222da7115d0339d131903f2.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 6",
+  "url": "https://act-rules.github.io/testcases/afw4f7/cc241e39eb8d5bfa5052139f5d702d0c0ec6c2b8.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 7",
+  "url": "https://act-rules.github.io/testcases/afw4f7/0b212e48dbb2517256ee6f8235ad550ac8d5ba64.html",
+  "expected": "passed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 8",
+  "url": "https://act-rules.github.io/testcases/afw4f7/d23607da24667a20e95fe4384d7f335a8ec30987.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 5",
+  "url": "https://act-rules.github.io/testcases/afw4f7/3501cb7303834d272bc333b973995e9a9ae0f0e8.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 2",
+  "url": "https://act-rules.github.io/testcases/afw4f7/76cfbf9680b3ecc83029d8eefc6e037bd5075fab.html",
+  "expected": "failed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 1",
+  "url": "https://act-rules.github.io/testcases/afw4f7/25998b8737470e28b6a3de8bb775f1d7acc81008.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "p: Element has insufficient color contrast of 2.32 (foreground color: #aaaaaa, background color: #ffffff, font size: 12.0pt"
+  ]
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 3",
+  "url": "https://act-rules.github.io/testcases/afw4f7/11ec274fc1fdac1792436368e7ad1b25bfa50370.html",
+  "expected": "failed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Passed Example 9",
+  "url": "https://act-rules.github.io/testcases/afw4f7/1934f556cad7387ea81f1d59ab137ce3034abb23.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 7",
+  "url": "https://act-rules.github.io/testcases/afw4f7/e1094dcd0697b11e6228556c7c4da9703786e3d2.html",
+  "expected": "failed",
+  "got": "inapplicable",
+  "verdict": "disagree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 5",
+  "url": "https://act-rules.github.io/testcases/afw4f7/71886cad36622fb466cf3177a341ade74322f0fe.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "p: Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt"
+  ]
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 6",
+  "url": "https://act-rules.github.io/testcases/afw4f7/6f8fa71c663ca8e52324a3dddbd4a2d60140dba1.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "#p: Element has insufficient color contrast of 2.32 (foreground color: #aaaaaa, background color: #ffffff, font size: 12.0pt"
+  ]
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 4",
+  "url": "https://act-rules.github.io/testcases/afw4f7/732a994857350f2e945ddd88e8767819a29e720f.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "p: Element has insufficient color contrast of 2.09 (foreground color: #b3b3b3, background color: #ffffff, font size: 12.0pt"
+  ]
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 1",
+  "url": "https://act-rules.github.io/testcases/afw4f7/d7d54e8d50c76c96d2fcaa14fe1fc4b9d0e09186.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 2",
+  "url": "https://act-rules.github.io/testcases/afw4f7/d8f7599e8226f12a4414539f655bf6b36fa15f10.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 3",
+  "url": "https://act-rules.github.io/testcases/afw4f7/b4cc947734c2d828a5e7c493ee58970c3b48f4d0.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Failed Example 8",
+  "url": "https://act-rules.github.io/testcases/afw4f7/8edb54199f19f6b983aafe6dfd04a4710f23c3ea.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 0.5,
+  "evidence": [
+   "p:nth-child(2): Element has insufficient color contrast of 3.85 (foreground color: #777777, background color: #eeeeee, font size: 12.0pt"
+  ]
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 7",
+  "url": "https://act-rules.github.io/testcases/afw4f7/778de4bebc6fc6e3086f5acec2749b697146bead.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 6",
+  "url": "https://act-rules.github.io/testcases/afw4f7/ae9c5ac945546b60ea8bb7bba64680da26dfe7e4.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 5",
+  "url": "https://act-rules.github.io/testcases/afw4f7/c8eeb76fd7164dcaf7289ace90352bd5d2611c44.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 4",
+  "url": "https://act-rules.github.io/testcases/afw4f7/abd1c7e94b8e3cafce76bfccaa15fcd5d9c3bc70.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 10",
+  "url": "https://act-rules.github.io/testcases/afw4f7/772b21825f272c3983e4c8e55757209e41200a08.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 11",
+  "url": "https://act-rules.github.io/testcases/afw4f7/54ecd88ef15080bb65a4ab322fda9f3316527fe3.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 9",
+  "url": "https://act-rules.github.io/testcases/afw4f7/9573b85ae25b158899fcba32685475efe8e97a96.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.contrast",
+  "act": "afw4f7",
+  "scope": "same",
+  "case": "Inapplicable Example 8",
+  "url": "https://act-rules.github.io/testcases/afw4f7/28a2fa1fbe147515d4abd03996e6d481616282da.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Passed Example 3",
+  "url": "https://act-rules.github.io/testcases/59br37/a8473bbdd1332f9265e6f14bf9311406b530120c.html",
+  "expected": "passed",
+  "got": "failed",
+  "verdict": "disagree",
+  "value": 0.5,
+  "evidence": [
+   "div.wordClip \"Once upon a midnight dreary, while I pondered, wea\" is cut off by div.wordClip \"Once upon a midnight dreary, while I pondered, wea\"",
+   "at 200% zoom: 50%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Passed Example 4",
+  "url": "https://act-rules.github.io/testcases/59br37/574400ce6b2d062780b7044a728727203bc9574e.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Passed Example 2",
+  "url": "https://act-rules.github.io/testcases/59br37/e83b0416156f7d31d564f1c3a4a5e1eab683280a.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Passed Example 1",
+  "url": "https://act-rules.github.io/testcases/59br37/0b144da5835b8f44b8733ab34b5da6b77ec4235b.html",
+  "expected": "passed",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Failed Example 4",
+  "url": "https://act-rules.github.io/testcases/59br37/eb8ec44eca314d04b8b14bd014ddd2462ededcc1.html",
+  "expected": "failed",
+  "got": "passed",
+  "verdict": "disagree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Failed Example 2",
+  "url": "https://act-rules.github.io/testcases/59br37/d8cabd702d361c095199b81eb015318b9aa0c906.html",
+  "expected": "failed",
+  "got": "passed",
+  "verdict": "disagree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Failed Example 3",
+  "url": "https://act-rules.github.io/testcases/59br37/0413dfd271c1fba476c3e73d82f8d79a75c7300f.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "at 200% zoom (640×400)",
+   "div.myContainer \"Once upon a midnight dreary, while I pondered, wea\" is cut off by div.myContainer \"Once upon a midnight dreary, while I pondered, wea\""
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Failed Example 1",
+  "url": "https://act-rules.github.io/testcases/59br37/a31c043aa6948beb73ef2453cb103d177be03a48.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "div \"Once upon a midnight dreary, while I pondered, wea\" is cut off by div \"Once upon a midnight dreary, while I pondered, wea\"",
+   "at 200% zoom: 100%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Inapplicable Example 1",
+  "url": "https://act-rules.github.io/testcases/59br37/236b6dc5e9bbe6eed6dc325039ce3a91223d936f.html",
+  "expected": "inapplicable",
+  "got": "inapplicable",
+  "verdict": "agree",
+  "evidence": []
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Inapplicable Example 2",
+  "url": "https://act-rules.github.io/testcases/59br37/a54d3baafc0b2dd4883df666cf465f6df0301b11.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Inapplicable Example 3",
+  "url": "https://act-rules.github.io/testcases/59br37/37993258eb563b1de7cead3947bc6dffc7b705ad.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Failed Example 5",
+  "url": "https://act-rules.github.io/testcases/59br37/162a0171223f6d0120a57f9d82459853db0f1a1b.html",
+  "expected": "failed",
+  "got": "failed",
+  "verdict": "agree",
+  "value": 1,
+  "evidence": [
+   "div.wordClip \"Once upon a midnight dreary, while I pondered, wea\" is cut off by div.wordClip \"Once upon a midnight dreary, while I pondered, wea\"",
+   "at 200% zoom: 100%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Inapplicable Example 5",
+  "url": "https://act-rules.github.io/testcases/59br37/ba6172a2b0e5709cfae4c2b71d29bb5d6ba63548.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
+ },
+ {
+  "rule": "l.text-clipped",
+  "act": "59br37",
+  "scope": "related",
+  "case": "Inapplicable Example 4",
+  "url": "https://act-rules.github.io/testcases/59br37/b3b935471c12de40e204a5dcca18ad52142cd0f9.html",
+  "expected": "inapplicable",
+  "got": "passed",
+  "verdict": "agree",
+  "value": 0,
+  "evidence": [
+   "at 200% zoom: 0%"
+  ]
  }
 ]

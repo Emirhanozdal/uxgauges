@@ -21,7 +21,7 @@ export interface HeuristicResult {
 }
 export interface Report {
   tool: string; catalog: string; validated: boolean; url: string; title: string; at: string;
-  viewports: { at: 'desktop' | 'mobile'; width: number; height: number; ms: number }[];
+  viewports: { at: 'desktop' | 'mobile' | 'zoom'; width: number; height: number; ms: number }[];
   axeVersion?: string; heuristics: HeuristicResult[]; axe: (AxeSummary & { at: string })[]; notes: string[];
 }
 

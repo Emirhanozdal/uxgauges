@@ -65,7 +65,7 @@ const VIEWPORTS = {
 };
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null }> {
+async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null }> {
   const context = await browser.createBrowserContext();
   try {
     const page: Page = await context.newPage();
@@ -94,11 +94,20 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __layerbenchUx: { measure: (a: string) => Promise<Measurement> } }).__layerbenchUx.measure(a), at)) as Measurement;
+    // WCAG 1.4.4 and 1.4.10: the page at 200% zoom on a 1280px-wide window, as W3C ACT tests it: a viewport of 640x400
+    // drawn at twice the density.
+    let zoom: Measurement | null = null;
+    if (at === 'desktop') {
+      await page.setViewport({ width: 640, height: 400, deviceScaleFactor: 2 });
+      await new Promise((r) => setTimeout(r, 400));
+      zoom = (await page.evaluate(() => (window as unknown as { __layerbenchUx: { measure: (a: string) => Promise<Measurement> } }).__layerbenchUx.measure('zoom')).catch(() => null)) as Measurement | null;
+      await page.setViewport(VIEWPORTS.desktop);
+    }
     if (shot) {
       try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
       catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
     }
-    return { m, shot, nav };
+    return { m, shot, nav, zoom };
   } finally {
     await context.close().catch(() => {});
   }
@@ -118,6 +127,14 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     const [shots, probes, pages] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle), pagesRun]);
     const measured = shots.map((x) => x.m);
     const desk = measured[0];
+    // Reflow rules report the worse of the phone screen and 200% zoom.
+    const phone = measured.find((x) => x.at === 'mobile'), zoomed = shots[0].zoom;
+    if (phone && zoomed) for (const id of ['l.text-clipped', 'l.text-overlap']) {
+      const z = zoomed.values[id], p = phone.values[id];
+      if (z && (!p || z.value > p.value)) phone.values[id] = { ...z, evidence: [`at 200% zoom (${zoomed.width}×${zoomed.height})`, ...z.evidence] };
+      else if (p && z) p.evidence = [...p.evidence, `at 200% zoom: ${Math.round(z.value * 1000) / 10}%`];
+      if (id in phone.errors && z) delete phone.errors[id];
+    }
     if (pages) {
       if ('e' in pages) desk.errors['h4.across-pages'] = `cross-page check failed: ${pages.e}`;
       else {

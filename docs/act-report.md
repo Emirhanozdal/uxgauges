@@ -18,7 +18,7 @@ Run 2026-12-05 on the ACT Rules Community test cases (https://act-rules.github.i
 | h6.unlabelled-fields | e086e5 Form field has non-empty accessible name | stricter | 8/17 | 3/7 | 4/7 | 1/3 |
 | h6.link-purpose | aizyf1 Link is descriptive | narrower | 3/12 | 0/4 | 0/5 | 3/3 |
 | h5.autocomplete | 73f2c2 Autocomplete attribute has valid value | different | 10/20 | 6/8 | 0/5 | 4/7 |
-| l.text-clipped | 59br37 Zoomed text node is not clipped with CSS overflow | related | 5/14 | 0/4 | 0/5 | 5/5 |
+| l.text-clipped | 59br37 Zoomed text node is not clipped with CSS overflow | related | 11/14 | 3/4 | 3/5 | 5/5 |
 
 Scope: same = the rules ask the same question; stricter, narrower, related or different = known differences, listed below.
 
@@ -33,8 +33,8 @@ Scope: same = the rules ask the same question; stricter, narrower, related or di
 ## Disagreements
 
 - h7.bypass on cf77f2 "Failed Example 1": expected failed, got passed; passes (https://act-rules.github.io/testcases/cf77f2/6ba1c44dcaeca3d9380aaf3406cbe26ac17f2dcf.html)
-- l.contrast on afw4f7 "Passed Example 2": expected passed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/e9a5aad9a2416a190840e583fbf3d52e247843aa.html)
 - l.contrast on afw4f7 "Passed Example 3": expected passed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/b84e9e1a57fce9aeba150ee3b3f9284c6a86620b.html)
+- l.contrast on afw4f7 "Passed Example 2": expected passed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/e9a5aad9a2416a190840e583fbf3d52e247843aa.html)
 - l.contrast on afw4f7 "Passed Example 7": expected passed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/0b212e48dbb2517256ee6f8235ad550ac8d5ba64.html)
 - l.contrast on afw4f7 "Failed Example 2": expected failed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/76cfbf9680b3ecc83029d8eefc6e037bd5075fab.html)
 - l.contrast on afw4f7 "Failed Example 3": expected failed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/11ec274fc1fdac1792436368e7ad1b25bfa50370.html)
@@ -91,12 +91,6 @@ Scope: same = the rules ask the same question; stricter, narrower, related or di
 - h5.autocomplete on 73f2c2 "Inapplicable Example 2": expected inapplicable, got failed; input [text] autocomplete=  (https://act-rules.github.io/testcases/73f2c2/b2b6c61cf75375cfdf3dd17b461c96ff9c5ee923.html)
 - h5.autocomplete on 73f2c2 "Inapplicable Example 1": expected inapplicable, got failed; input [text] autocomplete= (https://act-rules.github.io/testcases/73f2c2/117f1586b6ac5d4df8f485b2e452293593d166b0.html)
 - h5.autocomplete on 73f2c2 "Inapplicable Example 7": expected inapplicable, got failed; input [text] autocomplete=off (https://act-rules.github.io/testcases/73f2c2/4c09ccf6cbd5b6729e7ace06d68de935befc0b1b.html)
-- l.text-clipped on 59br37 "Passed Example 1": expected passed, got inapplicable (https://act-rules.github.io/testcases/59br37/0b144da5835b8f44b8733ab34b5da6b77ec4235b.html)
-- l.text-clipped on 59br37 "Passed Example 2": expected passed, got inapplicable (https://act-rules.github.io/testcases/59br37/e83b0416156f7d31d564f1c3a4a5e1eab683280a.html)
-- l.text-clipped on 59br37 "Passed Example 3": expected passed, got inapplicable (https://act-rules.github.io/testcases/59br37/a8473bbdd1332f9265e6f14bf9311406b530120c.html)
-- l.text-clipped on 59br37 "Passed Example 4": expected passed, got inapplicable (https://act-rules.github.io/testcases/59br37/574400ce6b2d062780b7044a728727203bc9574e.html)
-- l.text-clipped on 59br37 "Failed Example 1": expected failed, got inapplicable (https://act-rules.github.io/testcases/59br37/a31c043aa6948beb73ef2453cb103d177be03a48.html)
-- l.text-clipped on 59br37 "Failed Example 2": expected failed, got inapplicable (https://act-rules.github.io/testcases/59br37/d8cabd702d361c095199b81eb015318b9aa0c906.html)
-- l.text-clipped on 59br37 "Failed Example 3": expected failed, got inapplicable (https://act-rules.github.io/testcases/59br37/0413dfd271c1fba476c3e73d82f8d79a75c7300f.html)
-- l.text-clipped on 59br37 "Failed Example 5": expected failed, got inapplicable (https://act-rules.github.io/testcases/59br37/162a0171223f6d0120a57f9d82459853db0f1a1b.html)
-- l.text-clipped on 59br37 "Failed Example 4": expected failed, got inapplicable (https://act-rules.github.io/testcases/59br37/eb8ec44eca314d04b8b14bd014ddd2462ededcc1.html)
+- l.text-clipped on 59br37 "Passed Example 3": expected passed, got failed; div.wordClip "Once upon a midnight dreary, while I pondered, wea" is cut off by div.wordClip "Once upon a midnight dreary, while I pondered, wea"; at 200% zoom: (https://act-rules.github.io/testcases/59br37/a8473bbdd1332f9265e6f14bf9311406b530120c.html)
+- l.text-clipped on 59br37 "Failed Example 4": expected failed, got passed; at 200% zoom: 0% (https://act-rules.github.io/testcases/59br37/eb8ec44eca314d04b8b14bd014ddd2462ededcc1.html)
+- l.text-clipped on 59br37 "Failed Example 2": expected failed, got passed; at 200% zoom: 0% (https://act-rules.github.io/testcases/59br37/d8cabd702d361c095199b81eb015318b9aa0c906.html)

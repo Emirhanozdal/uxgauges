@@ -20,7 +20,7 @@ export type Measured = Record<string, Raw | null>;
 export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
 /** A language model's 0-4 rating of one heuristic, repeated; reported apart from the measured score. */
 export interface JudgedRating { median: number; runs: number[]; spread: number; stable: boolean; reason: string }
-export interface Measurement { ratings?: Record<string, JudgedRating>; at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
+export interface Measurement { ratings?: Record<string, JudgedRating>; at: 'desktop' | 'mobile' | 'zoom'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
 /** The page's words, for rules a language model judges. */
 export interface Digest { title: string; lang: string; headings: string[]; navigation: string[]; buttons: string[]; fields: string[]; firstScreen: string }
 /** Reserved. Pixel metrics are computed by the host from a screenshot (pixels-node.ts, pixels-web.ts), not in the page. */
@@ -57,7 +57,7 @@ export function highlight(ruleId?: string): number {
   return els.length;
 }
 
-export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = {}): Promise<Measurement> {
+export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureOptions = {}): Promise<Measurement> {
   const t0 = performance.now();
   // The performance timeline of the load, read before anything here adds work to it.
   const timeline = (type: string) => new Promise<PerformanceEntry[]>((done) => {
@@ -66,7 +66,8 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
   const [lcpEntries, shiftEntries, longTasks] = await Promise.all([timeline('largest-contentful-paint'), timeline('layout-shift'), timeline('longtask')]);
   // axe-core runs first and on the untouched page; the caller injects it.
   let axe: AxeResults | null = null, axeError = '';
-  if (window.axe) {
+  // At 200% zoom only the reflow rules run: no axe, nothing else.
+  if (window.axe && at !== 'zoom') {
     try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true } }, elementRef: false }); }
     catch (e) { axeError = e instanceof Error ? e.message : String(e); }
   } else axeError = 'axe-core is not loaded in the page';
@@ -188,7 +189,7 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
 
   const values: Measured = {};
   const errors: Record<string, string> = {};
-  const want = new Set(RULES.filter((r) => r.at === at).map((r) => r.id));
+  const want = new Set(at === 'zoom' ? ['l.text-clipped', 'l.text-overlap'] : RULES.filter((r) => r.at === at).map((r) => r.id));
   const rule = (id: string, fn: () => Raw | null) => {
     if (!want.has(id)) return;
     current = id;
@@ -800,7 +801,7 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     // Text cut off by a box that hides its overflow, without an ellipsis or a line clamp that shows it was meant.
     const clips = (el: Element) => { const s = css(el); return /hidden|clip/.test(s.overflowX + s.overflowY); };
     const cand = textItems.filter((t) => t.chars >= 3 && t.r.width > 0);
-    if (cand.length < 5) return null;
+    if (!cand.length) return null;
     const bad: string[] = [];
     for (const t of cand) {
       for (let el: Element | null = t.el, i = 0; el && i < 3; el = el.parentElement, i++) {

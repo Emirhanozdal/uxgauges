@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { bootstrap, krippendorffAlpha, matchProblems, spearman } from './stats.mjs';
+import { bootstrap, krippendorffAlpha, matchProblems, spearman, spearmanBrown, disattenuate } from './stats.mjs';
 
 const HEURISTICS = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'L'];
 /** Held-out split, fixed by the host name before any label is seen: about 30% of sites. */
@@ -46,6 +46,22 @@ export function analyse(raters, reports, metas) {
       out.heuristics[h][split] = rows.length >= 10 ? { spearman: spearman(rows.map((r) => r[0]), rows.map((r) => r[1])), ci: bootstrap(rows.length, (idx) => spearman(idx.map((i) => rows[i][0]), idx.map((i) => rows[i][1])), { reps: 1000 }), pages: rows.length } : { pages: rows.length };
     }
   }
+  // 3. Ceilings: how well the mean of k raters could correlate with anything. One rater's reliability is the mean
+  // pairwise Spearman between raters; Spearman-Brown lifts it to the mean of k; its square root bounds any correlation
+  // with that mean. The tool is deterministic on a frozen snapshot, so its own reliability is taken as 1.
+  for (const h of HEURISTICS) {
+    const rs = [];
+    for (let i = 0; i < raters.length; i++) for (let j = i + 1; j < raters.length; j++) {
+      const both = ids.map((id) => [raters[i].pages[id]?.ratings?.[h], raters[j].pages[id]?.ratings?.[h]]).filter(([a, b]) => typeof a === 'number' && typeof b === 'number');
+      if (both.length >= 10) { const r = spearman(both.map((x) => x[0]), both.map((x) => x[1])); if (Number.isFinite(r)) rs.push(r); }
+    }
+    if (!rs.length) continue;
+    const one = rs.reduce((a, b) => a + b, 0) / rs.length;
+    const k = raters.length, meanRel = one > 0 ? spearmanBrown(one, k) : NaN;
+    const x = out.heuristics[h];
+    x.ceiling = { oneRater: one, meanOfK: meanRel, k, maxCorrelation: meanRel > 0 ? Math.sqrt(meanRel) : NaN };
+    if (x.test?.spearman !== undefined && meanRel > 0) x.test.corrected = disattenuate(x.test.spearman, 1, meanRel);
+  }
   const allRules = new Map();
   for (const id of ids) for (const h of reports[id].heuristics) for (const r of h.rules) {
     if (!['pass', 'warn', 'fail'].includes(r.status)) continue;
@@ -67,8 +83,11 @@ export function markdown(r) {
     '## Experts with each other', '', '| Heuristic | Krippendorff alpha (ordinal) | 95% CI |', '|---|---|---|',
     ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${Number.isNaN(x.alpha) ? 'no variation' : f(x.alpha)} | ${f(x.ci[0])} to ${f(x.ci[1])} |`), '',
     `Located problems, mean pairwise F1 between raters: ${f(r.raterProblems.meanF1)} (marks within ${PIN_DISTANCE}px under the same heuristic count as the same problem).`, '',
-    '## Tool against the experts', '', 'Spearman needs at least 10 pages in a split.', '', '| Heuristic | Spearman, tuning split | Spearman, held-out split (95% CI) |', '|---|---|---|',
-    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${f(x.tune?.spearman)} (${x.tune?.pages ?? 0}) | ${f(x.test?.spearman)}${x.test?.ci ? ` (${f(x.test.ci[0])} to ${f(x.test.ci[1])})` : ''} (${x.test?.pages ?? 0}) |`), '',
+    '## Ceilings', '', 'One rater\'s reliability is the mean pairwise Spearman between raters; the mean of k raters is more reliable (Spearman-Brown), and the square root of that reliability is the highest correlation any tool could reach with the experts\' mean.', '',
+    '| Heuristic | One rater | Mean of k raters | Highest reachable correlation |', '|---|---|---|---|',
+    ...Object.entries(r.heuristics).filter(([, x]) => x.ceiling).map(([h, x]) => `| ${h} | ${f(x.ceiling.oneRater)} | ${f(x.ceiling.meanOfK)} (k = ${x.ceiling.k}) | ${f(x.ceiling.maxCorrelation)} |`), '',
+    '## Tool against the experts', '', 'Spearman needs at least 10 pages in a split. The corrected figure divides by the square root of the experts\' reliability: what the correlation would be against a perfectly reliable panel.', '', '| Heuristic | Spearman, tuning split | Spearman, held-out split (95% CI) | Held-out, corrected for panel reliability |', '|---|---|---|---|',
+    ...Object.entries(r.heuristics).map(([h, x]) => `| ${h} | ${f(x.tune?.spearman)} (${x.tune?.pages ?? 0}) | ${f(x.test?.spearman)}${x.test?.ci ? ` (${f(x.test.ci[0])} to ${f(x.test.ci[1])})` : ''} (${x.test?.pages ?? 0}) | ${f(x.test?.corrected)} |`), '',
     'Rule-level figures compare each rule with the experts\' judgement of its whole heuristic, so a problem another rule of the same heuristic catches counts against this one: read them as a lower bound until experts tag problems by checklist item.', '',
     `| Rule | Held-out precision | Held-out recall | Pages | Validated (precision ≥ ${PRECISION_BAR} on ≥ ${MIN_PAGES} pages) |`, '|---|---|---|---|---|',
     ...Object.entries(r.rules).sort((a, b) => a[0].localeCompare(b[0])).map(([id, x]) => `| ${id} | ${f(x.test.precision)} | ${f(x.test.recall)} | ${x.test.pages} | ${x.validated ? 'yes' : 'no'} |`), ''].join('\n');

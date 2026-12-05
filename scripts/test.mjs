@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { krippendorffAlpha, spearman, matchProblems } from './stats.mjs';
+import { krippendorffAlpha, spearman, matchProblems, spearmanBrown, disattenuate, ppiMean, zFor } from './stats.mjs';
 import { analyse, markdown } from './agreement.mjs';
 import { runProbes, audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
 
@@ -48,6 +48,18 @@ check('catalogue: every rule has a source', () => assert.ok(RULES.every((r) => r
   check('study: results render as Markdown', () => assert.ok(/Krippendorff/.test(markdown(r))));
 }
 
+// ceilings and prediction-powered inference
+check('stats: Spearman-Brown, two raters at .5 make .667', () => assert.ok(Math.abs(spearmanBrown(0.5, 2) - 2 / 3) < 1e-12));
+check('stats: disattenuation, .4 against a panel at .64 is .5', () => assert.ok(Math.abs(disattenuate(0.4, 1, 0.64) - 0.5) < 1e-12));
+check('stats: z for 95% is 1.95996', () => assert.ok(Math.abs(zFor(0.95) - 1.959963985) < 1e-6));
+check('stats: PPI corrects a tool that under-flags', () => { const p = ppiMean([1, 1, 0, 0], [1, 0], [1, 1]); assert.equal(p.estimate, 1); assert.equal(p.classical.estimate, 1); });
+check('stats: PPI interval is narrower than labels alone when the tool is good', () => {
+  let s = 7; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const truth = (n) => Array.from({ length: n }, () => (rnd() < 0.3 ? 1 : 0));
+  const yL = truth(150), predL = yL.map((y) => (rnd() < 0.9 ? y : 1 - y)), predU = truth(3000).map((y) => (rnd() < 0.9 ? y : 1 - y));
+  const p = ppiMean(predU, predL, yL);
+  assert.ok(p.ci[1] - p.ci[0] < p.classical.ci[1] - p.classical.ci[0], JSON.stringify(p));
+});
 // judged rules, with a stand-in client: aggregation, agreement, cannot-tell, a failed run, and the report
 {
   let call = 0;

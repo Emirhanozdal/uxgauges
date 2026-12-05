@@ -44,7 +44,12 @@ Raters do not see the tool's output.
 - Agreement on problems: two problems match when they sit under the same heuristic on the same screenshot with marks
   within 48 px of each other. Pairwise F1 between raters gives the ceiling for problem detection.
 
-Tool figures are read against these ceilings, not against 100%.
+- The reliability of the experts' mean: one rater's reliability (mean pairwise Spearman) lifted to k raters with the
+  Spearman-Brown formula. Its square root is the highest correlation any tool could reach with that mean.
+
+Tool figures are read against these ceilings, not against 100%. Each heuristic's held-out correlation is also reported
+corrected for the panel's unreliability (Spearman's correction for attenuation; the tool is deterministic on a frozen
+snapshot, so its own reliability is taken as 1).
 
 ## 5. Tool figures
 
@@ -59,14 +64,20 @@ Tool figures are read against these ceilings, not against 100%.
   80% agreement as unstable. The study adds Fleiss' kappa across runs over all pages, and the judged answers' precision
   and recall against the experts, like the scored rules'.
 
-## 6. Registration and release
+## 6. Beyond the 150 pages
+
+Corpus-level figures (for example, the share of Turkish government pages without visible keyboard focus) come from the
+tool on a large crawl, corrected by the gap between tool and experts on the labelled pages: prediction-powered inference
+(Angelopoulos et al., Science 2023), reported next to the interval from the labelled pages alone.
+
+## 7. Registration and release
 
 - Hypotheses, the matching rule, the precision bar and the split are registered (OSF) before any expert label is
   collected.
 - Released together: this protocol, the labels (CC BY 4.0), the code at the tested version, and per-rule figures. Each
   figure names the catalogue version it was measured on.
 
-## 7. Calibration data used before the study
+## 8. Calibration data used before the study
 
 - Reference set (`reference/`): percentiles for rules with a direction but no published threshold (basis `reference`).
 - UICrit (CC BY 4.0): rater ceilings for mobile screens and, later, the judged items.

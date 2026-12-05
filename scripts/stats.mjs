@@ -87,3 +87,38 @@ export function matchProblems(a, b, same) {
   const precision = a.length ? tp / a.length : NaN, recall = b.length ? tp / b.length : NaN;
   return { tp, precision, recall, f1: precision + recall ? (2 * precision * recall) / (precision + recall) : 0 };
 }
+
+/** Reliability of the mean of k raters from the reliability of one (Spearman-Brown prophecy formula). */
+export const spearmanBrown = (rho, k) => (k * rho) / (1 + (k - 1) * rho);
+
+/** A correlation corrected for the unreliability of both measures (Spearman 1904): r / sqrt(rxx * ryy). */
+export const disattenuate = (r, rxx, ryy) => r / Math.sqrt(rxx * ryy);
+
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const variance = (xs) => { const m = mean(xs); return xs.reduce((t, x) => t + (x - m) ** 2, 0) / (xs.length - 1); };
+/** Two-sided standard normal quantile for a confidence level (Acklam's rational approximation, |error| < 1.2e-9). */
+export function zFor(level) {
+  const p = 1 - (1 - level) / 2;
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  if (p > 0.97575) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/**
+ * Prediction-powered inference for a mean (Angelopoulos, Bates, Fannjiang, Jordan and Zrnic, Science 2023): the tool's
+ * predictions on many unlabelled pages, corrected by the gap between experts and tool on the labelled pages.
+ * predU: tool on unlabelled pages; predL and yL: tool and experts on the labelled pages (0/1 or numbers).
+ */
+export function ppiMean(predU, predL, yL, level = 0.95) {
+  const rect = yL.map((y, i) => y - predL[i]);
+  const estimate = mean(predU) + mean(rect);
+  const se = Math.sqrt(variance(predU) / predU.length + variance(rect) / rect.length);
+  const z = zFor(level);
+  // The labelled pages alone, for comparison: the interval PPI has to beat.
+  const classical = mean(yL), seC = Math.sqrt(variance(yL) / yL.length);
+  return { estimate, ci: [estimate - z * se, estimate + z * se], classical: { estimate: classical, ci: [classical - z * seC, classical + z * seC] } };
+}

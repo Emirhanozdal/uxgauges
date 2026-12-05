@@ -780,6 +780,62 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: bad.length / cand.length, n: cand.length, evidence: top(bad) };
   });
 
+  rule('l.text-overlap', () => {
+    // Lines of text drawn over other lines: each text node's line boxes against every other node's, on the first two screens.
+    const lines: { el: Element; r: DOMRect }[] = [];
+    // A line is only drawn inside the boxes of ancestors that hide their overflow (a ticker scrolling under a button is clipped, not overlapping).
+    const clipOf = (el: Element) => {
+      let x0 = -Infinity, y0 = -Infinity, x1 = Infinity, y1 = Infinity;
+      for (let p = el.parentElement, i = 0; p && i < 8; p = p.parentElement, i++) {
+        const st = css(p);
+        if (!/hidden|clip|auto|scroll/.test(st.overflowX + st.overflowY)) continue;
+        const r = p.getBoundingClientRect();
+        x0 = Math.max(x0, r.left); y0 = Math.max(y0, r.top); x1 = Math.min(x1, r.right); y1 = Math.min(y1, r.bottom);
+      }
+      return { x0, y0, x1, y1 };
+    };
+    for (const t of textItems) {
+      if (t.r.top > H * 2 || t.r.bottom < 0 || parseFloat(t.s.opacity) === 0) continue;
+      const c = clipOf(t.el);
+      for (const n of t.nodes) {
+        if (!n.data.trim()) continue;
+        const range = document.createRange(); range.selectNodeContents(n);
+        for (const q of Array.from(range.getClientRects())) {
+          const r = new DOMRect(Math.max(q.left, c.x0), Math.max(q.top, c.y0), 0, 0);
+          r.width = Math.min(q.right, c.x1) - r.x; r.height = Math.min(q.bottom, c.y1) - r.y;
+          if (r.width > 4 && r.height > 4) lines.push({ el: t.el, r });
+        }
+      }
+      if (lines.length > 1500) break;
+    }
+    if (lines.length < 10) return null;
+    const hit = new Set<Element>(), pairs: string[] = [];
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const a = lines[i], b = lines[j];
+      if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w <= 0 || h <= 0) continue;
+      const small = Math.min(a.r.width * a.r.height, b.r.width * b.r.height);
+      if ((w * h) / small < 0.3) continue;
+      // Text that is hidden behind an opaque box is not drawn over: only count when both lines are what a point in the overlap shows.
+      const top = document.elementFromPoint(Math.max(a.r.left, b.r.left) + w / 2, Math.max(a.r.top, b.r.top) + h / 2);
+      if (!top || !(a.el.contains(top) || top.contains(a.el) || b.el.contains(top) || top.contains(b.el))) continue;
+      // A layer with its own background covers what is under it (cookie bars, sticky headers): that is h8.overlays, not
+      // text drawn over text. Only a see-through upper text counts.
+      const upper = a.el.contains(top) || top.contains(a.el) ? a.el : b.el, lower = upper === a.el ? b.el : a.el;
+      let covers = false;
+      for (let p: Element | null = upper; p && !p.contains(lower); p = p.parentElement) {
+        const st = css(p);
+        if (/fixed|sticky/.test(st.position) || (rgba(st.backgroundColor)?.[3] ?? 0) > 0.5 || st.backgroundImage !== 'none') { covers = true; break; }
+      }
+      if (covers) continue;
+      if (!hit.has(a.el) || !hit.has(b.el)) pairs.push(`${say(a.el)} overlaps ${say(b.el)}`);
+      hit.add(a.el); hit.add(b.el);
+    }
+    const items = new Set(lines.map((l) => l.el)).size;
+    return { value: hit.size / items, n: items, evidence: top(pairs) };
+  });
+
   // ── last, because it moves focus
   rule('h1.focus-visible', () => {
     const before = document.activeElement as HTMLElement | null;

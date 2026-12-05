@@ -193,7 +193,8 @@ try {
     check('type: the justified paragraph is found', () => { assert.ok(ty['l.justified'].value > 0.15 && ty['l.justified'].value < 0.4, sh('l.justified')); assert.ok(/is justified/.test(sh('l.justified'))); });
     check('type: the capitals paragraph is found', () => assert.ok(/set in capitals/.test(sh('l.all-caps')) && ty['l.all-caps'].value > 0.15, sh('l.all-caps')));
     check('type: the cut-off label is found, the ellipsis one is not', () => { assert.ok(/far too long/i.test(sh('l.text-clipped')), sh('l.text-clipped')); assert.ok(!/ellipsis on purpose/i.test(sh('l.text-clipped')), sh('l.text-clipped')); });
-    check('good page: type rules pass or do not apply', () => { for (const id of ['l.justified', 'l.all-caps', 'l.text-clipped']) assert.ok(['pass', 'n/a'].includes(g[id].status), `${id} ${g[id].status} ${g[id].evidence}`); });
+    check('type: text drawn over text is found', () => assert.ok(/Overlapping badge|Price label/.test(sh('l.text-overlap')) && ty['l.text-overlap'].status !== 'pass', sh('l.text-overlap')));
+    check('good page: type rules pass or do not apply', () => { for (const id of ['l.justified', 'l.all-caps', 'l.text-clipped', 'l.text-overlap']) assert.ok(['pass', 'n/a'].includes(g[id].status), `${id} ${g[id].status} ${g[id].evidence}`); });
   }
   // agents: init writes the skill and hook; check reports what an edit made worse
   {

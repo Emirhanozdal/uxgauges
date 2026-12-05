@@ -59,5 +59,6 @@ export const FIXES: Record<string, string> = {
   'l.line-length': 'Limit paragraph width to about 70 characters, for example max-width: 70ch.',
   'l.justified': 'Align paragraph text left (text-align: start) instead of justify.',
   'l.all-caps': 'Write running text in sentence case; keep capitals for short labels.',
+  'l.text-overlap': 'Remove fixed heights and absolute positions that stack text on text; let containers grow with their content and test at 390px width and 200% zoom.',
   'l.text-clipped': 'Let text wrap (remove fixed heights and white-space: nowrap) or truncate deliberately with text-overflow: ellipsis and the full text available, for example in a title.',
 };

@@ -129,6 +129,22 @@ const HELPERS = `(() => {
 type Lbx = { clean: (s: string) => string; say: (e: Element | null) => string; shown: (e: Element) => boolean; look: (e: Element) => string; name: (e: Element) => string; risky: (e: Element, forForm?: boolean) => boolean; hits: (e: Element, forForm?: boolean) => boolean; deepActive: () => Element | null };
 
 // ── keyboard: Tab through the page, read the order and whether focus can be seen
+/**
+ * A keyboard trap that goes round: the last steps repeat a period of a few controls twice over, and the first control
+ * reached is not among them (going back to it is the normal wrap). Returns the controls of the cycle.
+ */
+function cycleOf<T extends { key: string; say: string }>(steps: T[]): T[] | null {
+  const keys = steps.map((s) => s.key);
+  for (let L = 1; L <= 6; L++) {
+    if (keys.length < 3 * L) continue;
+    const tail = keys.slice(-3 * L);
+    if (!tail.every((k, i) => k && k === tail[i % L])) continue;
+    if (new Set(tail.slice(0, L)).size !== L) continue;
+    if (L > 1 || keys.length >= 3) return steps.slice(-L);
+  }
+  return null;
+}
+
 async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
   await page.evaluate(HELPERS);
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur?.(); scrollTo(0, 0); });
@@ -153,9 +169,10 @@ async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
     if (!first && s.key) first = s.key;
     steps.push(s);
     if (steps.length >= 3 && steps.slice(-3).every((x) => x.key && x.key === s.key)) break; // trapped
+    if (cycleOf(steps)) break; // going round a few controls without ever reaching the rest of the page
   }
   const real = steps.filter((s) => !s.lost);
-  if (real.length < 3) return { 'h7.tab-order': null, 'h1.focus-visible': null };
+  if (!real.length) return { 'h7.tab-order': null, 'h1.focus-visible': null };
   const unique = real.filter((s, i) => real.findIndex((t) => t.key === s.key) === i);
   // Focus visibility: each control's style while focused against its style once focus has moved on.
   const unfocused = await page.evaluate((keys: string[]) => {
@@ -169,9 +186,11 @@ async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
   const back: string[] = [];
   let compared = 0;
   for (let i = 1; i < real.length; i++) if (!real[i].pinned && !real[i - 1].pinned && ++compared && real[i].top < real[i - 1].top - 40) back.push(`${real[i - 1].say} → ${real[i].say} jumps up ${real[i - 1].top - real[i].top}px`);
-  const trapped = steps.length >= 3 && steps.slice(-3).every((x) => x.key && x.key === steps[steps.length - 1].key);
+  const cycle = cycleOf(steps);
+  const trapped = !!cycle || (steps.length >= 3 && steps.slice(-3).every((x) => x.key && x.key === steps[steps.length - 1].key));
+  const total = await page.evaluate(() => Array.from(document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((e) => (window as unknown as { __lbx: Lbx }).__lbx.shown(e)).length);
   return {
-    'h7.tab-order': compared || trapped ? { value: (compared ? back.length / compared : 0) + (trapped ? 1 : 0), n: compared, evidence: [...(trapped ? [`keyboard focus is trapped on ${steps[steps.length - 1].say}`] : []), ...back.slice(0, 6), `order: ${real.slice(0, 12).map((s) => s.say.slice(0, 30)).join(' → ')}${real.length > 12 ? ' …' : ''}`] } : null,
+    'h7.tab-order': compared || trapped ? { value: (compared ? back.length / compared : 0) + (trapped ? 1 : 0), n: compared, evidence: [...(trapped ? [cycle ? `keyboard focus goes round ${cycle.length} control${cycle.length === 1 ? '' : 's'} (${cycle.map((x) => x.say.slice(0, 30)).join(' → ')}) and never reaches the other ${Math.max(0, total - cycle.length)}` : `keyboard focus is trapped on ${steps[steps.length - 1].say}`] : []), ...back.slice(0, 6), `order: ${real.slice(0, 12).map((s) => s.say.slice(0, 30)).join(' → ')}${real.length > 12 ? ' …' : ''}`] } : null,
     'h1.focus-visible': { value: 1 - invisible.length / unique.length, n: unique.length, evidence: [...invisible.slice(0, 6).map((s) => `${s.say} shows no change when reached with Tab`), 'measured by pressing Tab through the page'] },
   };
 }

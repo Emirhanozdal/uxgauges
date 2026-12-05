@@ -338,7 +338,13 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
   rule('h3.autoplay-sound', () => {
     const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio'));
     if (!media.length) return null;
-    const loud = media.filter((m) => !m.paused && !m.muted && m.volume > 0);
+    // Playing with sound and longer than three seconds (the host lets pages start sound on their own, as a browser does
+    // for a site the visitor has engaged with, so a page's own script decides).
+    // WCAG 1.4.2: sound that starts by itself is fine when it stops within three seconds or the page offers a way to
+    // pause, stop or mute it (native controls, or a button for it next to the media).
+    const span = (md: HTMLMediaElement) => { const f = /#t=([\d.]*),([\d.]+)/.exec(md.currentSrc); return f ? Number(f[2]) - Number(f[1] || 0) : md.duration; };
+    const control = (md: HTMLMediaElement) => md.controls || [md.parentElement, md.parentElement?.parentElement].some((box) => box && Array.from(box.querySelectorAll('button, [role=button]')).some((b) => /pause|stop|mute|sound off|duraklat|durdur|sessiz|sesi kapat/i.test(`${(b as HTMLElement).innerText} ${b.getAttribute('aria-label') ?? ''} ${b.id} ${typeof b.className === 'string' ? b.className : ''}`)));
+    const loud = media.filter((md) => !md.paused && !md.muted && md.volume > 0 && !(Number.isFinite(span(md)) && span(md) <= 3) && !control(md));
     return { value: loud.length, n: media.length, evidence: top(loud).map(say) };
   });
 

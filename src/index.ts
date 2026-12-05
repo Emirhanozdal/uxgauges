@@ -3,7 +3,7 @@ export type { Rule, Planned, HeuristicId, Basis, Kind, Method } from './catalog'
 export type { Measurement, Measured, Raw, AxeSummary, MeasureOptions } from './measure';
 export { buildReport, scoreRule, toMarkdown, medianReport } from './report';
 export type { Report, RuleResult, HeuristicResult, Status } from './report';
-export { audit, pageScript, BlockedError } from './audit';
+export { audit, pageScript, BlockedError, LAUNCH_ARGS } from './audit';
 export type { AuditOptions } from './audit';
 export { judge, judgedRules } from './judge';
 export type { JudgeOptions } from './judge';
@@ -14,3 +14,4 @@ export type { CiConfig, IgnoreEntry, IgnoreOutcome, GateResult, Diff, Change } f
 export { FIXES } from './fixes';
 export { init, check } from './agents';
 export type { InitOptions, InitResult, CheckOptions, CheckResult } from './agents';
+export { analyzePng } from './pixels-node';

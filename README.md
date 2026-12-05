@@ -72,7 +72,11 @@ The page is measured at 1440×900 and at 390×844.
 
 ## Limits
 
-- **Not validated yet.** No rule has been compared with expert evaluators. Scores are a structured, repeatable
+- **Partly checked against public data, not yet against expert evaluators.** The rules with a W3C ACT counterpart are run
+  on the ACT Rules test cases (`docs/act-report.md`); the clutter metrics are compared with crowd ratings of 1,506 web
+  pages (`docs/replication-mm20.md`: feature congestion, contour density and subband entropy correlate 0.51 to 0.59 with
+  perceived complexity, against a ceiling of about 0.90, in each of the six source sets). No heuristic score has been
+  compared with expert evaluators. Scores are a structured, repeatable
   checklist, not a usability verdict. The validation study's protocol, page list, rating form and analysis are in
   `docs/validation-study.md` and `validation/`; results will be published here.
 - Some sites show automated browsers a bot check instead of the page. The audit recognises this and declines to measure

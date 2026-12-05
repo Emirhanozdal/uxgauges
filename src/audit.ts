@@ -42,6 +42,9 @@ const BLOCKED = `(() => {
   return '';
 })()`;
 
+/** Chrome flags for measuring: let pages start media with sound, as a browser does for an engaged visitor (WCAG 1.4.2 is about what the page does). */
+export const LAUNCH_ARGS = ['--no-first-run', '--disable-extensions', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required'];
+
 export interface AuditOptions {
   /** Measure at phone width as well. Default true. */
   mobile?: boolean;
@@ -93,7 +96,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
   const puppeteer = (await import('puppeteer-core')).default;
   const executablePath = CHROME.find((p) => p && existsSync(p));
   if (!opts.browser && !executablePath) throw new Error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.');
-  const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: ['--no-first-run', '--disable-extensions', '--hide-scrollbars'] }));
+  const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: LAUNCH_ARGS }));
   try {
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle)];

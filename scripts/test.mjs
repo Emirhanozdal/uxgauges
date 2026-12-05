@@ -184,6 +184,14 @@ try {
     const plain = await run('node', ['dist/cli.mjs', base + 'bad.html', '--desktop-only', '--no-probes', '--no-pages', '--out', '/dev/null']).then(() => 0, (e) => e.code);
     check('ci: a plain run never fails on findings', () => assert.equal(plain, 0));
   }
+  {
+    const ty = byId(await audit(base + 'type.html', { settle: 200, probes: false, pages: false }));
+    const sh = (id) => `${ty[id].status} ${ty[id].value} | ${ty[id].evidence.join(' | ')}`;
+    check('type: the justified paragraph is found', () => { assert.ok(ty['l.justified'].value > 0.15 && ty['l.justified'].value < 0.4, sh('l.justified')); assert.ok(/is justified/.test(sh('l.justified'))); });
+    check('type: the capitals paragraph is found', () => assert.ok(/set in capitals/.test(sh('l.all-caps')) && ty['l.all-caps'].value > 0.15, sh('l.all-caps')));
+    check('type: the cut-off label is found, the ellipsis one is not', () => { assert.ok(/far too long/i.test(sh('l.text-clipped')), sh('l.text-clipped')); assert.ok(!/ellipsis on purpose/i.test(sh('l.text-clipped')), sh('l.text-clipped')); });
+    check('good page: type rules pass or do not apply', () => { for (const id of ['l.justified', 'l.all-caps', 'l.text-clipped']) assert.ok(['pass', 'n/a'].includes(g[id].status), `${id} ${g[id].status} ${g[id].evidence}`); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

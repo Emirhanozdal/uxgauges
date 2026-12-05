@@ -734,6 +734,52 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} about ${Math.round(p.chars / p.lines)} characters a line`) };
   });
 
+  rule('l.justified', () => {
+    // Justified text in left-to-right scripts opens uneven gaps between words ("rivers").
+    if (/^(ar|fa|ur|he|zh|ja|ko|th)\b/i.test(document.documentElement.lang)) return null;
+    const total = prose.reduce((t, p) => t + p.chars, 0);
+    if (total < 300) return null;
+    const bad = prose.filter((p) => /^justify/.test(p.s.textAlign));
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is justified`) };
+  });
+  rule('l.all-caps', () => {
+    const total = prose.reduce((t, p) => t + p.chars, 0);
+    if (total < 300) return null;
+    const caps = (p: (typeof prose)[number]) => {
+      if (p.s.textTransform === 'uppercase') return true;
+      const letters = ((p.el as HTMLElement).innerText ?? '').replace(/[^\p{L}]/gu, '');
+      return letters.length >= 40 && letters.replace(/[^\p{Lu}]/gu, '').length / letters.length > 0.8;
+    };
+    const bad = prose.filter(caps);
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is set in capitals`) };
+  });
+  rule('l.text-clipped', () => {
+    // Text cut off by a box that hides its overflow, without an ellipsis or a line clamp that shows it was meant.
+    const clips = (el: Element) => { const s = css(el); return /hidden|clip/.test(s.overflowX + s.overflowY); };
+    const cand = textItems.filter((t) => t.chars >= 3 && t.r.width > 0);
+    if (cand.length < 5) return null;
+    const bad: string[] = [];
+    for (const t of cand) {
+      for (let el: Element | null = t.el, i = 0; el && i < 3; el = el.parentElement, i++) {
+        if (!(el instanceof HTMLElement) || !clips(el)) continue;
+        const s = css(el);
+        const meant = s.textOverflow === 'ellipsis' || (s.webkitLineClamp && s.webkitLineClamp !== 'none') || el.matches('[aria-hidden=true], .sr-only, .visually-hidden') || el.clientWidth < 4 || el.clientHeight < 4;
+        if (meant) break;
+        if (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2) {
+          // Where the text itself runs, not its element: a block's box is the clipping box.
+          const r = el.getBoundingClientRect(), range = document.createRange();
+          range.selectNodeContents(t.nodes[0]);
+          const tr = range.getBoundingClientRect();
+          // Only text that starts inside the box and runs past its edge: a slide parked wholly outside is a carousel.
+          const starts = tr.left >= r.left - 2 && tr.top >= r.top - 2 && tr.left < r.right && tr.top < r.bottom;
+          if (starts && (tr.right > r.right + 2 || tr.bottom > r.bottom + 2)) { bad.push(`${say(t.el)} is cut off by ${say(el)}`); }
+          break;
+        }
+      }
+    }
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad) };
+  });
+
   // ── last, because it moves focus
   rule('h1.focus-visible', () => {
     const before = document.activeElement as HTMLElement | null;

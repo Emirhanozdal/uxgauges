@@ -17,7 +17,9 @@ export interface Raw {
 /** null: the rule does not apply to this page (no forms, no navigation). */
 export type Measured = Record<string, Raw | null>;
 export interface AxeSummary { id: string; impact: string; help: string; nodes: number; where: string[] }
-export interface Measurement { at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
+/** A language model's 0-4 rating of one heuristic, repeated; reported apart from the measured score. */
+export interface JudgedRating { median: number; runs: number[]; spread: number; stable: boolean; reason: string }
+export interface Measurement { ratings?: Record<string, JudgedRating>; at: 'desktop' | 'mobile'; url: string; title: string; width: number; height: number; elements: number; ms: number; values: Measured; errors: Record<string, string>; axe?: AxeSummary[]; axeVersion?: string; notes?: string[]; digest?: Digest }
 /** The page's words, for rules a language model judges. */
 export interface Digest { title: string; lang: string; headings: string[]; navigation: string[]; buttons: string[]; fields: string[]; firstScreen: string }
 /** Reserved. Pixel metrics are computed by the host from a screenshot (pixels-node.ts, pixels-web.ts), not in the page. */

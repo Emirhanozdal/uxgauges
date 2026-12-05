@@ -106,6 +106,22 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
   check('audit: the note says what the audit did', () => assert.ok(/Robustness audit/.test(j.notes.join(' '))));
 }
 
+// judged heuristic ratings: the median of the runs, unstable when runs are more than a point apart
+{
+  let n = 0;
+  const ids = judgedRules().map((r) => r.id);
+  const fake = { messages: { parse: async () => { const k = n++; return { stop_reason: 'end_turn', parsed_output: {
+    items: ids.map((id) => ({ id, verdict: 'yes', evidence: 'e', reason: 'r.' })),
+    ratings: [{ heuristic: 'H1', score: 3, reason: 'Clear status.' }, { heuristic: 'H6', score: [1, 4, 2, 3, 4][k], reason: 'Mixed.' }, { heuristic: 'H9', score: null, reason: 'No errors seen.' }] } }; } } };
+  const digest = { title: 'T', lang: 'en', headings: [], navigation: [], buttons: [], fields: [], firstScreen: '' };
+  const j = await judge(digest, new Uint8Array([1]), [], { client: fake, runs: 5 });
+  check('rating: agreeing runs give a stable median', () => assert.deepEqual([j.ratings.H1.median, j.ratings.H1.stable], [3, true]));
+  check('rating: runs from 1 to 4 are unstable, median 3', () => assert.deepEqual([j.ratings.H6.median, j.ratings.H6.stable, j.ratings.H6.spread], [3, false, 3]));
+  check('rating: a heuristic no run could rate is left out', () => assert.equal(j.ratings.H9, undefined));
+  const rep = buildReport([{ at: 'desktop', url: 'u', title: 't', width: 1440, height: 900, elements: 1, ms: 1, values: j.values, errors: {}, notes: j.notes, ratings: j.ratings }]);
+  check('rating: shown in its own column and never in the score', () => { const md = toMarkdown(rep); assert.ok(/Judged rating \(0-4\)/.test(md) && /3 \(unstable\)/.test(md), md.slice(0, 600)); assert.equal(rep.heuristics.find((h) => h.id === 'H1').score, null); });
+}
+
 // fixtures through Chrome
 const fixesMod = await import('../dist/index.mjs');
 const server = createServer((req, res) => {

@@ -121,6 +121,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
       const j = await judge(desk.digest, shots[0].shot, seen, opts.judge === true ? {} : opts.judge);
       Object.assign(desk.values, j.values);
       Object.assign(desk.errors, j.errors);
+      desk.ratings = j.ratings;
       desk.notes = [...(desk.notes ?? []), ...j.notes];
     }
     return buildReport(measured);

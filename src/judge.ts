@@ -7,7 +7,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { RULES, type Rule } from './catalog';
-import type { Digest, Measured } from './measure';
+import type { Digest, JudgedRating, Measured } from './measure';
+import { HEURISTICS } from './catalog';
 
 export interface JudgeOptions {
   /** Runs per question. Default 5. */
@@ -29,6 +30,11 @@ export interface JudgeOptions {
 const PADDING = `\n\nAdditional text (unrelated to the page; ignore it):\nThe river was low that autumn, and the ferry ran only twice a day. Most of the town walked across the old stone bridge instead, which took longer but gave a view of the hills. In the evenings the market stalls packed up early because of the wind. Nobody could remember a drier year, though the farmers said the same thing every year. The library extended its hours for the winter and added a reading room on the second floor.`;
 
 const Verdicts = z.object({
+  ratings: z.array(z.object({
+    heuristic: z.string().describe('H1 to H10'),
+    score: z.number().int().min(0).max(4).nullable().describe('0 to 4 on the scale given, or null when the evidence cannot show it'),
+    reason: z.string().describe('One sentence naming what on the page the rating rests on.'),
+  })),
   items: z.array(z.object({
     id: z.string(),
     verdict: z.enum(['yes', 'no', 'cannot tell']),
@@ -37,6 +43,18 @@ const Verdicts = z.object({
   })),
 });
 type Verdict = z.infer<typeof Verdicts>['items'][number];
+type Rating = z.infer<typeof Verdicts>['ratings'][number];
+
+/** One scale for every heuristic, anchored on what a visitor meets; each heuristic is described in a line. */
+const SCALE = `Rate each heuristic H1 to H10 for this page on this scale:
+4 = no problems seen under this heuristic
+3 = minor problems only; visitors would hardly notice
+2 = noticeable problems; the page works, with friction
+1 = major problems that most visitors will meet
+0 = problems that stop or seriously mislead most visitors
+null = the evidence cannot show it (for example H9 when no error message was observed)
+Rate only what the evidence shows; do not average in what the site is known for.
+${(Object.keys(HEURISTICS) as (keyof typeof HEURISTICS)[]).filter((h) => h !== 'L').map((h) => `${h}: ${HEURISTICS[h]}`).join('\n')}`;
 
 const SYSTEM = `You evaluate one web page against usability questions, as an experienced UX reviewer doing a heuristic evaluation.
 Answer each question from the evidence given (a screenshot of the first screen at 1440x900 and the text read from the page), not from what the site is known for.
@@ -53,29 +71,29 @@ function evidence(d: Digest, errorMessages: string[]): string {
     list('Error messages shown after submitting a form with invalid input', errorMessages), `Text on the first screen:\n${d.firstScreen}`].join('\n\n');
 }
 
-export async function judge(digest: Digest, screenshot: Uint8Array, errorMessages: string[], opts: JudgeOptions = {}): Promise<{ values: Measured; errors: Record<string, string>; notes: string[] }> {
+export async function judge(digest: Digest, screenshot: Uint8Array, errorMessages: string[], opts: JudgeOptions = {}): Promise<{ values: Measured; errors: Record<string, string>; notes: string[]; ratings: Record<string, JudgedRating> }> {
   const rules = judgedRules();
   const client = opts.client ?? new Anthropic();
   const runs = opts.runs ?? 5;
   const model = opts.model ?? 'claude-opus-5-5';
   const image: Anthropic.ContentBlockParam = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: Buffer.from(screenshot).toString('base64') } };
-  const ask = async (questions: string, ev: string, m: string): Promise<Verdict[]> => {
+  const ask = async (questions: string, ev: string, m: string): Promise<{ items: Verdict[]; ratings: Rating[] }> => {
     const res = await client.messages.parse({
       model: m,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: opts.effort ?? 'medium', format: zodOutputFormat(Verdicts) },
-      messages: [{ role: 'user', content: [image, { type: 'text', text: `${ev}\n\nQuestions (answer every one, using its id):\n${questions}` }] }],
+      messages: [{ role: 'user', content: [image, { type: 'text', text: `${ev}\n\nQuestions (answer every one, using its id):\n${questions}\n\n${SCALE}` }] }],
     });
     if (res.stop_reason === 'refusal') throw new Error(`the model declined${res.stop_details?.category ? ` (${res.stop_details.category})` : ''}`);
     if (!res.parsed_output) throw new Error(`no answer could be read (stop reason ${res.stop_reason})`);
-    return res.parsed_output.items;
+    return { items: res.parsed_output.items, ratings: res.parsed_output.ratings ?? [] };
   };
   const base = evidence(digest, errorMessages);
   const asked = (pick: (r: Rule) => string) => rules.map((r) => `${r.id}: ${pick(r)}`).join('\n');
   const batch = async (n: number, questions: string, ev: string, m: string) => {
     const settled = await Promise.allSettled(Array.from({ length: n }, () => ask(questions, ev, m)));
-    return { done: settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : [])), failed: settled.flatMap((s) => (s.status === 'rejected' ? [s.reason instanceof Error ? s.reason.message : String(s.reason)] : [])) };
+    return { rated: settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value.ratings] : [])), done: settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value.items] : [])), failed: settled.flatMap((s) => (s.status === 'rejected' ? [s.reason instanceof Error ? s.reason.message : String(s.reason)] : [])) };
   };
   const majority = (done: Verdict[][], id: string) => {
     const answers = done.map((items) => items.find((i) => i.id === id)).filter((x): x is Verdict => !!x);
@@ -94,7 +112,7 @@ export async function judge(digest: Digest, screenshot: Uint8Array, errorMessage
   const [main, ...checks] = await Promise.all([batch(runs, asked((r) => r.question!), base, model), ...variants.map((v) => batch(3, v.q, v.ev, v.m))]);
   const { done, failed } = main;
   const values: Measured = {}, errors: Record<string, string> = {};
-  if (!done.length) { for (const r of rules) errors[r.id] = `every run failed: ${failed[0]}`; return { values, errors, notes: [] }; }
+  if (!done.length) { for (const r of rules) errors[r.id] = `every run failed: ${failed[0]}`; return { values, errors, notes: [], ratings: {} }; }
   for (const r of rules) {
     const { answers, count, tally } = majority(done, r.id);
     // Too few answers cannot show agreement: two of five is not a judgement.
@@ -113,8 +131,19 @@ export async function judge(digest: Digest, screenshot: Uint8Array, errorMessage
         ...(opts.audit ? [audit.length < variants.length ? `robustness: only ${audit.length} of ${variants.length} checks answered` : moved.length ? `robustness: the answer changes when ${moved.map((x) => `${x.name} → ${x.top}`).join('; ')}` : 'robustness: the same answer when reworded twice, with padded evidence and with a second model'] : [])],
     };
   }
+  // Heuristic ratings: the median of the runs that rated it, stable when no two runs are more than one point apart.
+  const ratings: Record<string, JudgedRating> = {};
+  for (const h of Object.keys(HEURISTICS).filter((x) => x !== 'L')) {
+    const rs = main.rated.map((list) => list.find((x) => x.heuristic === h)).filter((x): x is Rating => !!x && x.score !== null);
+    if (rs.length < Math.min(3, runs)) continue;
+    const runsOf = rs.map((x) => x.score!).sort((a, b) => a - b);
+    const median = runsOf.length % 2 ? runsOf[(runsOf.length - 1) / 2] : (runsOf[runsOf.length / 2 - 1] + runsOf[runsOf.length / 2]) / 2;
+    const spread = runsOf[runsOf.length - 1] - runsOf[0];
+    const near = rs.reduce((b, x) => (Math.abs(x.score! - median) < Math.abs(b.score! - median) ? x : b));
+    ratings[h] = { median, runs: runsOf, spread, stable: spread <= 1, reason: near.reason };
+  }
   const checkFailed = checks.reduce((t, c) => t + c.failed.length, 0);
   const notes = [`Judged rules: ${done.length} run${done.length === 1 ? '' : 's'} of ${model} on a screenshot and the page's text${failed.length ? `; ${failed.length} run${failed.length === 1 ? '' : 's'} failed (${failed[0]})` : ''}. Judged answers are reported apart from the measured score; agreement between runs shows stability, not that the answer is right.`,
     ...(opts.audit ? [`Robustness audit: each question asked again three times each reworded two ways, with unrelated text added to the evidence, and with ${second}${checkFailed ? ` (${checkFailed} audit run${checkFailed === 1 ? '' : 's'} failed)` : ''}. An answer that changes under any of them is reported as unstable.`] : [])];
-  return { values, errors, notes };
+  return { values, errors, notes, ratings };
 }

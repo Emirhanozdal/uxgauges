@@ -1,6 +1,6 @@
 // Turns raw measurements into rule results, heuristic scores with their coverage, and a Markdown report.
 import { CATALOG_VERSION, HEURISTICS, PLANNED, RULES, VALIDATED, type HeuristicId, type Planned, type Rule } from './catalog';
-import type { AxeSummary, Measurement } from './measure';
+import type { AxeSummary, JudgedRating, Measurement } from './measure';
 import { FIXES } from './fixes';
 
 export type Status = 'pass' | 'warn' | 'fail' | 'info' | 'n/a' | 'error' | 'skipped' | 'unstable';
@@ -16,6 +16,8 @@ export interface HeuristicResult {
   applicable: number;
   rules: RuleResult[];
   planned: Planned[];
+  /** A language model's 0-4 rating, with every run; never part of the score. */
+  judgedRating?: JudgedRating;
 }
 export interface Report {
   tool: string; catalog: string; validated: boolean; url: string; title: string; at: string;
@@ -55,6 +57,7 @@ export function buildReport(measured: Measurement[], tool = 'layerbench-ux'): Re
     const defined = scoredRules.length + judged.length + planned.length;
     const coverage = defined ? ran / defined : 0;
     return {
+      ...(by('desktop')?.ratings?.[id] ? { judgedRating: by('desktop')!.ratings![id] } : {}),
       id, name: HEURISTICS[id], rules, planned, coverage, lowCoverage: coverage < 0.5, applicable: counted.length,
       score: counted.length ? Math.round((counted.reduce((t, r) => t + r.score!, 0) / counted.length) * 100) : null,
     };
@@ -127,16 +130,18 @@ export type { Measurement } from './measure';
 export function toMarkdown(rep: Report): string {
   const out = [`# UX heuristics: ${rep.title || rep.url}`, '', `${rep.url}  `, `Measured ${rep.at.slice(0, 16).replace('T', ' ')} UTC at ${rep.viewports.map((v) => `${v.at} ${v.width}×${v.height}`).join(' and ')}. Catalogue ${rep.catalog}${rep.axeVersion ? `, axe-core ${rep.axeVersion}` : ''}.`, ''];
   for (const n of rep.notes) out.push(`> ${n}`, '');
-  out.push('| Heuristic | Score | Coverage | Failing | Judged |', '|---|---|---|---|---|');
+  const rated = rep.heuristics.some((h) => h.judgedRating);
+  out.push(`| Heuristic | Score | Coverage | Failing | Judged |${rated ? ' Judged rating (0-4) |' : ''}`, `|---|---|---|---|---|${rated ? '---|' : ''}`);
   for (const h of rep.heuristics) {
     const fails = h.rules.filter((r) => r.status === 'fail').length;
     const j = h.rules.filter((r) => kindOf(r.rule) === 'judged' && r.status !== 'skipped');
     const jt = j.length ? [['yes', 'pass'], ['no', 'fail'], ['unstable', 'unstable'], ['cannot tell', 'n/a']].map(([w, st]) => [w, j.filter((r) => r.status === st).length] as const).filter(([, c]) => c).map(([w, c]) => `${c} ${w}`).join(', ') : '';
-    out.push(`| ${h.id} ${h.name} | ${h.score === null ? (h.coverage > 0 ? 'nothing to assess on this page' : 'not measured') : `${h.score}${h.lowCoverage ? ' (low coverage)' : ''}`} | ${Math.round(h.coverage * 100)}% | ${fails || ''} | ${jt} |`);
+    out.push(`| ${h.id} ${h.name} | ${h.score === null ? (h.coverage > 0 ? 'nothing to assess on this page' : 'not measured') : `${h.score}${h.lowCoverage ? ' (low coverage)' : ''}`} | ${Math.round(h.coverage * 100)}% | ${fails || ''} | ${jt} |${rated ? ` ${h.judgedRating ? `${h.judgedRating.median}${h.judgedRating.stable ? '' : ' (unstable)'}` : ''} |` : ''}`);
   }
-  out.push('', 'Scores come from measured rules only. Judged answers come from a language model run several times on the same evidence; agreement below 80% is reported as unstable.', 'Coverage is the share of the signals defined for a heuristic that this version assessed. A rule that does not apply to the page (no forms, for example) counts as assessed but adds nothing to the score.', '');
+  out.push('', `Scores come from measured rules only. Judged answers come from a language model run several times on the same evidence; agreement below 80% is reported as unstable.${rated ? ' Judged ratings are the median of the runs on a 0-4 scale (4 = no problems seen); unstable when two runs are more than one point apart. They are opinions on the same evidence, not measurements.' : ''}`, 'Coverage is the share of the signals defined for a heuristic that this version assessed. A rule that does not apply to the page (no forms, for example) counts as assessed but adds nothing to the score.', '');
   for (const h of rep.heuristics) {
     out.push(`## ${h.id} ${h.name}${h.score === null ? '' : `: ${h.score}`}`, '');
+    if (h.judgedRating) out.push(`- **JUDGED RATING** ${h.judgedRating.median} of 4${h.judgedRating.stable ? '' : ', unstable'} (runs: ${h.judgedRating.runs.join(', ')}). ${h.judgedRating.reason}`, '');
     const order: Status[] = ['fail', 'warn', 'error', 'unstable', 'pass', 'info', 'n/a', 'skipped'];
     for (const r of [...h.rules].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))) {
       const judgedRule = kindOf(r.rule) === 'judged';

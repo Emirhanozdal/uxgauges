@@ -797,7 +797,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   rule('l.heading-leading', () => {
     const multi = headingLines.filter((x) => x.lines >= 2);
     if (!multi.length) return null;
-    const tight = multi.filter((x) => lineHeight(x.s) / parseFloat(x.s.fontSize) < 1.05);
+    const tight = multi.filter((x) => lineHeight(x.s) / parseFloat(x.s.fontSize) < 0.99);
     return { value: tight.length / multi.length, n: multi.length, evidence: top(tight).map((x) => `${say(x.h)} line height ${(lineHeight(x.s) / parseFloat(x.s.fontSize)).toFixed(2)} over ${x.lines} lines`) };
   });
   rule('l.straggler', () => {

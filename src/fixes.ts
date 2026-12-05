@@ -55,6 +55,7 @@ export const FIXES: Record<string, string> = {
   'h10.help': 'Link to help, an FAQ or contact details from the header or footer of every page, in the same place each time.',
   'l.contrast': 'Raise text contrast to at least 4.5:1 (3:1 for text 24px and up, or 19px bold): darken the text or lighten the background.',
   'l.body-size': 'Set paragraph text to at least 16px on phones (never below 14px).',
+  'l.ui-text-size': 'Set button, link, label and navigation text to at least 12px (14px is safer), and use weight or colour rather than size to make it secondary.',
   'l.line-height': 'Set line-height to at least 1.5 for paragraph text.',
   'l.line-length': 'Limit paragraph width to about 70 characters, for example max-width: 70ch.',
   'l.justified': 'Align paragraph text left (text-align: start) instead of justify.',

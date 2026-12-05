@@ -786,6 +786,14 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const small = paragraphs.filter((t) => parseFloat(t.s.fontSize) < 14);
     return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: total, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
   });
+  rule('l.ui-text-size', () => {
+    // Labels, buttons, navigation and field text: the words people act on.
+    const ui = textItems.filter((t) => t.el.closest('button, [role=button], a, label, nav, [role=tab], [role=menuitem], select, legend, th') && t.chars >= 2 && !t.el.closest('sup, sub, footer small, [aria-hidden=true]'));
+    const total = ui.reduce((s, t) => s + t.chars, 0);
+    if (total < 40) return null;
+    const small = ui.filter((t) => parseFloat(t.s.fontSize) < 12);
+    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: ui.length, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
+  });
   const prose = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, header, footer, [role=navigation]'))
     .map((el) => ({ el, s: css(el), chars: clean((el as HTMLElement).innerText ?? '').length, r: el.getBoundingClientRect() })).filter((p) => p.chars >= 80);
   const lineHeight = (s: CSSStyleDeclaration) => (s.lineHeight === 'normal' ? parseFloat(s.fontSize) * 1.2 : parseFloat(s.lineHeight));

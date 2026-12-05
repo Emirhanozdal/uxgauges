@@ -1,7 +1,7 @@
 export { RULES, PLANNED, HEURISTICS, CATALOG_VERSION, VALIDATED } from './catalog';
 export type { Rule, Planned, HeuristicId, Basis, Kind, Method } from './catalog';
 export type { Measurement, Measured, Raw, AxeSummary, MeasureOptions } from './measure';
-export { buildReport, scoreRule, toMarkdown } from './report';
+export { buildReport, scoreRule, toMarkdown, medianReport } from './report';
 export type { Report, RuleResult, HeuristicResult, Status } from './report';
 export { audit, pageScript, BlockedError } from './audit';
 export type { AuditOptions } from './audit';
@@ -9,3 +9,5 @@ export { judge, judgedRules } from './judge';
 export type { JudgeOptions } from './judge';
 export { runProbes, DANGER, FORM_DANGER } from './probes';
 export type { ProbeOutput } from './probes';
+export { applyIgnores, gate, diff, toSarif, githubAnnotations, ciSummary, scoreWithout } from './ci';
+export type { CiConfig, IgnoreEntry, IgnoreOutcome, GateResult, Diff, Change } from './ci';

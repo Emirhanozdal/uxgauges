@@ -18,6 +18,15 @@ credit), `--runs N` (judged runs, default 5), `--judge-audit` (also ask each jud
 unrelated text added to the evidence and with a second model; an answer that changes is reported as unstable; about
 2.4 times the API usage).
 
+## In continuous integration
+
+```sh
+npx -y layerbench-ux http://localhost:3000 --fail-on fail --sarif ux.sarif   # exit 2 when a measured rule fails
+npx -y layerbench-ux http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
+```
+
+A GitHub Action, ignore entries with reasons and the options are described in `docs/ci.md`.
+
 ## What a report contains
 
 For each heuristic:

@@ -70,6 +70,39 @@ export function buildReport(measured: Measurement[], tool = 'layerbench-ux'): Re
   };
 }
 
+/**
+ * Combine reports of the same page measured several times: each measured rule takes the median of its values, with the
+ * run closest to the median as its evidence and the range across runs noted. Pages whose content changes between loads
+ * (news, rotating banners, ads) move between runs; the median keeps one odd load from deciding a result.
+ */
+export function medianReport(reports: Report[]): Report {
+  if (reports.length < 2) return reports[0];
+  const base: Report = structuredClone(reports[0]);
+  const at = (rep: Report, id: string) => rep.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === id);
+  for (const h of base.heuristics) {
+    h.rules = h.rules.map((r) => {
+      const kind = kindOf(r.rule);
+      if (kind === 'judged') return r;
+      const runs = reports.map((rep) => at(rep, r.rule.id)).filter((x): x is RuleResult => !!x && x.value !== undefined);
+      if (runs.length < 2) return r;
+      const sorted = [...runs].sort((a, b) => a.value! - b.value!);
+      const lo = sorted[Math.floor((sorted.length - 1) / 2)].value!, hi = sorted[Math.ceil((sorted.length - 1) / 2)].value!;
+      const median = (lo + hi) / 2;
+      const nearest = runs.reduce((best, x) => (Math.abs(x.value! - median) < Math.abs(best.value! - median) ? x : best));
+      const range = sorted[0].value! === sorted[sorted.length - 1].value! ? `the same in all ${runs.length} runs` : `median of ${runs.length} runs, ranging ${fmt(r.rule, sorted[0].value)} to ${fmt(r.rule, sorted[sorted.length - 1].value)}`;
+      const evidence = [range, ...nearest.evidence];
+      if (kind === 'descriptive') return { ...nearest, value: median, evidence };
+      const score = clamp((median - r.rule.bad) / (r.rule.good - r.rule.bad));
+      return { ...nearest, value: median, score, status: score >= 0.9 ? 'pass' : score <= 0.3 ? 'fail' : 'warn', evidence };
+    });
+    const counted = h.rules.filter((r) => kindOf(r.rule) === 'scored' && r.score !== undefined);
+    h.applicable = counted.length;
+    h.score = counted.length ? Math.round((counted.reduce((t, r) => t + r.score!, 0) / counted.length) * 100) : null;
+  }
+  base.notes = [`Measured ${reports.length} times; each measured rule shows the median, with its range when the runs differed.`, ...base.notes];
+  return base;
+}
+
 const fmt = (r: Rule, v: number | undefined) => {
   if (v === undefined) return '';
   if (r.unit === 'share') return `${Math.round(v * 1000) / 10}%`;

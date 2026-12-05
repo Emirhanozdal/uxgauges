@@ -3,6 +3,8 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { krippendorffAlpha, spearman, matchProblems, spearmanBrown, disattenuate, ppiMean, zFor } from './stats.mjs';
 import { analyse, markdown } from './agreement.mjs';
 import { runProbes, audit, RULES, scoreRule, judge, judgedRules, buildReport, toMarkdown } from '../dist/index.mjs';
@@ -148,6 +150,39 @@ try {
     const sh = `${lb['h6.label-proximity'].status} ${lb['h6.label-proximity'].value} | ${lb['h6.label-proximity'].evidence.join(' | ')}`;
     check('label proximity: the Street label sits on the city field', () => { assert.equal(lb['h6.label-proximity'].n, 3, sh); assert.ok(Math.abs(lb['h6.label-proximity'].value - 1 / 3) < 1e-9, sh); assert.ok(/Street/.test(sh), sh); });
     check('label proximity: the good form passes', () => assert.equal(g['h6.label-proximity'].status, 'pass', `${g['h6.label-proximity'].status} ${g['h6.label-proximity'].evidence}`));
+  }
+  // continuous integration on the bad page's report
+  {
+    const ci = await import('../dist/index.mjs');
+    const today = new Date('2026-12-05');
+    const out = ci.applyIgnores(bad, [{ rule: 'h2.lang', reason: 'set by the CMS' }, { rule: 'h1.focus-visible', reason: 'old' }, { rule: 'h9.nope', reason: 'typo' }, { rule: 'h6.link-purpose', reason: 'campaign', until: '2026-01-01' }], today);
+    check('ci: an ignore matches a failing rule', () => assert.deepEqual(out.ignored.map((i) => i.entry.rule), ['h2.lang']));
+    check('ci: stale, unknown and expired ignores are reported', () => { assert.deepEqual(out.stale.map((e) => e.rule), ['h1.focus-visible']); assert.deepEqual(out.unknown.map((e) => e.rule), ['h9.nope']); assert.deepEqual(out.expired.map((e) => e.rule), ['h6.link-purpose']); });
+    const g1 = ci.gate(bad, { failOn: 'fail' }, out.ignored);
+    check('ci: the gate fails on failing rules but not on the ignored one', () => { assert.equal(g1.ok, false); assert.ok(g1.reasons.some((r) => r.startsWith('h2.raw-values'))); assert.ok(!g1.reasons.some((r) => r.startsWith('h2.lang'))); });
+    check('ci: fail-on none with fail-under 0 passes', () => assert.equal(ci.gate(bad, { failOn: 'none', failUnder: 0 }).ok, true));
+    check('ci: fail-under names the low heuristics', () => { const g = ci.gate(bad, { failOn: 'none', failUnder: 101 }); assert.equal(g.ok, false); assert.ok(g.reasons.every((r) => /under 101/.test(r))); });
+    check('ci: an identical report has no changes and passes fail-on new', () => { assert.equal(ci.diff(bad, bad).changes.length, 0); assert.equal(ci.gate(bad, { failOn: 'new' }, [], bad).ok, true); });
+    const better = structuredClone(bad);
+    const fixed = better.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.raw-values');
+    Object.assign(fixed, { status: 'pass', value: 0, score: 1 });
+    check('ci: a fixed rule shows as better, and the old report against the new one as worse', () => { assert.ok(ci.diff(bad, better).changes.some((c) => c.rule === 'h2.raw-values' && !c.worse)); const g = ci.gate(bad, { failOn: 'new' }, [], better); assert.equal(g.ok, false); assert.ok(/h2.raw-values is worse/.test(g.reasons.join(' ')), g.reasons.join(' | ')); });
+    const sarif = ci.toSarif(bad, out.ignored);
+    const flaggedCount = bad.heuristics.flatMap((h) => h.rules).filter((r) => (r.rule.kind ?? 'scored') === 'scored' && r.rule.good !== r.rule.bad && ['fail', 'warn'].includes(r.status)).length;
+    check('ci: SARIF has a result per failing or warning rule, the ignored one suppressed', () => { assert.equal(sarif.version, '2.1.0'); assert.equal(sarif.runs[0].results.length, flaggedCount); assert.equal(sarif.runs[0].results.find((r) => r.ruleId === 'h2.lang').suppressions[0].justification, 'set by the CMS'); });
+    check('ci: GitHub annotations escape newlines and skip ignored rules', () => { const a = ci.githubAnnotations(bad, out.ignored); assert.ok(a.length && a.every((l) => /^::(error|warning) title=/.test(l) && !l.includes('\n'))); assert.ok(!a.some((l) => l.includes('[h2.lang]'))); });
+    // repeated runs: the median decides, one odd load does not
+    const runsOf = [0.0, 0.0, 1].map((v) => { const c = structuredClone(bad); Object.assign(c.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.raw-values'), { value: v, score: v ? 0 : 1, status: v ? 'fail' : 'pass' }); return c; });
+    const med = ci.medianReport(runsOf);
+    const mr = med.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.raw-values');
+    check('repeat: two clean loads outvote one odd load', () => { assert.equal(mr.status, 'pass'); assert.equal(mr.value, 0); assert.ok(/median of 3 runs/.test(mr.evidence[0]), mr.evidence[0]); });
+    check('repeat: identical runs say so', () => { const same = ci.medianReport([bad, bad]).heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.lang'); assert.ok(/the same in all 2 runs/.test(same.evidence[0]), same.evidence[0]); });
+    const run = promisify(execFile);
+    const sarifFile = `${process.env.TMPDIR || '/tmp'}/lbx-test.sarif`;
+    const res = await run('node', ['dist/cli.mjs', base + 'bad.html', '--desktop-only', '--no-probes', '--no-pages', '--fail-on', 'fail', '--sarif', sarifFile, '--out', '/dev/null']).then(() => ({ code: 0 }), (e) => ({ code: e.code, stderr: e.stderr }));
+    check('ci: the CLI exits 2 when the gate fails and writes SARIF', () => { assert.equal(res.code, 2, res.stderr); assert.ok(JSON.parse(readFileSync(sarifFile, 'utf8')).runs[0].results.length > 0); });
+    const plain = await run('node', ['dist/cli.mjs', base + 'bad.html', '--desktop-only', '--no-probes', '--no-pages', '--out', '/dev/null']).then(() => 0, (e) => e.code);
+    check('ci: a plain run never fails on findings', () => assert.equal(plain, 0));
   }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });

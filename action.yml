@@ -1,0 +1,67 @@
+name: layerbench-ux
+description: Measure a page against Nielsen's 10 usability heuristics with cited rules, and fail the job on measured regressions.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  url:
+    description: Address of the page to measure (a preview deployment, or a local server started in an earlier step).
+    required: true
+  fail-on:
+    description: "fail: any failing rule; warn: failing or warning rules; new: rules worse than in the baseline; none."
+    default: fail
+  fail-under:
+    description: Fail when any heuristic scores below this (0 to 100). Empty for no score gate.
+    default: ''
+  baseline:
+    description: Path to an earlier JSON report of the same page; changes are shown and fail-on new compares against it.
+    default: ''
+  config:
+    description: Path to the config with ignore entries. .layerbench-ux.json is read when present.
+    default: ''
+  args:
+    description: Further CLI options, for example --desktop-only or --no-probes.
+    default: ''
+  version:
+    description: layerbench-ux version from npm.
+    default: latest
+outputs:
+  report:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.report }}
+  sarif:
+    description: Path of the SARIF file.
+    value: ${{ steps.run.outputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        LBX_URL: ${{ inputs.url }}
+        LBX_FAIL_ON: ${{ inputs.fail-on }}
+        LBX_FAIL_UNDER: ${{ inputs.fail-under }}
+        LBX_BASELINE: ${{ inputs.baseline }}
+        LBX_CONFIG: ${{ inputs.config }}
+        LBX_ARGS: ${{ inputs.args }}
+        LBX_VERSION: ${{ inputs.version }}
+      run: |
+        set +e
+        out="$RUNNER_TEMP/layerbench-ux"
+        mkdir -p "$out"
+        opts=(--json --out "$out/report.json" --sarif "$out/report.sarif" --summary "$out/summary.md" --github --fail-on "$LBX_FAIL_ON")
+        [ -n "$LBX_FAIL_UNDER" ] && opts+=(--fail-under "$LBX_FAIL_UNDER")
+        [ -n "$LBX_BASELINE" ] && opts+=(--baseline "$LBX_BASELINE")
+        [ -n "$LBX_CONFIG" ] && opts+=(--config "$LBX_CONFIG")
+        # shellcheck disable=SC2086
+        npx -y "layerbench-ux@$LBX_VERSION" "$LBX_URL" "${opts[@]}" $LBX_ARGS
+        code=$?
+        echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
+        echo "sarif=$out/report.sarif" >> "$GITHUB_OUTPUT"
+        exit $code
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: layerbench-ux
+        path: ${{ runner.temp }}/layerbench-ux
+        if-no-files-found: ignore

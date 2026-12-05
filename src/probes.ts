@@ -23,7 +23,12 @@ export interface ProbeOutput { values: Measured; errors: Record<string, string>;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Gives up on a probe that runs too long; its rules are then reported as errors. */
-const within = <T>(ms: number, p: Promise<T>) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`took longer than ${ms / 1000} s`)), ms))]);
+const within = <T>(ms: number, p: Promise<T>): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new Error(`took longer than ${ms / 1000} s`)), ms); });
+  // The timer is cleared either way, so a finished audit does not keep the process alive.
+  return Promise.race([p, limit]).finally(() => clearTimeout(timer));
+};
 
 /** Runs in every frame before the page's own scripts: take away the ways a page could reach out past the guard. */
 const PRELUDE = `(() => {
@@ -76,7 +81,7 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
         sink.push(line);
         if (armed) tried.push({ at: Date.now(), type: req.resourceType(), url: req.url().slice(0, 120) });
         // With hold, the request waits unanswered (it is never sent) before it fails, so a page has time to show that it is busy.
-        if (armed && hold) setTimeout(() => void req.abort('blockedbyclient').catch(() => {}), hold);
+        if (armed && hold) setTimeout(() => void req.abort('blockedbyclient').catch(() => {}), hold).unref();
         else void req.abort('blockedbyclient').catch(() => {});
         return;
       }

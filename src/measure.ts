@@ -231,6 +231,39 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: Math.round(mean * 10) / 10, n: sentences.length, evidence: top([...sentences].sort((a, b) => b.words - a.words), 3).map((s) => `${s.words} words: "${s.text.slice(0, 90)}${s.text.length > 90 ? '…' : ''}"`) };
   });
 
+  rule('h2.readability', () => {
+    // Readability formulas are built on running prose: only paragraph text, and only with 100 words or more.
+    const lang = (document.documentElement.lang || '').toLowerCase().split('-')[0];
+    if (lang !== 'tr' && lang !== 'en') return null;
+    const blocks = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, footer, header, [role=navigation], pre, code'));
+    const sentences: string[][] = [];
+    for (const b of blocks) {
+      const text = clean((b as HTMLElement).innerText ?? '');
+      if (text.length < 40) continue;
+      for (const sn of text.split(/(?<=[.!?…])\s+(?=[\p{Lu}\d"“'(])/u)) { const words = sn.match(/[\p{L}\p{N}'’-]+/gu) ?? []; if (words.length >= 3) sentences.push(words); }
+    }
+    const words = sentences.flat();
+    if (words.length < 100) return null;
+    const syl = lang === 'tr'
+      ? (w: string) => Math.max(1, (w.toLocaleLowerCase('tr-TR').match(/[aeıioöuüâîû]/g) ?? []).length) // a Turkish syllable has exactly one vowel
+      : (w: string) => { const x = w.toLowerCase().replace(/[^a-z]/g, ''); if (x.length <= 3) return 1; const t = x.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, ''); return Math.max(1, (t.match(/[aeiouy]{1,2}/g) ?? []).length); };
+    const s = words.map(syl);
+    const wps = words.length / sentences.length, spw = s.reduce((a, b) => a + b, 0) / words.length;
+    const r1 = (v: number) => Math.round(v * 10) / 10;
+    if (lang === 'tr') {
+      const score = 198.825 - 40.175 * spw - 2.61 * wps;
+      const band = score >= 90 ? 'very easy' : score >= 70 ? 'easy' : score >= 50 ? 'medium' : score >= 30 ? 'hard' : 'very hard';
+      // Bezirci and Yılmaz: per sentence, the mean number of words with 3, 4, 5 and 6 or more syllables.
+      const per = (n: number, more = false) => sentences.reduce((t, ws) => t + ws.filter((w) => (more ? syl(w) >= n : syl(w) === n)).length, 0) / sentences.length;
+      const yod = Math.sqrt(wps * (0.84 * per(3) + 1.5 * per(4) + 3.5 * per(5) + 26.25 * per(6, true)));
+      const level = yod <= 8 ? 'primary school' : yod <= 12 ? 'secondary school' : yod <= 16 ? 'undergraduate' : 'academic';
+      return { value: r1(score), n: words.length, evidence: [`Ateşman ${r1(score)} (${band}) over ${words.length} words in ${sentences.length} sentences`, `Bezirci-Yılmaz ${r1(yod)} (${level} level)`, `${r1(wps)} words per sentence, ${r1(spw)} syllables per word`] };
+    }
+    const score = 206.835 - 1.015 * wps - 84.6 * spw;
+    const grade = 0.39 * wps + 11.8 * spw - 15.59;
+    const band = score >= 90 ? 'very easy' : score >= 80 ? 'easy' : score >= 70 ? 'fairly easy' : score >= 60 ? 'plain' : score >= 50 ? 'fairly difficult' : score >= 30 ? 'difficult' : 'very difficult';
+    return { value: r1(score), n: words.length, evidence: [`Flesch reading ease ${r1(score)} (${band}) over ${words.length} words in ${sentences.length} sentences`, `Flesch-Kincaid grade ${r1(grade)}`, `${r1(wps)} words per sentence, ${r1(spw)} syllables per word`] };
+  });
   rule('h2.formats', () => {
     // Only unambiguous values count: a number with both a thousands and a decimal separator, a money amount or
     // percentage with a one- or two-digit fraction, and a numeric date whose day is above 12.

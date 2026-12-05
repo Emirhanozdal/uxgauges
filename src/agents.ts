@@ -14,15 +14,25 @@ const skillSource = () => readFileSync(join(here, '..', 'skill', 'SKILL.md'), 'u
 export interface InitOptions { cwd?: string; url?: string; force?: boolean; hook?: boolean; targets?: string[] }
 export interface InitResult { written: string[]; skipped: string[]; notes: string[] }
 
-/** Where each agent reads project instructions. */
-const TARGETS: Record<string, { path: string; render: (skill: string) => string }> = {
+/** Where each agent reads project instructions, and how the skill is wrapped for it. */
+const body = (s: string) => s.replace(/^---[\s\S]*?---\n/, '');
+const desc = (s: string) => /description: (.*)/.exec(s)?.[1] ?? 'UX heuristic evaluation with layerbench-ux';
+const TARGETS: Record<string, { path: string; render: (skill: string) => string; block?: boolean }> = {
   claude: { path: '.claude/skills/ux-heuristics/SKILL.md', render: (s) => s },
   agents: { path: '.agents/skills/ux-heuristics/SKILL.md', render: (s) => s }, // Codex and other agents that read .agents/skills
-  cursor: {
-    path: '.cursor/rules/ux-heuristics.mdc',
-    render: (s) => `---\ndescription: ${/description: (.*)/.exec(s)?.[1] ?? 'UX heuristic evaluation with layerbench-ux'}\nalwaysApply: false\n---\n${s.replace(/^---[\s\S]*?---\n/, '')}`,
-  },
+  cursor: { path: '.cursor/rules/ux-heuristics.mdc', render: (s) => `---\ndescription: ${desc(s)}\nalwaysApply: false\n---\n${body(s)}` },
+  windsurf: { path: '.windsurf/rules/ux-heuristics.md', render: (s) => `---\ntrigger: model_decision\ndescription: ${desc(s)}\n---\n${body(s)}` },
+  cline: { path: '.clinerules/ux-heuristics.md', render: body },
+  copilot: { path: '.github/instructions/ux-heuristics.instructions.md', render: (s) => `---\napplyTo: "**/*.{html,htm,jsx,tsx,vue,svelte,astro,css,scss}"\ndescription: ${desc(s)}\n---\n${body(s)}` },
+  kiro: { path: '.kiro/steering/ux-heuristics.md', render: (s) => `---\ninclusion: manual\n---\n${body(s)}` },
+  roo: { path: '.roo/rules/ux-heuristics.md', render: body },
+  continue: { path: '.continue/rules/ux-heuristics.md', render: (s) => `---\nname: UX heuristics\ndescription: ${desc(s)}\nalwaysApply: false\n---\n${body(s)}` },
+  junie: { path: '.junie/guidelines.md', render: (s) => body(s), block: true },
+  gemini: { path: 'GEMINI.md', render: (s) => body(s), block: true },
+  // Codex, Amp, OpenCode, Zed, Jules, Factory and others read AGENTS.md at the project root.
+  'agents-md': { path: 'AGENTS.md', render: (s) => body(s), block: true },
 };
+const BEGIN = '<!-- layerbench-ux:begin -->', END = '<!-- layerbench-ux:end -->';
 
 export function init(opts: InitOptions = {}): InitResult {
   const cwd = opts.cwd ?? process.cwd();
@@ -38,7 +48,16 @@ export function init(opts: InitOptions = {}): InitResult {
   for (const t of opts.targets ?? Object.keys(TARGETS)) {
     const target = TARGETS[t];
     if (!target) { out.notes.push(`unknown target ${t} (known: ${Object.keys(TARGETS).join(', ')})`); continue; }
-    write(target.path, target.render(skill));
+    if (!target.block) { write(target.path, target.render(skill)); continue; }
+    // Shared files (AGENTS.md, GEMINI.md, guidelines): add or replace our own marked block, never the rest of the file.
+    const file = join(cwd, target.path);
+    const ours = `${BEGIN}\n${target.render(skill).trim()}\n${END}`;
+    const old = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    const next = old.includes(BEGIN) ? old.replace(new RegExp(`${BEGIN}[\\s\\S]*?${END}`), ours) : `${old}${old && !old.endsWith('\n') ? '\n' : ''}${old ? '\n' : ''}${ours}\n`;
+    if (next === old) { out.skipped.push(target.path); continue; }
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, next);
+    out.written.push(`${target.path}${old ? ' (section added)' : ''}`);
   }
   const cfgFile = join(cwd, '.layerbench-ux.json');
   if (!existsSync(cfgFile)) write('.layerbench-ux.json', JSON.stringify({ url: opts.url ?? 'http://localhost:3000', failOn: 'fail', ignore: [] }, null, 2) + '\n');

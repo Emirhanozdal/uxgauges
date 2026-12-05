@@ -26,8 +26,9 @@ npx -y layerbench-ux check http://localhost:3000   # fast desktop pass, compared
 
 `check` measures the page in a few seconds (no probes, no other pages) and lists only the measured rules your change made
 worse, each with its evidence and a fix. Run it after changing markup or styles; fix what it lists before you move on.
-`layerbench-ux init` installs this skill for Claude Code, Cursor and agents that read `.agents/skills`, and adds a Claude
-Code hook that runs `check` after every edit of a UI file.
+`layerbench-ux init` installs this skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo,
+Continue, Junie and agents that read `AGENTS.md` or `.agents/skills`, and adds a Claude Code hook that runs `check` after
+every edit of a UI file.
 
 ## Read the report
 

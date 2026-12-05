@@ -49,7 +49,7 @@ const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
 const HELP = `Usage: layerbench-ux <url> [options]
-       layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,agents] [--no-hook] [--force]
+       layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--force]
        layerbench-ux check [url] [--hook]
 
 Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics and legibility) at desktop and phone width.

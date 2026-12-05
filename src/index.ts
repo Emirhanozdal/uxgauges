@@ -12,3 +12,5 @@ export type { ProbeOutput } from './probes';
 export { applyIgnores, gate, diff, toSarif, githubAnnotations, ciSummary, scoreWithout } from './ci';
 export type { CiConfig, IgnoreEntry, IgnoreOutcome, GateResult, Diff, Change } from './ci';
 export { FIXES } from './fixes';
+export { init, check } from './agents';
+export type { InitOptions, InitResult, CheckOptions, CheckResult } from './agents';

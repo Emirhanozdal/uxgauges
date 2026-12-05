@@ -18,6 +18,17 @@ npx -y layerbench-ux http://localhost:3000 --json --out ux.json
 
 Needs Chrome or Chromium installed (set `CHROME_PATH` if it is not found). A run takes 10 to 40 seconds.
 
+## While you edit a UI
+
+```sh
+npx -y layerbench-ux check http://localhost:3000   # fast desktop pass, compared with the previous one
+```
+
+`check` measures the page in a few seconds (no probes, no other pages) and lists only the measured rules your change made
+worse, each with its evidence and a fix. Run it after changing markup or styles; fix what it lists before you move on.
+`layerbench-ux init` installs this skill for Claude Code, Cursor and agents that read `.agents/skills`, and adds a Claude
+Code hook that runs `check` after every edit of a UI file.
+
 ## Read the report
 
 - Statuses: `FAIL` and `WARN` are measured against the rule's threshold; `INFO` is a descriptive value with no
@@ -39,6 +50,8 @@ Needs Chrome or Chromium installed (set `CHROME_PATH` if it is not found). A run
    measured.
 4. Never invent a heuristic score for H9 or any heuristic the report lists as not measured.
 5. Order fixes by basis (standard first) and by how many elements the evidence lists, and name the element to change.
+   Failing and warning rules carry a `Fix:` line: start from it, apply it to the elements in the evidence, then measure
+   again and report the before and after values.
 6. If the page needs a sign-in, the CLI sees the signed-out page; say so.
 
 ## Rule ids

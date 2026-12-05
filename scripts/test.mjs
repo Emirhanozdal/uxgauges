@@ -195,6 +195,31 @@ try {
     check('type: the cut-off label is found, the ellipsis one is not', () => { assert.ok(/far too long/i.test(sh('l.text-clipped')), sh('l.text-clipped')); assert.ok(!/ellipsis on purpose/i.test(sh('l.text-clipped')), sh('l.text-clipped')); });
     check('good page: type rules pass or do not apply', () => { for (const id of ['l.justified', 'l.all-caps', 'l.text-clipped']) assert.ok(['pass', 'n/a'].includes(g[id].status), `${id} ${g[id].status} ${g[id].evidence}`); });
   }
+  // agents: init writes the skill and hook; check reports what an edit made worse
+  {
+    const { init, check: quickCheck } = await import('../dist/index.mjs');
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const dir = mkdtempSync(`${process.env.TMPDIR || '/tmp/'}lbx-init-`);
+    const r = init({ cwd: dir, url: 'http://localhost:5173' });
+    check('init: skill for three agents, config and hook', () => { for (const f of ['.claude/skills/ux-heuristics/SKILL.md', '.agents/skills/ux-heuristics/SKILL.md', '.cursor/rules/ux-heuristics.mdc', '.layerbench-ux.json']) assert.ok(r.written.includes(f), r.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.ok(/layerbench-ux check --hook/.test(JSON.stringify(st.hooks.PostToolUse))); assert.ok(/^---\ndescription: /.test(readFileSync(`${dir}/.cursor/rules/ux-heuristics.mdc`, 'utf8'))); });
+    const again = init({ cwd: dir });
+    check('init: a second run keeps files and does not add the hook twice', () => { assert.equal(again.written.length, 0, again.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.equal(st.hooks.PostToolUse.length, 1); });
+    let html = readFileSync('scripts/fixtures/good.html', 'utf8');
+    const dev = createServer((q, res) => { res.setHeader('content-type', 'text/html'); res.end(html); }).listen(0);
+    const devUrl = `http://127.0.0.1:${dev.address().port}/`;
+    const state = `${dir}/state`;
+    const first = await quickCheck({ url: devUrl, stateDir: state, editedFile: 'src/App.tsx' });
+    html = html.replace('<html lang="en">', '<html>').replace(/<label for="e">[^<]*<\/label>/, '');
+    const second = await quickCheck({ url: devUrl, stateDir: state, editedFile: 'src/App.tsx' });
+    const css = await quickCheck({ url: devUrl, stateDir: state, editedFile: 'README.md' });
+    dev.close();
+    check('check: the first run sets the reference', () => assert.ok(first.ran && /first measurement/.test(first.why), JSON.stringify(first.why)));
+    check('check: removing lang and a label shows up as worse, with fixes', () => { const w = second.worse.join('\n'); assert.ok(/h2.lang/.test(w) && /Fix: Set <html lang/.test(w), w); assert.ok(/h6.unlabelled-fields/.test(w), w); });
+    check('check: edits to non-UI files are not measured', () => assert.equal(css.ran, false));
+    const down = await quickCheck({ url: 'http://127.0.0.1:9/', stateDir: state });
+    check('check: no server, no measurement and no complaint', () => assert.ok(!down.ran && /nothing is listening/.test(down.why)));
+    rmSync(dir, { recursive: true, force: true });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

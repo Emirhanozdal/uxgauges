@@ -2,13 +2,55 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { audit } from './audit';
 import { medianReport, toMarkdown, type Report } from './report';
 import { applyIgnores, ciSummary, diff, gate, githubAnnotations, toSarif, type CiConfig } from './ci';
+import { check, init } from './agents';
 
 const args = process.argv.slice(2);
+
+// Subcommands for coding agents: init installs the skill and hook, check is what the hook runs.
+if (args[0] === 'init') {
+  const val = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
+  const r = init({ url: val('--url'), force: args.includes('--force'), hook: !args.includes('--no-hook'), targets: val('--targets')?.split(',') });
+  for (const w of r.written) console.log(`wrote   ${w}`);
+  for (const w of r.skipped) console.log(`kept    ${w} (exists; --force to overwrite)`);
+  for (const n of r.notes) console.log(n);
+  process.exit(0);
+}
+if (args[0] === 'check') {
+  const hook = args.includes('--hook');
+  let edited: string | undefined;
+  if (hook && !process.stdin.isTTY) {
+    // Claude Code passes the tool call on stdin.
+    const chunks: Buffer[] = [];
+    for await (const c of process.stdin) chunks.push(c as Buffer);
+    try { const ev = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); edited = ev.tool_input?.file_path ?? ev.tool_input?.path; } catch { /* not JSON: measure anyway */ }
+  }
+  let url = args[1] && !args[1].startsWith('--') ? args[1] : undefined;
+  if (!url && existsSync('.layerbench-ux.json')) { try { url = JSON.parse(readFileSync('.layerbench-ux.json', 'utf8')).url; } catch { /* fall through */ } }
+  if (!url) { console.error('No address: pass one, or set "url" in .layerbench-ux.json (layerbench-ux init writes it).'); process.exit(hook ? 0 : 1); }
+  try {
+    const r = await check({ url, editedFile: edited });
+    if (!r.ran) { if (!hook) console.log(`Not measured: ${r.why}.`); process.exit(0); }
+    if (r.worse.length) {
+      // Exit 2 hands stderr to the agent in Claude Code's PostToolUse hook, so it can fix what the edit made worse.
+      console.error(`layerbench-ux: this edit made ${r.worse.length} measured rule${r.worse.length === 1 ? '' : 's'} worse on ${url}:\n${r.worse.map((w) => `  ${w}`).join('\n')}${r.better.length ? `\nBetter: ${r.better.join('; ')}` : ''}`);
+      process.exit(hook ? 2 : 1);
+    }
+    if (!hook) console.log(r.why ?? `No measured rule got worse.${r.better.length ? ` Better: ${r.better.join('; ')}` : ''}`);
+    process.exit(0);
+  } catch (e) {
+    // A hook never blocks the agent on its own failure.
+    console.error(`layerbench-ux check could not measure ${url}: ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(hook ? 0 : 1);
+  }
+}
+
 const VALUED = ['--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
 const HELP = `Usage: layerbench-ux <url> [options]
+       layerbench-ux init [--url http://localhost:3000] [--targets claude,cursor,agents] [--no-hook] [--force]
+       layerbench-ux check [url] [--hook]
 
 Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics and legibility) at desktop and phone width.
 

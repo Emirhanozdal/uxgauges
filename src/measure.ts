@@ -520,6 +520,27 @@ export async function measure(at: 'desktop' | 'mobile', _opts: MeasureOptions = 
     return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] takes a ${want} but is type=${f.type} with no ${want === 'number' ? 'inputmode or pattern' : 'date type, pattern or picker'}`) };
   });
 
+  rule('h6.label-proximity', () => {
+    // Gestalt proximity: a label should sit closer to its own field than to any other field.
+    const gap = (a: DOMRect, b: DOMRect) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+    const boxes = fields.filter((f) => shown(f)).map((f) => ({ f, r: f.getBoundingClientRect() }));
+    const bad: string[] = [];
+    let n = 0;
+    for (const { f, r } of boxes) {
+      const label = Array.from(f.labels ?? []).find((l) => shown(l) && !l.contains(f) && clean(l.textContent ?? ''));
+      if (!label) continue;
+      const lr = label.getBoundingClientRect();
+      const own = gap(lr, r);
+      const others = boxes.filter((o) => o.f !== f && !o.f.contains(label)).map((o) => ({ o, d: gap(lr, o.r) }));
+      if (!others.length) continue;
+      n++;
+      const near = others.sort((a, b) => a.d - b.d)[0];
+      if (near.d < own) bad.push(`label "${clean(label.textContent ?? '').slice(0, 40)}" is ${Math.round(near.d)} px from ${say(near.o.f)} but ${Math.round(own)} px from its own field ${say(f)}`);
+    }
+    if (!n) return null;
+    return { value: bad.length / n, n, evidence: top(bad) };
+  });
+
   // ── H6
   rule('h6.unlabelled-fields', () => {
     const cand = fields.filter((f) => !(f instanceof HTMLInputElement && f.type === 'search') && !f.closest('[role=search], form[role=search]') && !/search|\bara\b|arama|suche|recherche|buscar/i.test(`${f.getAttribute('placeholder') ?? ''} ${f.getAttribute('name') ?? ''} ${f.getAttribute('aria-label') ?? ''}`) && shown(f));

@@ -109,6 +109,12 @@ try {
     check('readability: short Turkish sentences read as easy on Ateşman', () => { assert.equal(rd['h2.readability'].status, 'info', sh); assert.ok(rd['h2.readability'].value >= 70, sh); assert.ok(/Bezirci-Yılmaz/.test(sh), sh); });
     check('readability: the English good page is too short to rate', () => assert.equal(g['h2.readability'].status, 'n/a', `${g['h2.readability'].status}`));
   }
+  {
+    const lb = byId(await audit(base + 'labels.html', { settle: 200, mobile: false, probes: false, pages: false }));
+    const sh = `${lb['h6.label-proximity'].status} ${lb['h6.label-proximity'].value} | ${lb['h6.label-proximity'].evidence.join(' | ')}`;
+    check('label proximity: the Street label sits on the city field', () => { assert.equal(lb['h6.label-proximity'].n, 3, sh); assert.ok(Math.abs(lb['h6.label-proximity'].value - 1 / 3) < 1e-9, sh); assert.ok(/Street/.test(sh), sh); });
+    check('label proximity: the good form passes', () => assert.equal(g['h6.label-proximity'].status, 'pass', `${g['h6.label-proximity'].status} ${g['h6.label-proximity'].evidence}`));
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

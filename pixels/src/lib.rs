@@ -1,4 +1,4 @@
-// Screenshot metrics for layerbench-ux. Each follows the Aalto Interface Metrics implementation (aim2 branch,
+// Screenshot metrics for uxgauge. Each follows the Aalto Interface Metrics implementation (aim2 branch,
 // https://github.com/aalto-ui/aim, MIT licence, Copyright (c) Aalto University) it is named after.
 pub mod canny;
 pub mod congestion;

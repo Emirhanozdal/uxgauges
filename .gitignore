@@ -8,5 +8,5 @@ dist-pixels
 validation/snapshots
 validation/ratings
 .internal/
-.layerbench-ux/
+.uxgauge/
 validation/public/

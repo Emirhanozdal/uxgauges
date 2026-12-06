@@ -1,4 +1,4 @@
-name: layerbench-ux
+name: uxgauge
 description: Measure a page against Nielsen's 10 usability heuristics with cited rules, and fail the job on measured regressions.
 branding:
   icon: check-square
@@ -17,13 +17,13 @@ inputs:
     description: Path to an earlier JSON report of the same page; changes are shown and fail-on new compares against it.
     default: ''
   config:
-    description: Path to the config with ignore entries. .layerbench-ux.json is read when present.
+    description: Path to the config with ignore entries. .uxgauge.json is read when present.
     default: ''
   args:
     description: Further CLI options, for example --desktop-only or --no-probes.
     default: ''
   version:
-    description: layerbench-ux version from npm.
+    description: uxgauge version from npm.
     default: latest
 outputs:
   report:
@@ -47,14 +47,14 @@ runs:
         LBX_VERSION: ${{ inputs.version }}
       run: |
         set +e
-        out="$RUNNER_TEMP/layerbench-ux"
+        out="$RUNNER_TEMP/uxgauge"
         mkdir -p "$out"
         opts=(--json --out "$out/report.json" --sarif "$out/report.sarif" --summary "$out/summary.md" --github --fail-on "$LBX_FAIL_ON")
         [ -n "$LBX_FAIL_UNDER" ] && opts+=(--fail-under "$LBX_FAIL_UNDER")
         [ -n "$LBX_BASELINE" ] && opts+=(--baseline "$LBX_BASELINE")
         [ -n "$LBX_CONFIG" ] && opts+=(--config "$LBX_CONFIG")
         # shellcheck disable=SC2086
-        npx -y "layerbench-ux@$LBX_VERSION" "$LBX_URL" "${opts[@]}" $LBX_ARGS
+        npx -y "uxgauge@$LBX_VERSION" "$LBX_URL" "${opts[@]}" $LBX_ARGS
         code=$?
         echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
         echo "sarif=$out/report.sarif" >> "$GITHUB_OUTPUT"
@@ -62,6 +62,6 @@ runs:
     - if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: layerbench-ux
-        path: ${{ runner.temp }}/layerbench-ux
+        name: uxgauge
+        path: ${{ runner.temp }}/uxgauge
         if-no-files-found: ignore

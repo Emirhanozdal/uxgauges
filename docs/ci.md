@@ -1,4 +1,4 @@
-# Running layerbench-ux in continuous integration
+# Running uxgauge in continuous integration
 
 Measured rules read the rendered page and give the same value on the same page, so a gate on them fails when the page
 changed, not when the tool changed its mind. Judged answers (`--judge`) are never gated, and neither are timings (load speed, layout shift, blocking time, click
@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Start the site, or wait for a preview deployment, then:
-      - uses: Emirhanozdal/layerbench-ux@v0
+      - uses: Emirhanozdal/uxgauge@v0
         with:
           url: https://preview-${{ github.event.number }}.example.com/signup
           fail-on: fail
 ```
 
 The job writes an annotation for each failing or warning rule and a summary with every heuristic's score and coverage,
-and uploads the JSON report, a SARIF file and the summary as the `layerbench-ux` artifact. Ubuntu runners include
+and uploads the JSON report, a SARIF file and the summary as the `uxgauge` artifact. Ubuntu runners include
 Chrome; elsewhere set `CHROME_PATH`.
 
 ### Gating on what changed
@@ -36,7 +36,7 @@ Chrome; elsewhere set `CHROME_PATH`.
 Measure the main branch, keep its JSON report, and compare pull requests against it:
 
 ```yaml
-      - uses: Emirhanozdal/layerbench-ux@v0
+      - uses: Emirhanozdal/uxgauge@v0
         with:
           url: http://localhost:3000/
           baseline: ux-baseline.json
@@ -48,14 +48,14 @@ pull request. The summary lists what got worse and what got better.
 
 ## Source scan on pull requests
 
-`layerbench-ux scan` reads HTML, JSX/TSX, Vue, Svelte, Astro and CSS files without a browser and reports the rules that
+`uxgauge scan` reads HTML, JSX/TSX, Vue, Svelte, Astro and CSS files without a browser and reports the rules that
 can be read from what is written (language, zoom, positive tabindex, field types and autocomplete, generic link text,
 new-tab links, autoplay, click handlers without keyboard access, removed focus outlines, justified text, capitals and
 tight line height in running text), each with file and line. Its SARIF has file locations, so GitHub code scanning
 shows findings on the changed lines:
 
 ```yaml
-      - run: npx -y layerbench-ux scan src --sarif ux-scan.sarif --fail-on none
+      - run: npx -y uxgauge scan src --sarif ux-scan.sarif --fail-on none
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ux-scan.sarif
@@ -81,7 +81,7 @@ Exit codes: 0 passed, 1 the page could not be measured, 2 the gate failed.
 
 ## Ignoring a finding
 
-`.layerbench-ux.json` in the working directory (or `--config file`):
+`.uxgauge.json` in the working directory (or `--config file`):
 
 ```json
 {

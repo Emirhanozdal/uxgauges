@@ -2,4 +2,4 @@
 // highlight() to show the elements behind a rule's evidence on the page.
 import { highlight, measure } from './measure';
 
-(window as unknown as { __layerbenchUx: { measure: typeof measure; highlight: typeof highlight } }).__layerbenchUx = { measure, highlight };
+(window as unknown as { __uxgauge: { measure: typeof measure; highlight: typeof highlight } }).__uxgauge = { measure, highlight };

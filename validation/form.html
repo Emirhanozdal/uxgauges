@@ -65,7 +65,7 @@ const H = [
   ['H9', 'Help users recognise, diagnose and recover from errors'], ['H10', 'Help and documentation'], ['L', 'Legibility'],
 ];
 const SEVERITY = ['0 not a problem', '1 cosmetic', '2 minor', '3 major', '4 catastrophe'];
-const KEY = 'layerbench-ux-ratings';
+const KEY = 'uxgauge-ratings';
 let data = JSON.parse(localStorage.getItem(KEY) || '{"pages":{}}');
 let pages = [], files = new Map(), current = null, image = 'desktop';
 const $ = (id) => document.getElementById(id);

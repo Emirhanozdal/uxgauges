@@ -1,12 +1,13 @@
-# layerbench-ux
+# uxgauge
 
-Measures a web page against Nielsen's 10 usability heuristics and a set of legibility rules. Every rule says what it
+Measures a web page against Nielsen's 10 usability heuristics, legibility, deceptive patterns, performance and trust,
+and reads the results through ISO 9241-110, Shneiderman and Norman. Every rule says what it
 measures, the threshold it is held to and where that threshold comes from, and the report says how much of each
 heuristic was actually assessed.
 
 ```sh
-npx -y layerbench-ux https://example.com              # Markdown report on stdout
-npx -y layerbench-ux http://localhost:3000 --json --out ux.json
+npx -y uxgauge https://example.com              # Markdown report on stdout
+npx -y uxgauge http://localhost:3000 --json --out ux.json
 ```
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
@@ -21,23 +22,23 @@ unrelated text added to the evidence and with a second model; an answer that cha
 ## In coding agents
 
 ```sh
-npx -y layerbench-ux init --url http://localhost:3000
+npx -y uxgauge init --url http://localhost:3000
 ```
 
 Installs the skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo, Continue, Junie and
-agents that read `AGENTS.md`; registers the MCP server (`layerbench-ux mcp`: `ux_audit`, `ux_check`, `ux_fix_plan`,
+agents that read `AGENTS.md`; registers the MCP server (`uxgauge mcp`: `ux_audit`, `ux_check`, `ux_fix_plan`,
 `ux_rules`) for Claude Code, Cursor and VS Code; and adds a Claude Code hook that measures the dev server after each edit
 of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
-rules as ordered tasks for an agent to work through and verify with `layerbench-ux check`.
+rules as ordered tasks for an agent to work through and verify with `uxgauge check`.
 
 ## In continuous integration
 
 ```sh
-npx -y layerbench-ux http://localhost:3000 --fail-on fail --sarif ux.sarif   # exit 2 when a measured rule fails
-npx -y layerbench-ux http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
+npx -y uxgauge http://localhost:3000 --fail-on fail --sarif ux.sarif   # exit 2 when a measured rule fails
+npx -y uxgauge http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
 ```
 
-`npx -y layerbench-ux scan src` checks source files without a browser, with file and line for each finding. A GitHub
+`npx -y uxgauge scan src` checks source files without a browser, with file and line for each finding. A GitHub
 Action, code scanning, ignore entries with reasons and the options are described in `docs/ci.md`.
 
 ## Beyond Nielsen
@@ -112,15 +113,15 @@ The page is measured at 1440×900 and at 390×844.
 ## Use from code
 
 ```js
-import { audit, toMarkdown } from 'layerbench-ux';
+import { audit, toMarkdown } from 'uxgauge';
 const report = await audit('https://example.com');
 console.log(toMarkdown(report));
 ```
 
-`layerbench-ux/page.js` is the measuring script on its own. Evaluate it in any page (with axe-core loaded first) and
-call `window.__layerbenchUx.measure('desktop')`. For the pixel rules, take a PNG screenshot of the same screen and pass
-it to `analyzePng(png, cssWidth, wasmUrl)` from `layerbench-ux/pixels` (ship `layerbench-ux/pixels_bg.wasm` with your
-page), then merge `pixelValues(result)` into the measurement before `buildReport` from `layerbench-ux/report`. Run the
+`uxgauge/page.js` is the measuring script on its own. Evaluate it in any page (with axe-core loaded first) and
+call `window.__uxgauge.measure('desktop')`. For the pixel rules, take a PNG screenshot of the same screen and pass
+it to `analyzePng(png, cssWidth, wasmUrl)` from `uxgauge/pixels` (ship `uxgauge/pixels_bg.wasm` with your
+page), then merge `pixelValues(result)` into the measurement before `buildReport` from `uxgauge/report`. Run the
 WebAssembly in a page you control: a site's Content-Security-Policy may forbid it.
 
 ## Agent skill

@@ -111,7 +111,7 @@ export function toSarif(report: Report, ignored: Ignored[] = []): object {
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json', version: '2.1.0',
     runs: [{
-      tool: { driver: { name: 'layerbench-ux', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/layerbench-ux', rules: RULES.filter((r) => (r.kind ?? 'scored') === 'scored' && r.good !== r.bad).map((r) => ({ id: r.id, name: r.title, shortDescription: { text: r.title }, fullDescription: { text: r.measures }, help: { text: `${r.measures} Threshold: pass ${r.good}, fail ${r.bad}. Source: ${r.source}${FIXES[r.id] ? ` Fix: ${FIXES[r.id]}` : ''}` }, properties: { heuristic: r.heuristic, basis: r.basis, tags: [r.heuristic, r.basis] } })) } },
+      tool: { driver: { name: 'uxgauge', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/uxgauge', rules: RULES.filter((r) => (r.kind ?? 'scored') === 'scored' && r.good !== r.bad).map((r) => ({ id: r.id, name: r.title, shortDescription: { text: r.title }, fullDescription: { text: r.measures }, help: { text: `${r.measures} Threshold: pass ${r.good}, fail ${r.bad}. Source: ${r.source}${FIXES[r.id] ? ` Fix: ${FIXES[r.id]}` : ''}` }, properties: { heuristic: r.heuristic, basis: r.basis, tags: [r.heuristic, r.basis] } })) } },
       results,
       properties: { url: report.url, measuredAt: report.at, catalog: report.catalog, validated: report.validated },
     }],

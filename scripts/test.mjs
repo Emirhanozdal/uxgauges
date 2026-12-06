@@ -225,7 +225,7 @@ try {
       const rules = await ask(3, 'tools/call', { name: 'ux_rules', arguments: { heuristic: 'L' } });
       const fp = await ask(4, 'tools/call', { name: 'ux_fix_plan', arguments: { url: base + 'bad.html', format: 'json' } });
       child.stdin.end();
-      check('mcp: initializes and lists four tools', () => { assert.equal(init0.result.serverInfo.name, 'layerbench-ux'); assert.deepEqual(list.result.tools.map((x) => x.name), ['ux_audit', 'ux_check', 'ux_fix_plan', 'ux_rules']); });
+      check('mcp: initializes and lists four tools', () => { assert.equal(init0.result.serverInfo.name, 'uxgauge'); assert.deepEqual(list.result.tools.map((x) => x.name), ['ux_audit', 'ux_check', 'ux_fix_plan', 'ux_rules']); });
       check('mcp: the catalogue for legibility', () => assert.ok(/l\.contrast/.test(rules.result.content[0].text) && !/h1\./.test(rules.result.content[0].text)));
       check('mcp: a fix plan for the bad page', () => { const p = JSON.parse(fp.result.content[0].text); assert.ok(p.tasks.length > 5 && p.tasks[0].fix); });
     }
@@ -256,10 +256,10 @@ try {
     const dir = mkdtempSync(`${process.env.TMPDIR || '/tmp/'}lbx-init-`);
     writeFileSync(`${dir}/AGENTS.md`, '# Project rules\n\nUse pnpm.\n');
     const r = init({ cwd: dir, url: 'http://localhost:5173' });
-    check('init: skill for three agents, config and hook', () => { for (const f of ['.claude/skills/ux-heuristics/SKILL.md', '.agents/skills/ux-heuristics/SKILL.md', '.cursor/rules/ux-heuristics.mdc', '.layerbench-ux.json']) assert.ok(r.written.includes(f), r.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.ok(/layerbench-ux check --hook/.test(JSON.stringify(st.hooks.PostToolUse))); assert.ok(/^---\ndescription: /.test(readFileSync(`${dir}/.cursor/rules/ux-heuristics.mdc`, 'utf8'))); });
+    check('init: skill for three agents, config and hook', () => { for (const f of ['.claude/skills/ux-heuristics/SKILL.md', '.agents/skills/ux-heuristics/SKILL.md', '.cursor/rules/ux-heuristics.mdc', '.uxgauge.json']) assert.ok(r.written.includes(f), r.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.ok(/uxgauge check --hook/.test(JSON.stringify(st.hooks.PostToolUse))); assert.ok(/^---\ndescription: /.test(readFileSync(`${dir}/.cursor/rules/ux-heuristics.mdc`, 'utf8'))); });
     const again = init({ cwd: dir });
-    check('init: twelve agent targets, shared files get a marked section and keep their own text', () => { for (const f of ['.windsurf/rules/ux-heuristics.md', '.clinerules/ux-heuristics.md', '.github/instructions/ux-heuristics.instructions.md', '.kiro/steering/ux-heuristics.md', '.roo/rules/ux-heuristics.md', '.continue/rules/ux-heuristics.md', 'GEMINI.md', '.junie/guidelines.md']) assert.ok(r.written.some((w) => w.startsWith(f)), f); const a = readFileSync(`${dir}/AGENTS.md`, 'utf8'); assert.ok(a.startsWith('# Project rules') && /Use pnpm/.test(a) && a.includes('<!-- layerbench-ux:begin -->')); });
-    check('init: MCP server entries for Claude Code, Cursor and VS Code', () => { assert.ok(JSON.parse(readFileSync(`${dir}/.mcp.json`, 'utf8')).mcpServers['layerbench-ux']); assert.ok(JSON.parse(readFileSync(`${dir}/.cursor/mcp.json`, 'utf8')).mcpServers['layerbench-ux']); assert.equal(JSON.parse(readFileSync(`${dir}/.vscode/mcp.json`, 'utf8')).servers['layerbench-ux'].type, 'stdio'); });
+    check('init: twelve agent targets, shared files get a marked section and keep their own text', () => { for (const f of ['.windsurf/rules/ux-heuristics.md', '.clinerules/ux-heuristics.md', '.github/instructions/ux-heuristics.instructions.md', '.kiro/steering/ux-heuristics.md', '.roo/rules/ux-heuristics.md', '.continue/rules/ux-heuristics.md', 'GEMINI.md', '.junie/guidelines.md']) assert.ok(r.written.some((w) => w.startsWith(f)), f); const a = readFileSync(`${dir}/AGENTS.md`, 'utf8'); assert.ok(a.startsWith('# Project rules') && /Use pnpm/.test(a) && a.includes('<!-- uxgauge:begin -->')); });
+    check('init: MCP server entries for Claude Code, Cursor and VS Code', () => { assert.ok(JSON.parse(readFileSync(`${dir}/.mcp.json`, 'utf8')).mcpServers['uxgauge']); assert.ok(JSON.parse(readFileSync(`${dir}/.cursor/mcp.json`, 'utf8')).mcpServers['uxgauge']); assert.equal(JSON.parse(readFileSync(`${dir}/.vscode/mcp.json`, 'utf8')).servers['uxgauge'].type, 'stdio'); });
     check('init: a second run keeps files and does not add the hook twice', () => { assert.equal(again.written.length, 0, again.written.join(', ')); const st = JSON.parse(readFileSync(`${dir}/.claude/settings.json`, 'utf8')); assert.equal(st.hooks.PostToolUse.length, 1); });
     let html = readFileSync('scripts/fixtures/good.html', 'utf8');
     const dev = createServer((q, res) => { res.setHeader('content-type', 'text/html'); res.end(html); }).listen(0);
@@ -284,10 +284,10 @@ try {
     const pg = await br.newPage();
     await pg.goto(base + 'labels.html');
     await pg.evaluate(readFileSync('dist/page.js', 'utf8'));
-    await pg.evaluate(() => window.__layerbenchUx.measure('desktop'));
-    const marked = await pg.evaluate(() => window.__layerbenchUx.highlight('h6.label-proximity'));
+    await pg.evaluate(() => window.__uxgauge.measure('desktop'));
+    const marked = await pg.evaluate(() => window.__uxgauge.highlight('h6.label-proximity'));
     const boxes = await pg.evaluate(() => document.querySelectorAll('[data-lbx-mark]').length);
-    const cleared = await pg.evaluate(() => { window.__layerbenchUx.highlight(); return document.querySelectorAll('[data-lbx-mark]').length; });
+    const cleared = await pg.evaluate(() => { window.__uxgauge.highlight(); return document.querySelectorAll('[data-lbx-mark]').length; });
     await br.close();
     check('highlight: the misplaced label and its field are outlined, then cleared', () => { assert.ok(marked >= 1 && boxes === marked, `${marked} ${boxes}`); assert.equal(cleared, 0); });
   }

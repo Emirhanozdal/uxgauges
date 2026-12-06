@@ -512,7 +512,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   });
 
   // ── H5
-  const hint = (f: HTMLElement) => clean([f.getAttribute('name'), f.id, f.getAttribute('autocomplete'), f.getAttribute('placeholder'), f.getAttribute('aria-label'), ...Array.from((f as HTMLInputElement).labels ?? []).map((l) => l.textContent)].join(' ')).toLowerCase();
+  // A field with no label often has its caption written just before it, as a span or div: that text says what it is for.
+  const caption = (f: HTMLElement) => { if ((f as HTMLInputElement).labels?.length) return ''; const prev = f.previousElementSibling ?? (f.parentElement?.childElementCount === 1 ? f.parentElement.previousElementSibling : null); const t = clean(prev?.textContent ?? ''); return t.length <= 40 ? t : ''; };
+  const hint = (f: HTMLElement) => clean([f.getAttribute('name'), f.id, f.getAttribute('autocomplete'), f.getAttribute('placeholder'), f.getAttribute('aria-label'), ...Array.from((f as HTMLInputElement).labels ?? []).map((l) => l.textContent), caption(f)].join(' ')).toLowerCase();
   rule('h5.input-types', () => {
     const cand: { f: HTMLInputElement; want: string }[] = [];
     for (const f of fields) {
@@ -629,8 +631,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   });
   rule('h6.link-purpose', () => {
     const named = links.filter((a) => linkName(a));
-    if (named.length < 5) return null;
     const bad = named.filter((a) => GENERIC.test(linkName(a)) && !a.getAttribute('aria-describedby'));
+    // On a page with few links a share is noisy, but one "click here" is still one.
+    if (named.length < 5 && !bad.length) return null;
     return { value: bad.length / named.length, n: named.length, evidence: top(bad).map(say) };
   });
   rule('h6.breadcrumbs', () => {
@@ -779,7 +782,8 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       } catch { /* selector in a frame or shadow root */ }
     }
   }
-  const paragraphs = textItems.filter((t) => t.el.closest('p, li, dd, blockquote, td, article') && !t.el.closest('nav, header, footer, button, [role=navigation]'));
+  // Running text: paragraphs and list items, and sentence-length text set straight in a div or span, as many sites do.
+  const paragraphs = textItems.filter((t) => (t.el.closest('p, li, dd, blockquote, td, article') || (t.el.matches('div, span') && t.chars >= 60 && /[.!?]/.test(t.el.textContent ?? ''))) && !t.el.closest('nav, header, footer, button, label, [role=navigation], [role=button]'));
   rule('l.body-size', () => {
     const total = paragraphs.reduce((s, t) => s + t.chars, 0);
     if (total < 200) return null;
@@ -962,8 +966,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     return { value: bad.length, n: boxes.length, evidence: top(bad).map((b) => `${say(b.closest('label') ?? b)} is ticked before the visitor touches it`) };
   });
   rule('d.confirmshaming', () => {
-    const shame = /^(no|nope|hayır|vazgeç)\b[^.!]{0,12}[,.!]?\s.*\b(i('| a)?m not|i don'?t|i do not|i'?d rather|i prefer (not|paying|missing)|i hate|istemiyorum|sevmiyorum|ilgilenmiyorum|kaçırmak istiyorum|tam fiyat|full price)\b/i;
-    const cand = all.filter((el) => el.matches('a, button, [role=button]') && shown(el));
+    const shame = /^(no|nope|hayır|vazgeç)\b[^.!]{0,12}[,.!]?\s.*\b(i('| a)?m not|i don'?t|i do not|i'?d rather|i prefer|i hate|istemiyorum|sevmiyorum|ilgilenmiyorum|kaçırmak istiyorum|tam fiyat|full price)\b/i;
+    // Dismiss links are often plain text with a click handler, not a link or a button.
+    const cand = all.filter((el) => el.matches('a, button, [role=button], [onclick]') && shown(el));
     const bad = cand.filter((el) => { const t = clean((el as HTMLElement).innerText ?? ''); return t.length >= 15 && t.length <= 120 && shame.test(t); });
     return { value: bad.length, n: cand.length, evidence: top(bad).map(say) };
   });

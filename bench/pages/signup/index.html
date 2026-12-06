@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Page</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; margin: 0; background: #fafafa; color: #222; font-size: 13px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 32px; background: #fff; border-bottom: 1px solid #eee; }
+  .brand { font-weight: 700; font-size: 18px; }
+  main { max-width: 440px; margin: 48px auto; background: #fff; padding: 32px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .title { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .sub { color: #aaa; margin-bottom: 24px; }
+  input { display: block; width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 14px; border: 1px solid #e3e3e3; border-radius: 4px; font-size: 13px; }
+  input:focus { outline: none; }
+  .terms { font-size: 11px; color: #bbb; margin: 8px 0 18px; }
+  .btn { background: #7fb3ff; color: #fff; padding: 12px; text-align: center; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .err { color: #e44; font-size: 11px; display: none; }
+  .foot { text-align: center; margin-top: 18px; color: #999; }
+  .foot a { color: #999; text-decoration: none; }
+</style>
+</head>
+<body>
+<header><div class="brand">Nimbus</div><div><a href="/login" style="color:#999;text-decoration:none">Sign in</a></div></header>
+<main>
+  <div class="title">Create your account</div>
+  <div class="sub">Start your 14-day trial. No card needed.</div>
+  <form id="f" novalidate>
+    <input name="fullname" placeholder="Full name">
+    <input name="email" type="text" placeholder="Email">
+    <input name="phone" type="text" placeholder="Phone (optional)">
+    <input name="password" type="password" placeholder="Password">
+    <input name="company" placeholder="Company">
+    <div class="terms"><input type="checkbox" checked style="display:inline;width:auto;margin:0 6px 0 0">Send me product news and offers</div>
+    <div class="err" id="e">Something went wrong.</div>
+    <div class="btn" onclick="submitForm()">CREATE ACCOUNT</div>
+  </form>
+  <div class="foot">Already have an account? <a href="/login">Click here</a></div>
+</main>
+<script>
+  function submitForm() {
+    const f = document.getElementById('f');
+    const bad = [...f.querySelectorAll('input[name=fullname],input[name=email],input[name=password]')].some((i) => !i.value);
+    if (bad) { f.reset(); document.getElementById('e').style.display = 'block'; }
+  }
+</script>
+</body>
+</html>

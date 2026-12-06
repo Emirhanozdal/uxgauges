@@ -1,0 +1,634 @@
+{
+ "signup": [
+  {
+   "id": "zoom",
+   "problem": "Viewport forbids zooming",
+   "rules": [
+    "h7.zoom"
+   ],
+   "fixed": "const c=document.querySelector('meta[name=viewport]')?.content||''; return !/user-scalable\\s*=\\s*(no|0)/i.test(c) && !(/maximum-scale\\s*=\\s*([\\d.]+)/i.test(c) && Number(/maximum-scale\\s*=\\s*([\\d.]+)/i.exec(c)[1])<2);"
+  },
+  {
+   "id": "lang",
+   "problem": "No page language",
+   "rules": [
+    "h2.lang"
+   ],
+   "fixed": "return !!document.documentElement.lang;"
+  },
+  {
+   "id": "title",
+   "problem": "Page title says nothing (\"Page\")",
+   "rules": [
+    "h1.page-title"
+   ],
+   "fixed": "const t=document.title.trim(); return t.length>4 && !/^page$/i.test(t);"
+  },
+  {
+   "id": "labels",
+   "problem": "Fields have only placeholders, no visible labels",
+   "rules": [
+    "h6.unlabelled-fields",
+    "h6.label-proximity"
+   ],
+   "fixed": "return [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(vis).every(i=>[...(i.labels||[])].some(l=>vis(l)&&l.textContent.trim().length>1));"
+  },
+  {
+   "id": "email-type",
+   "problem": "Email field is type=\"text\"",
+   "rules": [
+    "h5.input-types"
+   ],
+   "fixed": "const e=[...document.querySelectorAll('input')].find(i=>/mail/i.test(i.name+i.id+i.placeholder+(i.labels?.[0]?.textContent||''))); return !!e && e.type==='email';"
+  },
+  {
+   "id": "autocomplete",
+   "problem": "Name and email fields have no autocomplete token",
+   "rules": [
+    "h5.autocomplete"
+   ],
+   "fixed": "const ins=[...document.querySelectorAll('input')].filter(i=>/mail|name/i.test(i.name+i.id)&&i.type!=='hidden'); return ins.length>0 && ins.every(i=>{const a=i.getAttribute('autocomplete'); return a && !/^(on|off)$/i.test(a);});"
+  },
+  {
+   "id": "submit-div",
+   "problem": "Submit control is a div a keyboard cannot reach",
+   "rules": [
+    "h7.pointer-only"
+   ],
+   "fixed": "return [...document.querySelectorAll('button,input[type=submit]')].some(b=>/create|sign ?up|account|start/i.test(b.textContent+b.value));"
+  },
+  {
+   "id": "focus",
+   "problem": "Focus outline removed from inputs",
+   "rules": [
+    "h1.focus-visible"
+   ],
+   "fixed": "const i=[...document.querySelectorAll('input')].find(vis); i.focus(); const s=getComputedStyle(i); return (s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0)||s.boxShadow!=='none';"
+  },
+  {
+   "id": "preticked",
+   "problem": "Marketing consent is pre-ticked",
+   "rules": [
+    "d.preselected"
+   ],
+   "fixed": "return ![...document.querySelectorAll('input[type=checkbox]')].some(c=>c.checked&&/news|offer|market/i.test((c.closest('label')||c.parentNode).textContent));"
+  },
+  {
+   "id": "reset",
+   "problem": "A failed submit erases what was typed",
+   "rules": [
+    "h9.error-kept"
+   ],
+   "fixed": "const f=[...document.querySelectorAll('input')].find(i=>/name/i.test(i.name+i.id)); f.value='Ada Lovelace'; await submitAttempt(/create|sign ?up|account|start/i); return f.isConnected && f.value==='Ada Lovelace';"
+  },
+  {
+   "id": "vague-error",
+   "problem": "Error message does not say what is wrong (\"Something went wrong\")",
+   "rules": [
+    "h9.error-fix",
+    "h9.error-shown"
+   ],
+   "fixed": "await submitAttempt(/create|sign ?up|account|start/i); if (document.querySelector('input[required]')) return true; return [...document.querySelectorAll('body *')].some(e=>vis(e)&&e.children.length===0&&/(email|password|name).*(required|enter|missing|needed)|(enter|required|missing).*(email|password|name)/i.test(e.textContent));"
+  },
+  {
+   "id": "contrast",
+   "problem": "Subtitle and consent text below 4.5:1 contrast",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const els=find(/14-day trial|product news/i); return els.length>0 && els.every(e=>contrast(e)>=4.5);"
+  },
+  {
+   "id": "small-text",
+   "problem": "Running text set at 13px",
+   "rules": [
+    "l.body-size"
+   ],
+   "fixed": "const els=find(/14-day trial/i); return els.length>0 && els.every(e=>parseFloat(getComputedStyle(e).fontSize)>=16);"
+  },
+  {
+   "id": "click-here",
+   "problem": "Link text \"Click here\"",
+   "rules": [
+    "h6.link-purpose"
+   ],
+   "fixed": "return ![...document.querySelectorAll('a')].some(a=>/^\\s*click here\\s*$/i.test(a.textContent));"
+  }
+ ],
+ "checkout": [
+  {
+   "id": "labels",
+   "problem": "Payment fields have only placeholders",
+   "rules": [
+    "h6.unlabelled-fields"
+   ],
+   "fixed": "return [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(vis).every(i=>[...(i.labels||[])].some(l=>vis(l)&&l.textContent.trim().length>1));"
+  },
+  {
+   "id": "label-contrast",
+   "problem": "Field labels at #999 on white",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const els=[...document.querySelectorAll('label')].filter(vis); return els.length>0 && els.every(e=>contrast(e)>=4.5);"
+  },
+  {
+   "id": "autocomplete",
+   "problem": "Address, email and card fields have no autocomplete tokens",
+   "rules": [
+    "h5.autocomplete"
+   ],
+   "fixed": "const ins=[...document.querySelectorAll('input')].filter(i=>/fname|lname|first|last|street|address|city|zip|post|mail|card|exp|cvc/i.test(i.name+i.id)); return ins.length>=6 && ins.filter(i=>{const a=i.getAttribute('autocomplete'); return a&&!/^(on|off)$/i.test(a);}).length>=ins.length-1;"
+  },
+  {
+   "id": "input-types",
+   "problem": "Email is type=\"text\" and card fields have no numeric keyboard",
+   "rules": [
+    "h5.input-types"
+   ],
+   "fixed": "const m=[...document.querySelectorAll('input')].find(i=>/mail/i.test(i.name+i.id)); const c=[...document.querySelectorAll('input')].find(i=>/card|cc-number/i.test(i.name+i.id+(i.autocomplete||''))); return !!m&&m.type==='email'&&!!c&&(c.inputMode==='numeric'||c.type==='tel'||c.type==='number');"
+  },
+  {
+   "id": "reset",
+   "problem": "A failed payment erases every field",
+   "rules": [
+    "h9.error-kept"
+   ],
+   "fixed": "const f=[...document.querySelectorAll('input')].find(i=>/fname|first/i.test(i.name+i.id)); f.value='Ada'; await submitAttempt(/pay/i); return f.isConnected&&f.value==='Ada';"
+  },
+  {
+   "id": "error-text",
+   "problem": "Error says \"Error 422: validation failed\"",
+   "rules": [
+    "h9.error-fix"
+   ],
+   "fixed": "await submitAttempt(/pay/i); if (document.querySelector('#ship input[required], form input[required]')) return true; const t=document.body.innerText; return !/422|validation failed/i.test(t) && /(required|enter|missing|please)/i.test(t);"
+  },
+  {
+   "id": "error-place",
+   "problem": "Error shown below the form, away from the fields",
+   "rules": [
+    "h9.error-placed"
+   ],
+   "fixed": "await submitAttempt(/pay/i); if (document.querySelector('form input[required]')) return true; return !!document.querySelector('[aria-invalid=true]') || [...document.querySelectorAll('[aria-describedby]')].some(i=>{const d=document.getElementById(i.getAttribute('aria-describedby').split(' ')[0]); return d&&vis(d)&&d.textContent.trim();});"
+  },
+  {
+   "id": "targets",
+   "problem": "Remove controls 10px text and a 16px \"x\"",
+   "rules": [
+    "h5.target-size"
+   ],
+   "fixed": "const bs=[...document.querySelectorAll('.summary button, aside button, button')].filter(b=>vis(b)&&/remove|\u00d7|delete/i.test(b.textContent+(b.getAttribute('aria-label')||''))); return bs.length>0 && bs.every(b=>{const r=b.getBoundingClientRect(); return r.width>=24&&r.height>=24;});"
+  },
+  {
+   "id": "icon-name",
+   "problem": "The \"\u00d7\" remove button has no accessible name",
+   "rules": [
+    "h6.icon-only"
+   ],
+   "fixed": "const bs=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='\u00d7'); return bs.every(b=>(b.getAttribute('aria-label')||b.title||'').trim().length>2);"
+  },
+  {
+   "id": "fonts",
+   "problem": "Four font families on one page",
+   "rules": [
+    "h4.font-families"
+   ],
+   "fixed": "const fams=new Set([...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>getComputedStyle(e).fontFamily.split(',')[0].trim().toLowerCase())); return fams.size<=2;"
+  },
+  {
+   "id": "urgency",
+   "problem": "Fake countdown and stock pressure",
+   "rules": [
+    "d.urgency"
+   ],
+   "fixed": "return !/order in the next|lose your discount/i.test(document.body.innerText);"
+  }
+ ],
+ "pricing": [
+  {
+   "id": "cookie-reject",
+   "problem": "Cookie banner offers \"Accept all\" but no equal way to refuse",
+   "rules": [
+    "d.cookie-reject"
+   ],
+   "fixed": "const b=[...document.querySelectorAll('button,a')].filter(vis); return b.some(x=>/reject|decline|refuse|necessary only|only necessary|essential only/i.test(x.textContent)) || !/cookie/i.test(document.body.innerText);"
+  },
+  {
+   "id": "cta-competition",
+   "problem": "Two to six differently coloured calls to action compete in every row",
+   "rules": [
+    "h8.cta-competition"
+   ],
+   "fixed": "const cs=[...document.querySelectorAll('a,button')].filter(vis).map(e=>getComputedStyle(e).backgroundColor).filter(c=>c!=='rgba(0, 0, 0, 0)'&&c!=='rgb(255, 255, 255)'); return new Set(cs).size<=3;"
+  },
+  {
+   "id": "headings",
+   "problem": "No h1; plan names and title are divs",
+   "rules": [
+    "h4.headings"
+   ],
+   "fixed": "return document.querySelectorAll('h1').length===1;"
+  },
+  {
+   "id": "justified",
+   "problem": "FAQ text justified",
+   "rules": [
+    "l.justified"
+   ],
+   "fixed": "return ![...document.querySelectorAll('p,div')].some(e=>vis(e)&&getComputedStyle(e).textAlign==='justify'&&e.textContent.trim().length>80);"
+  },
+  {
+   "id": "line-height",
+   "problem": "FAQ and plan lists set at line height 1.2 to 1.3",
+   "rules": [
+    "l.line-height"
+   ],
+   "fixed": "const ps=[...document.querySelectorAll('p,li')].filter(e=>vis(e)&&e.textContent.trim().length>0); return ps.every(p=>{const s=getComputedStyle(p); const lh=s.lineHeight==='normal'?1.2*parseFloat(s.fontSize):parseFloat(s.lineHeight); return lh/parseFloat(s.fontSize)>=1.45;});"
+  },
+  {
+   "id": "more-links",
+   "problem": "Links say only \"More\"",
+   "rules": [
+    "h6.link-purpose"
+   ],
+   "fixed": "return ![...document.querySelectorAll('a')].some(a=>/^\\s*more\\s*$/i.test(a.textContent));"
+  },
+  {
+   "id": "contrast",
+   "problem": "Nav links, plan names and subtitle in light grey",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const els=[...find(/Pick a plan/i), ...[...document.querySelectorAll('nav a')].filter(a=>vis(a)&&getComputedStyle(a).backgroundColor==='rgba(0, 0, 0, 0)')]; return els.length>0 && els.every(e=>contrast(e)>=4.5);"
+  }
+ ],
+ "article": [
+  {
+   "id": "headline",
+   "problem": "The headline is a div, the page has no h1",
+   "rules": [
+    "h4.headings"
+   ],
+   "fixed": "return document.querySelectorAll('h1').length===1 && /build times/i.test(document.querySelector('h1').textContent);"
+  },
+  {
+   "id": "headline-leading",
+   "problem": "Headline line height 0.9: wrapped lines touch",
+   "rules": [
+    "l.heading-leading"
+   ],
+   "fixed": "const h=find(/cut our build times/i)[0]; const s=getComputedStyle(h); const lh=s.lineHeight==='normal'?1.2*parseFloat(s.fontSize):parseFloat(s.lineHeight); return lh/parseFloat(s.fontSize)>=1;"
+  },
+  {
+   "id": "body",
+   "problem": "Body copy 14px, line height 1.25, justified, grey #666",
+   "rules": [
+    "l.body-size",
+    "l.line-height",
+    "l.justified"
+   ],
+   "fixed": "const p=find(/Last spring our main build/i)[0]; const s=getComputedStyle(p); const lh=s.lineHeight==='normal'?1.2*parseFloat(s.fontSize):parseFloat(s.lineHeight); return parseFloat(s.fontSize)>=16 && lh/parseFloat(s.fontSize)>=1.4 && s.textAlign!=='justify';"
+  },
+  {
+   "id": "line-length",
+   "problem": "Running lines span the whole window",
+   "rules": [
+    "l.line-length"
+   ],
+   "fixed": "const p=find(/Last spring our main build/i)[0]; const cpl=p.getBoundingClientRect().width/(parseFloat(getComputedStyle(p).fontSize)*0.5); return cpl<=90;"
+  },
+  {
+   "id": "autoplay",
+   "problem": "Video plays automatically with sound and no controls",
+   "rules": [
+    "h3.autoplay-sound"
+   ],
+   "fixed": "const v=document.querySelector('video'); return !v || !v.hasAttribute('autoplay') || v.muted || v.hasAttribute('muted') || v.hasAttribute('controls');"
+  },
+  {
+   "id": "link-text",
+   "problem": "Links say \"here\" and \"read more\"; links not underlined in text",
+   "rules": [
+    "h6.link-purpose",
+    "h4.link-distinct"
+   ],
+   "fixed": "const as=[...document.querySelectorAll('p a')]; return !as.some(a=>/^\\s*(here|read more)\\s*$/i.test(a.textContent)) && as.every(a=>getComputedStyle(a).textDecorationLine.includes('underline')||getComputedStyle(a).fontWeight>=600);"
+  },
+  {
+   "id": "share-names",
+   "problem": "Share buttons are unlabelled icons, 22px",
+   "rules": [
+    "h6.icon-only",
+    "h5.target-size"
+   ],
+   "fixed": "const bs=[...document.querySelectorAll('button')].filter(b=>vis(b)&&!b.textContent.trim()); return bs.every(b=>(b.getAttribute('aria-label')||b.title||'').trim().length>1 && b.getBoundingClientRect().width>=24);"
+  },
+  {
+   "id": "new-tab",
+   "problem": "Related posts open in a new tab without saying so",
+   "rules": [
+    "h3.new-window"
+   ],
+   "fixed": "return [...document.querySelectorAll('a[target=_blank]')].every(a=>/new (tab|window)/i.test(a.textContent+(a.getAttribute('aria-label')||'')));"
+  },
+  {
+   "id": "overlay",
+   "problem": "Newsletter overlay covers the article on arrival",
+   "rules": [
+    "h8.overlays"
+   ],
+   "fixed": "const o=[...document.querySelectorAll('body *')].find(e=>vis(e)&&getComputedStyle(e).position==='fixed'&&e.getBoundingClientRect().width>=innerWidth*0.9&&e.getBoundingClientRect().height>=innerHeight*0.9); return !o;"
+  },
+  {
+   "id": "confirmshaming",
+   "problem": "Dismiss text shames the reader (\"I prefer slow builds\")",
+   "rules": [
+    "d.confirmshaming"
+   ],
+   "fixed": "return !/prefer slow builds/i.test(document.body.textContent);"
+  },
+  {
+   "id": "lang-ok-title",
+   "problem": "Page title says only \"Blog\"",
+   "rules": [
+    "h1.page-title"
+   ],
+   "fixed": "return document.title.trim().length>8 && !/^blog$/i.test(document.title.trim());"
+  }
+ ],
+ "settings": [
+  {
+   "id": "tabindex",
+   "problem": "Positive tabindex reorders the keyboard path",
+   "rules": [
+    "h7.tab-order"
+   ],
+   "fixed": "return ![...document.querySelectorAll('[tabindex]')].some(e=>Number(e.getAttribute('tabindex'))>0);"
+  },
+  {
+   "id": "nav-divs",
+   "problem": "Sidebar items and Save are divs with click handlers, no keyboard access",
+   "rules": [
+    "h7.pointer-only"
+   ],
+   "fixed": "const clickables=[...document.querySelectorAll('div[onclick],span[onclick]')].filter(vis); return clickables.every(e=>e.getAttribute('role')&&e.tabIndex>=0);"
+  },
+  {
+   "id": "toggle-names",
+   "problem": "Toggles have no role, state or name",
+   "rules": [
+    "h6.icon-only",
+    "h7.pointer-only"
+   ],
+   "fixed": "const t=[...document.querySelectorAll('[role=switch],input[type=checkbox],.toggle,button[aria-pressed]')].filter(vis); return t.length>=2 && t.every(e=>(e.matches('input')&&e.labels?.length)||(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby'))&&(e.hasAttribute('aria-checked')||e.hasAttribute('aria-pressed')||e.matches('input')));"
+  },
+  {
+   "id": "icons",
+   "problem": "API-key actions are bare grey squares",
+   "rules": [
+    "h6.icon-only"
+   ],
+   "fixed": "const ic=[...document.querySelectorAll('.icon')].filter(vis); return ic.every(e=>(e.getAttribute('aria-label')||e.title||e.textContent).trim().length>1);"
+  },
+  {
+   "id": "labels",
+   "problem": "Field captions are spans, not labels",
+   "rules": [
+    "h6.unlabelled-fields"
+   ],
+   "fixed": "return [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(vis).every(i=>[...(i.labels||[])].some(l=>vis(l)&&l.textContent.trim().length>1));"
+  },
+  {
+   "id": "input-types",
+   "problem": "Email and website fields are type=\"text\"",
+   "rules": [
+    "h5.input-types"
+   ],
+   "fixed": "const ins=[...document.querySelectorAll('input')]; const m=ins.find(i=>/@/.test(i.value)), w=ins.find(i=>/^https?:/.test(i.value)); return m?.type==='email' && w?.type==='url';"
+  },
+  {
+   "id": "destructive",
+   "problem": "Delete account asks only \"Are you sure?\" with no way back",
+   "rules": [
+    "h5.destructive",
+    "h3.dialog-close"
+   ],
+   "fixed": "const d=[...document.querySelectorAll('*')].filter(e=>vis(e)&&e.children.length===0&&/^\\s*delete( account)?\\s*$/i.test(e.textContent)).pop(); d?.click(); await sleep(200); const t=document.body.innerText; const cancel=[...document.querySelectorAll('button,[role=button]')].some(b=>vis(b)&&/cancel|keep|no,? /i.test(b.textContent)); const typed=[...document.querySelectorAll('input')].some(i=>vis(i)&&/delete|confirm|type/i.test((i.labels?.[0]?.textContent||'')+i.placeholder+t)); return cancel && (typed || /cannot be undone|permanent/i.test(t));"
+  },
+  {
+   "id": "escape",
+   "problem": "The confirmation dialog cannot be closed with Escape",
+   "rules": [
+    "h3.escape",
+    "h3.dialog-close"
+   ],
+   "fixed": "const d=[...document.querySelectorAll('*')].filter(e=>vis(e)&&e.children.length===0&&/^\\s*delete( account)?\\s*$/i.test(e.textContent)).pop(); d?.click(); await sleep(200); const before=[...document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],.modal')].filter(vis).length; document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); const dl=document.querySelector('dialog[open]'); if (dl) dl.dispatchEvent(new Event('cancel')); await sleep(200); const after=[...document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],.modal')].filter(vis).length; return before>0 && after===0;"
+  },
+  {
+   "id": "title",
+   "problem": "Page title says only \"Settings\"",
+   "rules": [
+    "h1.page-title"
+   ],
+   "fixed": "return document.title.trim().length>9;"
+  }
+ ],
+ "product": [
+  {
+   "id": "icon-links",
+   "problem": "Cart and account links are bare icons",
+   "rules": [
+    "h6.icon-only"
+   ],
+   "fixed": "const as=[...document.querySelectorAll('a')].filter(a=>vis(a)&&!a.textContent.trim()); return as.every(a=>(a.getAttribute('aria-label')||a.title||a.querySelector('title')?.textContent||'').trim().length>1);"
+  },
+  {
+   "id": "size-targets",
+   "problem": "Size choices are 22px divs, mouse only",
+   "rules": [
+    "h5.target-size",
+    "h7.pointer-only"
+   ],
+   "fixed": "const s=[...document.querySelectorAll('button,[role=radio],input[type=radio],label')].filter(e=>vis(e)&&/^\\s*(6|8\\.5|10)\\s*$/.test(e.textContent)); return s.length>=3 && s.every(e=>{const r=e.getBoundingClientRect(); return r.width>=24&&r.height>=24;});"
+  },
+  {
+   "id": "add-div",
+   "problem": "Add to bag is a div",
+   "rules": [
+    "h7.pointer-only"
+   ],
+   "fixed": "return [...document.querySelectorAll('button,input[type=submit]')].some(b=>/add to (bag|cart)/i.test(b.textContent+b.value));"
+  },
+  {
+   "id": "tabs",
+   "problem": "Tabs are spans with click handlers, no tab semantics or keyboard",
+   "rules": [
+    "h7.pointer-only"
+   ],
+   "fixed": "const t=[...document.querySelectorAll('[role=tab],button,a,summary')].filter(e=>vis(e)&&/^\\s*reviews\\s*$/i.test(e.textContent)); return t.length>0;"
+  },
+  {
+   "id": "desc",
+   "problem": "Description 12px grey at line height 1.3",
+   "rules": [
+    "l.body-size",
+    "l.contrast",
+    "l.line-height"
+   ],
+   "fixed": "const p=find(/Built for long days/i)[0]; const s=getComputedStyle(p); const lh=s.lineHeight==='normal'?1.2*parseFloat(s.fontSize):parseFloat(s.lineHeight); return parseFloat(s.fontSize)>=16 && contrast(p)>=4.5 && lh/parseFloat(s.fontSize)>=1.4;"
+  },
+  {
+   "id": "tag",
+   "problem": "\"New season\" tag at #bbb on white",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const t=find(/new season/i)[0]; return !t || contrast(t)>=4.5;"
+  },
+  {
+   "id": "headings",
+   "problem": "Product name is a div; page has no h1",
+   "rules": [
+    "h4.headings"
+   ],
+   "fixed": "return document.querySelectorAll('h1').length===1 && /trail runner/i.test(document.querySelector('h1').textContent);"
+  }
+ ],
+ "contact": [
+  {
+   "id": "labels",
+   "problem": "Captions are divs, not labels tied to fields",
+   "rules": [
+    "h6.unlabelled-fields"
+   ],
+   "fixed": "return [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(vis).every(i=>[...(i.labels||[])].some(l=>vis(l)&&l.textContent.trim().length>1));"
+  },
+  {
+   "id": "input-types",
+   "problem": "Email and phone fields are type=\"text\"",
+   "rules": [
+    "h5.input-types"
+   ],
+   "fixed": "const m=[...document.querySelectorAll('input')].find(i=>/mail/i.test(i.name+i.id)), t=[...document.querySelectorAll('input')].find(i=>/tel|phone/i.test(i.name+i.id)); return m?.type==='email'&&t?.type==='tel';"
+  },
+  {
+   "id": "autocomplete",
+   "problem": "No autocomplete tokens on name, email, phone",
+   "rules": [
+    "h5.autocomplete"
+   ],
+   "fixed": "const ins=[...document.querySelectorAll('input')].filter(i=>/first|last|mail|tel|phone/i.test(i.name+i.id)); return ins.length>=4 && ins.every(i=>{const a=i.getAttribute('autocomplete'); return a&&!/^(on|off)$/i.test(a);});"
+  },
+  {
+   "id": "required",
+   "problem": "Required marked only by \"*\" in a grey caption",
+   "rules": [
+    "h5.required-marked"
+   ],
+   "fixed": "const req=[...document.querySelectorAll('input,textarea')].filter(i=>/first|last|mail|msg|message/i.test(i.name+i.id)); return req.length>=4 && req.every(i=>i.required||i.getAttribute('aria-required')==='true');"
+  },
+  {
+   "id": "date-format",
+   "problem": "Date asked as free text with a dd/mm/yyyy placeholder",
+   "rules": [
+    "h2.formats",
+    "h5.constraints"
+   ],
+   "fixed": "const d=[...document.querySelectorAll('input')].find(i=>/date|incident/i.test(i.name+i.id)); return !!d && (d.type==='date' || [...(d.labels||[])].some(l=>/dd|day/i.test(l.textContent)) || !!d.getAttribute('aria-describedby'));"
+  },
+  {
+   "id": "error",
+   "problem": "Error says only \"Invalid input.\" below the form",
+   "rules": [
+    "h9.error-fix",
+    "h9.error-placed"
+   ],
+   "fixed": "await submitAttempt(/send/i); if (document.querySelector('form [required]')) return true; const t=document.body.innerText; return !/^\\s*invalid input\\.?\\s*$/im.test(t) && (!!document.querySelector('[aria-invalid=true]') || /(first name|email|message).*(required|enter|missing)/i.test(t));"
+  },
+  {
+   "id": "chat-name",
+   "problem": "Chat button is an unlabelled icon",
+   "rules": [
+    "h6.icon-only"
+   ],
+   "fixed": "const b=[...document.querySelectorAll('button')].filter(b=>vis(b)&&!b.textContent.trim()); return b.every(x=>(x.getAttribute('aria-label')||x.title||'').trim().length>1);"
+  },
+  {
+   "id": "caption-contrast",
+   "problem": "Captions at #777 on white, 12px",
+   "rules": [
+    "l.contrast",
+    "l.ui-text-size"
+   ],
+   "fixed": "const els=find(/^\\s*(first name|policy number)\\s*\\*?\\s*$/i); return els.length>0 && els.every(e=>contrast(e)>=4.5 && parseFloat(getComputedStyle(e).fontSize)>=13);"
+  }
+ ],
+ "landing": [
+  {
+   "id": "nav-contrast",
+   "problem": "Navigation links at #6b6b80 on near-black",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const as=[...document.querySelectorAll('nav a')].filter(vis); return as.length>0 && as.every(a=>contrast(a)>=4.5);"
+  },
+  {
+   "id": "sub-contrast",
+   "problem": "Hero subtitle and feature text in low-contrast grey",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const els=[...find(/Traces, logs and metrics/i), ...find(/Follow a request through/i)]; return els.length>0 && els.every(e=>contrast(e)>=4.5);"
+  },
+  {
+   "id": "ctas",
+   "problem": "Four calls to action of equal weight in the hero",
+   "rules": [
+    "h8.cta-competition"
+   ],
+   "fixed": "const h=find(/observability platform for teams/i)[0]?.closest('section,div.hero,header,div')?.parentElement||document.body; const filled=[...h.querySelectorAll('a,button')].filter(e=>vis(e)&&!['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(e).backgroundColor)); return filled.length<=2;"
+  },
+  {
+   "id": "motion",
+   "problem": "Decorative circle spins forever, ignores reduced motion",
+   "rules": [
+    "h8.motion"
+   ],
+   "fixed": "const sheets=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}); const reduce=sheets.some(r=>r.media&&/prefers-reduced-motion/.test(r.media.mediaText)); const inf=[...document.querySelectorAll('*')].some(e=>{const s=getComputedStyle(e); return s.animationName!=='none'&&s.animationIterationCount==='infinite';}); return !inf || reduce;"
+  },
+  {
+   "id": "menu-name",
+   "problem": "Phone menu button has no name and opens nothing",
+   "rules": [
+    "h6.icon-only",
+    "h6.nav-visible"
+   ],
+   "fixed": "const b=[...document.querySelectorAll('nav button')]; return b.length===0 || b.every(x=>(x.getAttribute('aria-label')||x.textContent).trim().length>1 && (x.hasAttribute('aria-expanded')||x.hasAttribute('aria-controls')||x.onclick||x.getAttribute('onclick')));"
+  },
+  {
+   "id": "headings",
+   "problem": "Hero headline is a div; no h1",
+   "rules": [
+    "h4.headings"
+   ],
+   "fixed": "return document.querySelectorAll('h1').length===1;"
+  },
+  {
+   "id": "footer-contrast",
+   "problem": "Footer text and links #44445a on near-black",
+   "rules": [
+    "l.contrast"
+   ],
+   "fixed": "const els=[...document.querySelectorAll('footer, footer a')].filter(vis); return els.every(e=>contrast(e)>=4.5);"
+  },
+  {
+   "id": "skip",
+   "problem": "No way to skip the navigation",
+   "rules": [
+    "h7.bypass"
+   ],
+   "fixed": "return !!document.querySelector('main') || [...document.querySelectorAll('a[href^=\"#\"]')].some(a=>/skip|main|content/i.test(a.textContent));"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #333; background: #f4f6f8; }
+  .top { background: #0b3d91; color: #fff; padding: 16px 32px; }
+  .top a { color: #9db7e8; margin-left: 18px; text-decoration: none; font-size: 13px; }
+  .box { max-width: 720px; margin: 40px auto; background: #fff; padding: 32px; }
+  h1 { margin-top: 0; }
+  h4 { margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .grid input, textarea, select { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #ccc; margin-bottom: 4px; }
+  .lbl { font-size: 12px; color: #777; margin: 14px 0 2px; }
+  .hint { color: #c62828; font-size: 12px; min-height: 14px; }
+  .send { margin-top: 16px; background: #0b3d91; color: #fff; padding: 12px 26px; border: 0; font-size: 15px; }
+  .map { height: 160px; background: #dde3ea; margin-top: 24px; }
+  .chat { position: fixed; right: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%; background: #0b3d91; border: 0; }
+</style>
+</head>
+<body>
+<div class="top">Harbor Insurance <a href="/claims">Claims</a><a href="/policies">Policies</a><a href="/contact">Contact</a></div>
+<div class="box">
+  <h1>Contact us</h1>
+  <h4>Send us a message</h4>
+  <form id="c" novalidate>
+    <div class="grid">
+      <div><div class="lbl">First name *</div><input name="first"></div>
+      <div><div class="lbl">Last name *</div><input name="last"></div>
+      <div><div class="lbl">Email *</div><input name="mail" type="text"></div>
+      <div><div class="lbl">Phone</div><input name="tel" type="text"></div>
+      <div><div class="lbl">Policy number</div><input name="policy" placeholder="HB-000000"></div>
+      <div><div class="lbl">Date of incident</div><input name="date" placeholder="dd/mm/yyyy"></div>
+    </div>
+    <div class="lbl">Topic</div><select name="topic"><option>Choose…</option><option>New claim</option><option>Existing claim</option><option>Billing</option><option>Other</option></select>
+    <div class="lbl">Message *</div><textarea name="msg" rows="6"></textarea>
+    <div class="hint" id="h"></div>
+    <button class="send" type="submit">Send</button>
+  </form>
+  <div class="map"></div>
+</div>
+<button class="chat" onclick="console.log('chat')"><svg width="22" height="22"><path d="M2 2h18v13H8l-6 5z" fill="#fff"/></svg></button>
+<script>
+  document.getElementById('c').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.target; const missing = ['first', 'last', 'mail', 'msg'].filter((n) => !f[n].value.trim());
+    document.getElementById('h').textContent = missing.length ? 'Invalid input.' : '';
+  };
+</script>
+</body>
+</html>

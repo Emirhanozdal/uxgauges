@@ -8,6 +8,16 @@ import { serve } from './mcp';
 import { scanFiles, scanSarif, scanText } from './scan';
 import { fixPlan, fixPlanMarkdown } from './plan';
 import { applyLens, lensMarkdown, LENSES } from './lenses';
+/** Exit once stdout and stderr have flushed: process.exit straight after a large write to a pipe cuts the output short. */
+/** Nothing after it runs: the returned promise never settles, and the process ends from the flush callbacks. */
+function exit(code: number): Promise<never> {
+  process.exitCode = code;
+  let left = 2;
+  const done = () => { if (--left === 0) process.exit(code); };
+  process.stdout.write('', done);
+  process.stderr.write('', done);
+  return new Promise<never>(() => {});
+}
 
 const args = process.argv.slice(2);
 
@@ -21,7 +31,7 @@ if (args[0] === 'scan') {
   if (val('--sarif')) writeFileSync(val('--sarif')!, JSON.stringify(scanSarif(r), null, 1));
   if (args.includes('--github')) for (const f of r.findings) console.log(`::${f.level} file=${f.file},line=${f.line},title=${f.rule}::${f.text}`);
   const failOn = val('--fail-on') ?? 'error';
-  process.exit(r.findings.some((f) => failOn === 'warning' || (failOn === 'error' && f.level === 'error')) && failOn !== 'none' ? 2 : 0);
+  await exit(r.findings.some((f) => failOn === 'warning' || (failOn === 'error' && f.level === 'error')) && failOn !== 'none' ? 2 : 0);
 }
 if (args[0] === 'init') {
   const val = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
@@ -29,7 +39,7 @@ if (args[0] === 'init') {
   for (const w of r.written) console.log(`wrote   ${w}`);
   for (const w of r.skipped) console.log(`kept    ${w} (exists; --force to overwrite)`);
   for (const n of r.notes) console.log(n);
-  process.exit(0);
+  await exit(0);
 }
 if (args[0] === 'check') {
   const hook = args.includes('--hook');
@@ -42,21 +52,21 @@ if (args[0] === 'check') {
   }
   let url = args[1] && !args[1].startsWith('--') ? args[1] : undefined;
   if (!url && existsSync('.uxgauges.json')) { try { url = JSON.parse(readFileSync('.uxgauges.json', 'utf8')).url; } catch { /* fall through */ } }
-  if (!url) { console.error('No address: pass one, or set "url" in .uxgauges.json (uxgauges init writes it).'); process.exit(hook ? 0 : 1); }
+  if (!url) { console.error('No address: pass one, or set "url" in .uxgauges.json (uxgauges init writes it).'); await exit(hook ? 0 : 1); }
   try {
     const r = await check({ url, editedFile: edited });
-    if (!r.ran) { if (!hook) console.log(`Not measured: ${r.why}.`); process.exit(0); }
+    if (!r.ran) { if (!hook) console.log(`Not measured: ${r.why}.`); await exit(0); }
     if (r.worse.length) {
       // Exit 2 hands stderr to the agent in Claude Code's PostToolUse hook, so it can fix what the edit made worse.
       console.error(`uxgauges: this edit made ${r.worse.length} measured rule${r.worse.length === 1 ? '' : 's'} worse on ${url}:\n${r.worse.map((w) => `  ${w}`).join('\n')}${r.better.length ? `\nBetter: ${r.better.join('; ')}` : ''}`);
-      process.exit(hook ? 2 : 1);
+      await exit(hook ? 2 : 1);
     }
     if (!hook) console.log(r.why ?? `No measured rule got worse.${r.better.length ? ` Better: ${r.better.join('; ')}` : ''}`);
-    process.exit(0);
+    await exit(0);
   } catch (e) {
     // A hook never blocks the agent on its own failure.
     console.error(`uxgauges check could not measure ${url}: ${e instanceof Error ? e.message : String(e)}`);
-    process.exit(hook ? 0 : 1);
+    await exit(hook ? 0 : 1);
   }
 }
 
@@ -95,7 +105,7 @@ Continuous integration (measured rules only; judged answers are never gated)
   --sarif <file>         write SARIF 2.1.0
   --github               GitHub annotations, and a job summary when GITHUB_STEP_SUMMARY is set
   --summary <file>       write the short CI summary (Markdown) to a file`;
-if (!url || flag('--help')) { console.log(HELP); process.exit(url ? 0 : 1); }
+if (!url || flag('--help')) { console.log(HELP); await exit(url ? 0 : 1); }
 const full = /^https?:\/\//i.test(url) ? url : `https://${url}`;
 
 const readJson = <T>(file: string, what: string): T => { try { return JSON.parse(readFileSync(file, 'utf8')) as T; } catch (e) { throw new Error(`Could not read the ${what} ${file}: ${e instanceof Error ? e.message : String(e)}`); } };
@@ -138,10 +148,10 @@ try {
     // SARIF or a summary on their own report; a build fails only when a gate was asked for (or in GitHub mode).
     const enforce = cfg.failOn !== undefined || cfg.failUnder !== undefined || !!baseline || flag('--github');
     if (enforce) console.error(g.ok ? 'Gate passed.' : `Gate failed:\n${g.reasons.map((r) => `  ${r}`).join('\n')}`);
-    if (enforce && !g.ok) process.exit(2);
+    if (enforce && !g.ok) await exit(2);
   }
-  process.exit(0);
+  await exit(0);
 } catch (e) {
   console.error(e instanceof Error ? e.message : String(e));
-  process.exit(1);
+  await exit(1);
 }

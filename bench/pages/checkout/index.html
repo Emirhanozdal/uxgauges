@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, serif; margin: 0; color: #333; }
+  .top { background: #111; color: #fff; padding: 12px 24px; }
+  .wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+  h3 { font-family: Verdana, sans-serif; margin-top: 28px; }
+  label { display: block; font-size: 12px; color: #999; margin-top: 12px; }
+  input, select { width: 100%; padding: 9px; border: 1px solid #ddd; margin-top: 4px; font-family: Courier, monospace; }
+  .row { display: flex; gap: 12px; } .row > div { flex: 1; }
+  .summary { background: #f6f6f6; padding: 20px; }
+  .summary .line { display: flex; justify-content: space-between; margin: 8px 0; }
+  .pay { margin-top: 24px; background: #2e7d32; color: #fff; border: 0; padding: 14px; width: 100%; font-size: 16px; }
+  .remove { background: none; border: 0; color: #c00; font-size: 10px; padding: 0; cursor: pointer; }
+  .x { width: 16px; height: 16px; border: 0; background: #ddd; font-size: 10px; }
+  .promo { font-size: 11px; color: #b00; }
+</style>
+</head>
+<body>
+<div class="top">ShopRight</div>
+<div class="wrap">
+  <div>
+    <h3>Shipping</h3>
+    <form id="ship" onsubmit="return pay(event)">
+      <label>First name</label><input name="fname">
+      <label>Last name</label><input name="lname">
+      <label>Street</label><input name="street">
+      <div class="row"><div><label>City</label><input name="city"></div><div><label>Postcode</label><input name="zip"></div></div>
+      <label>Country</label><select name="country"><option>United Kingdom</option><option>Germany</option><option>France</option></select>
+      <label>Email for receipt</label><input name="email">
+      <h3>Payment</h3>
+      <div><input name="card" placeholder="Card number"></div>
+      <div class="row"><div><input name="exp" placeholder="MM/YY"></div><div><input name="cvc" placeholder="CVC"></div></div>
+      <div id="msg"></div>
+      <button class="pay" type="submit">Pay £84.00</button>
+    </form>
+  </div>
+  <div class="summary">
+    <div class="line"><span>Linen shirt × 2</span><span>£58.00 <button class="remove" onclick="this.closest('.line').remove()">remove</button></span></div>
+    <div class="line"><span>Canvas tote</span><span>£19.00 <button class="x" onclick="this.closest('.line').remove()">×</button></span></div>
+    <div class="line"><span>Delivery</span><span>£7.00</span></div>
+    <div class="line"><b>Total</b><b>£84.00</b></div>
+    <p class="promo">Only 2 left in stock! Order in the next 09:59 or lose your discount.</p>
+  </div>
+</div>
+<script>
+  function pay(e) {
+    e.preventDefault();
+    const empty = [...document.querySelectorAll('#ship input')].filter((i) => !i.value);
+    if (empty.length) { document.querySelectorAll('#ship input').forEach((i) => (i.value = '')); document.getElementById('msg').textContent = 'Error 422: validation failed'; window.scrollTo(0, document.body.scrollHeight); }
+    return false;
+  }
+  let s = 599; setInterval(() => { s--; document.querySelector('.promo').textContent = `Only 2 left in stock! Order in the next ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} or lose your discount.`; }, 1000);
+</script>
+</body>
+</html>

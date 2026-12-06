@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit — Home</title>
+<style>
+  body { margin: 0; font-family: "Avenir Next", Arial, sans-serif; color: #eee; background: #0d0d14; }
+  nav { display: flex; align-items: center; padding: 18px 40px; gap: 26px; }
+  nav .logo { font-weight: 800; font-size: 20px; margin-right: auto; color: #fff; }
+  nav a { color: #6b6b80; font-size: 13px; text-decoration: none; }
+  .menu-btn { display: none; }
+  .hero { position: relative; height: 560px; background: radial-gradient(circle at 70% 40%, #7a5cff, #0d0d14 60%); display: flex; flex-direction: column; justify-content: center; padding: 0 40px; overflow: hidden; }
+  .hero .big { font-size: 64px; font-weight: 800; line-height: .95; max-width: 760px; color: #fff; }
+  .hero .small { color: #77778a; max-width: 520px; margin: 18px 0; font-size: 15px; }
+  .ctas a { display: inline-block; padding: 12px 20px; margin-right: 8px; border-radius: 30px; color: #fff; text-decoration: none; font-size: 14px; }
+  .a1 { background: #7a5cff; } .a2 { background: #ff3d7f; } .a3 { background: #00c2a8; } .a4 { border: 1px solid #555; }
+  .float { position: absolute; right: 60px; top: 120px; width: 200px; height: 200px; border-radius: 50%; background: #ffffff10; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) translateX(30px); } }
+  .logos { display: flex; justify-content: space-around; padding: 30px 40px; color: #44445a; font-weight: 800; letter-spacing: .2em; }
+  .feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 40px; }
+  .feat div { background: #15151f; padding: 18px; border-radius: 10px; font-size: 13px; color: #8a8aa0; }
+  .feat b { color: #ddd; display: block; margin-bottom: 6px; text-transform: uppercase; font-size: 11px; }
+  footer { padding: 30px 40px; color: #44445a; font-size: 12px; }
+  footer a { color: #44445a; }
+  @media (max-width: 700px) { nav a { display: none; } .menu-btn { display: block; background: none; border: 0; width: 24px; height: 24px; } .hero .big { font-size: 40px; } .feat { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav><span class="logo">orbit</span><a href="/product">Product</a><a href="/solutions">Solutions</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/login">Log in</a><button class="menu-btn"><svg width="20" height="14"><path d="M0 1h20M0 7h20M0 13h20" stroke="#fff"/></svg></button></nav>
+<div class="hero">
+  <div class="float"></div>
+  <div class="big">The observability platform for teams that ship daily</div>
+  <div class="small">Traces, logs and metrics in one place, with alerts that tell you what broke and who changed it.</div>
+  <div class="ctas"><a class="a1" href="/signup">Start free</a><a class="a2" href="/demo">Get a demo</a><a class="a3" href="/sandbox">Try sandbox</a><a class="a4" href="/sales">Talk to sales</a></div>
+</div>
+<div class="logos"><span>ACME</span><span>GLOBEX</span><span>INITECH</span><span>UMBRELLA</span><span>HOOLI</span></div>
+<div class="feat">
+  <div><b>Tracing</b>Follow a request through every service and see where the time goes.</div>
+  <div><b>Logs</b>Search a billion lines in under a second, linked to the trace that wrote them.</div>
+  <div><b>Alerts</b>Alerts that group by cause, not by symptom, and name the deploy behind them.</div>
+  <div><b>Dashboards</b>Start from templates for every common stack, or build your own.</div>
+</div>
+<footer>© 2026 Orbit Labs · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+</body>
+</html>

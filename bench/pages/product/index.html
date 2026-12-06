@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Runner X2 | Peakgear</title>
+<style>
+  body { margin: 0; font-family: Futura, Arial, sans-serif; color: #222; }
+  header { display: flex; gap: 20px; align-items: center; padding: 14px 32px; border-bottom: 1px solid #eee; }
+  header .logo { font-weight: 900; font-size: 20px; margin-right: auto; }
+  header a { color: #222; text-decoration: none; }
+  .p { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; padding: 32px; max-width: 1200px; margin: auto; }
+  .img { background: linear-gradient(135deg, #f2f2f2, #ddd); height: 520px; border-radius: 6px; position: relative; }
+  .img .tag { position: absolute; top: 16px; left: 16px; background: #fff; color: #bbb; font-size: 11px; padding: 4px 8px; }
+  .name { font-size: 30px; font-weight: 800; }
+  .price { font-size: 22px; margin: 6px 0 18px; }
+  .sizes { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sizes div { width: 22px; height: 22px; border: 1px solid #ccc; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sizes div.sel { background: #222; color: #fff; }
+  .add { margin-top: 20px; background: #ff6a00; color: #fff; padding: 14px; text-align: center; font-weight: 800; cursor: pointer; }
+  .desc { font-size: 12px; line-height: 1.3; color: #777; max-width: 1000px; }
+  .tabs span { margin-right: 18px; cursor: pointer; color: #999; }
+  .tabs span.on { color: #222; border-bottom: 2px solid #222; }
+  .reviews .r { border-top: 1px solid #eee; padding: 10px 0; }
+  .stars { color: #f5c518; }
+</style>
+</head>
+<body>
+<header><span class="logo">PEAKGEAR</span><a href="/men">Men</a><a href="/women">Women</a><a href="/sale">Sale</a><a href="/cart"><svg width="20" height="20"><rect x="3" y="6" width="14" height="11" fill="none" stroke="#222"/></svg></a><a href="/account"><svg width="20" height="20"><circle cx="10" cy="7" r="4" fill="none" stroke="#222"/></svg></a></header>
+<div class="p">
+  <div class="img"><span class="tag">NEW SEASON</span></div>
+  <div>
+    <div class="name">Trail Runner X2</div>
+    <div class="price">$140</div>
+    <div>Size</div>
+    <div class="sizes"><div>6</div><div>6.5</div><div>7</div><div>7.5</div><div>8</div><div class="sel">8.5</div><div>9</div><div>9.5</div><div>10</div><div>10.5</div><div>11</div><div>12</div></div>
+    <div class="add" onclick="this.textContent='Added'">ADD TO BAG</div>
+    <div class="tabs" style="margin-top:28px"><span class="on" onclick="tab(0)">Details</span><span onclick="tab(1)">Reviews</span><span onclick="tab(2)">Shipping</span></div>
+    <div class="desc" id="t0"><p>Built for long days on rough ground, the X2 pairs a rock plate with a soft, high-rebound foam so you feel the trail without paying for it on the descent. The upper is a single-layer engineered mesh that drains fast and dries in under an hour after a river crossing, and the 4 mm lugs bite on loose gravel and wet roots alike. Weight 290 g (US 9). Drop 6 mm.</p></div>
+    <div class="reviews" id="t1" hidden><div class="r"><span class="stars">★★★★★</span> Great grip in the wet.</div><div class="r"><span class="stars">★★★★☆</span> Runs half a size small.</div></div>
+    <div id="t2" hidden><p class="desc">Free returns within 30 days.</p></div>
+  </div>
+</div>
+<script>function tab(n) { [0, 1, 2].forEach((i) => { document.getElementById('t' + i).hidden = i !== n; document.querySelectorAll('.tabs span')[i].classList.toggle('on', i === n); }); }
+document.querySelectorAll('.sizes div').forEach((d) => d.onclick = () => { document.querySelectorAll('.sizes div').forEach((x) => x.classList.remove('sel')); d.classList.add('sel'); });</script>
+</body>
+</html>

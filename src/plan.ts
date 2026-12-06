@@ -26,6 +26,6 @@ export function fixPlan(report: Report): FixPlan {
 
 export function fixPlanMarkdown(p: FixPlan): string {
   if (!p.tasks.length) return `No measured rule fails or warns on ${p.url}.`;
-  return [`# Fix plan for ${p.url}`, '', `${p.tasks.length} task${p.tasks.length === 1 ? '' : 's'}, standards first. After each change, run \`${p.verify}\` and keep the change only if the rule moved towards its pass value.`, '',
+  return [`# Fix plan for ${p.url}`, '', `${p.tasks.length} task${p.tasks.length === 1 ? '' : 's'}, standards first. After each change, run \`${p.verify}\` and keep the change only if the rule moved towards its pass value. Never invent content to make a rule pass (contact details, prices, reviews, links to pages that do not exist): leave those rules for the owner.`, '',
     ...p.tasks.flatMap((t, i) => [`${i + 1}. **${t.rule}** ${t.title} (${t.status}, ${t.basis}): ${t.value ?? '–'} now, pass at ${t.pass}`, `   Fix: ${t.fix}`, ...t.elements.slice(0, 4).map((e) => `   - ${e}`)]), ''].join('\n');
 }

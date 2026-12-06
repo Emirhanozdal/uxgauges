@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Ledgerly</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #333; background: #fff; line-height: 1.5; font-size: 16px; }
+  nav { display: flex; gap: 24px; padding: 16px 40px; align-items: center; flex-wrap: wrap; }
+  nav .logo { font-weight: 800; margin-right: auto; }
+  nav a { color: #444; text-decoration: none; font-size: 15px; }
+  nav a[aria-current] { color: #111; font-weight: 700; text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #1a4fa3; outline-offset: 2px; }
+  .hero { text-align: center; padding: 40px 20px 10px; }
+  .hero h1 { font-size: 40px; font-weight: 800; color: #111; margin: 0; }
+  .hero p { color: #595959; margin: 6px 0 0; font-size: 18px; }
+  .plans { display: flex; gap: 20px; justify-content: center; padding: 30px; flex-wrap: wrap; }
+  .plan { border: 1px solid #ccc; border-radius: 12px; padding: 24px; width: 260px; }
+  .plan .name { text-transform: uppercase; letter-spacing: .1em; font-size: 14px; color: #555; margin: 0; font-weight: 600; }
+  .plan .price { font-size: 34px; font-weight: 800; color: #111; margin: 8px 0; }
+  .plan .price small { font-size: 15px; font-weight: 400; color: #555; }
+  .plan ul { padding-left: 20px; font-size: 15px; line-height: 1.6; }
+  .cta { display: block; text-align: center; padding: 12px; border-radius: 6px; color: #fff; text-decoration: none; margin-top: 10px; font-weight: 700; min-height: 20px; }
+  .primary { background: #1a4fa3; }
+  .secondary { background: #fff; color: #1a4fa3; border: 2px solid #1a4fa3; }
+  .c4 { background: #484848; }
+  .navcta { margin: 0; padding: 8px 14px; }
+  .faq { max-width: 760px; margin: 30px auto; padding: 0 20px; font-size: 16px; line-height: 1.6; }
+  .faq a { color: #1a4fa3; }
+  .banner { position: fixed; bottom: 0; left: 0; right: 0; background: #222; color: #fff; padding: 16px 40px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+  .banner button { background: #ffd400; color: #111; border: 0; padding: 12px 18px; font-weight: 700; min-height: 44px; cursor: pointer; }
+  .banner a { color: #fff; font-size: 15px; }
+  @media (max-width: 600px) { nav { padding: 12px 16px; gap: 14px; } .banner { padding: 12px 16px; } .hero h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<nav aria-label="Main"><span class="logo">Ledgerly</span><a href="/features">Features</a><a href="/pricing" aria-current="page">Pricing</a><a href="/customers">Customers</a><a href="/blog">Blog</a><a class="cta secondary navcta" href="/trial">Start free</a><a class="cta primary navcta" href="/demo">Book demo</a></nav>
+<main>
+<div class="hero"><h1>Simple pricing</h1><p>Pick a plan. Change any time.</p></div>
+<div class="plans">
+  <section class="plan" aria-labelledby="p1"><h2 class="name" id="p1">Starter</h2><div class="price">$9 <small>/ month</small></div><ul><li>1 user</li><li>100 invoices / mo</li><li>Email support</li></ul><a class="cta primary" href="/buy?p=starter">Buy Starter</a><a class="cta secondary" href="/trial?p=starter">Try Starter free</a></section>
+  <section class="plan" aria-labelledby="p2"><h2 class="name" id="p2">Team</h2><div class="price">$29 <small>/ month</small></div><ul><li>5 users</li><li>Unlimited invoices</li><li>Bank sync</li><li>Priority support</li></ul><a class="cta primary" href="/buy?p=team">Buy Team</a><a class="cta secondary" href="/trial?p=team">Try Team free</a></section>
+  <section class="plan" aria-labelledby="p3"><h2 class="name" id="p3">Business</h2><div class="price">$99 <small>/ month</small></div><ul><li>Unlimited users</li><li>Audit log</li><li>SSO</li><li>Dedicated manager</li></ul><a class="cta primary" href="/buy?p=business">Buy Business</a><a class="cta secondary" href="/sales">Contact sales</a></section>
+</div>
+<section class="faq" aria-labelledby="faqh">
+  <h2 id="faqh">Frequently asked questions</h2>
+  <h3>Can I change plans later?</h3>
+  <p>Yes. You can upgrade or downgrade at any time from the billing page, and the difference is prorated to the day.</p>
+  <p>For example, if you move from Team to Business halfway through a month, you will be charged only for the remaining half of the month at the Business rate, minus the unused half of the Team rate.</p>
+  <p>The new limits apply immediately to every user in your workspace. You do not need to sign out, reconnect your bank feeds or reissue invoices that have already been sent.</p>
+  <h3>Do you offer refunds?</h3>
+  <p>We refund any annual plan within 30 days. <a href="/refunds">More about refunds</a></p>
+  <h3>Is my data safe?</h3>
+  <p>All data is encrypted at rest and in transit. <a href="/security">More about security</a></p>
+</section>
+</main>
+<div style="height:120px"></div>
+<div class="banner" role="region" aria-label="Cookie notice"><span>We use cookies to improve your experience and for marketing.</span> <button type="button" onclick="this.parentNode.remove()">Accept all</button> <a href="/cookies">Manage settings</a></div>
+</body>
+</html>

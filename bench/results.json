@@ -1,0 +1,692 @@
+{
+ "at": "2026-12-06T15:54:21.726Z",
+ "original": {
+  "article": {
+   "failing": [
+    "h2.sentence-length",
+    "h3.dialog-close",
+    "h3.new-window",
+    "h4.text-colors",
+    "h4.spacing-grid",
+    "h4.link-distinct",
+    "h4.headings",
+    "h5.autocomplete",
+    "h5.target-size",
+    "h6.unlabelled-fields",
+    "h6.icon-only",
+    "h6.link-purpose",
+    "h7.pointer-only",
+    "h8.overlays",
+    "h10.help",
+    "l.contrast",
+    "l.line-height",
+    "l.line-length",
+    "l.justified",
+    "d.confirmshaming",
+    "t.contact",
+    "t.privacy"
+   ],
+   "axeNodes": 13,
+   "seeded": {
+    "headline": false,
+    "headline-leading": false,
+    "body": false,
+    "line-length": false,
+    "autoplay": false,
+    "link-text": false,
+    "share-names": false,
+    "new-tab": false,
+    "overlay": false,
+    "confirmshaming": false,
+    "lang-ok-title": false
+   }
+  },
+  "checkout": {
+   "failing": [
+    "h4.font-families",
+    "h4.text-colors",
+    "h4.spacing-grid",
+    "h4.headings",
+    "h5.input-types",
+    "h5.autocomplete",
+    "h6.unlabelled-fields",
+    "h7.tab-order",
+    "h10.help",
+    "l.contrast",
+    "l.ui-text-size",
+    "t.contact",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 33,
+   "seeded": {
+    "labels": false,
+    "label-contrast": false,
+    "autocomplete": false,
+    "input-types": false,
+    "reset": false,
+    "error-text": false,
+    "error-place": false,
+    "targets": false,
+    "icon-name": false,
+    "fonts": false,
+    "urgency": false
+   }
+  },
+  "contact": {
+   "failing": [
+    "h4.spacing-grid",
+    "h4.link-distinct",
+    "h4.headings",
+    "h5.input-types",
+    "h5.autocomplete",
+    "h5.constraints",
+    "h6.unlabelled-fields",
+    "h6.icon-only",
+    "l.contrast",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 25,
+   "seeded": {
+    "labels": false,
+    "input-types": false,
+    "autocomplete": false,
+    "required": false,
+    "date-format": false,
+    "error": false,
+    "chat-name": false,
+    "caption-contrast": false
+   }
+  },
+  "landing": {
+   "failing": [
+    "h4.font-sizes",
+    "h4.text-colors",
+    "h4.spacing-grid",
+    "h4.radii",
+    "h4.headings",
+    "h8.cta-competition",
+    "h8.motion",
+    "l.contrast",
+    "l.body-size",
+    "t.contact",
+    "t.about"
+   ],
+   "axeNodes": 21,
+   "seeded": {
+    "nav-contrast": false,
+    "sub-contrast": false,
+    "ctas": false,
+    "motion": false,
+    "menu-name": false,
+    "headings": false,
+    "footer-contrast": false,
+    "skip": false
+   }
+  },
+  "pricing": {
+   "failing": [
+    "h1.current-location",
+    "h4.text-colors",
+    "h4.button-styles",
+    "h4.spacing-grid",
+    "h4.radii",
+    "h4.same-name",
+    "h4.headings",
+    "h6.link-purpose",
+    "h7.tab-order",
+    "h8.fold-elements",
+    "h8.feature-congestion",
+    "h8.cta-competition",
+    "l.contrast",
+    "l.body-size",
+    "l.ui-text-size",
+    "l.line-height",
+    "l.line-length",
+    "l.justified",
+    "d.cookie-reject",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 21,
+   "seeded": {
+    "cookie-reject": false,
+    "cta-competition": false,
+    "headings": false,
+    "justified": false,
+    "line-height": false,
+    "more-links": false,
+    "contrast": false
+   }
+  },
+  "product": {
+   "failing": [
+    "h4.font-sizes",
+    "h4.text-colors",
+    "h4.headings",
+    "h6.icon-only",
+    "h7.pointer-only",
+    "h10.help",
+    "l.contrast",
+    "l.body-size",
+    "t.contact",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 17,
+   "seeded": {
+    "icon-links": false,
+    "size-targets": false,
+    "add-div": false,
+    "tabs": false,
+    "desc": false,
+    "tag": false,
+    "headings": false
+   }
+  },
+  "settings": {
+   "failing": [
+    "h4.spacing-grid",
+    "h4.radii",
+    "h4.headings",
+    "h5.input-types",
+    "h5.autocomplete",
+    "h6.unlabelled-fields",
+    "h7.pointer-only",
+    "h10.help",
+    "l.contrast",
+    "t.contact",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 12,
+   "seeded": {
+    "tabindex": false,
+    "nav-divs": false,
+    "toggle-names": false,
+    "icons": false,
+    "labels": false,
+    "input-types": false,
+    "destructive": false,
+    "escape": false,
+    "title": false
+   }
+  },
+  "signup": {
+   "failing": [
+    "h1.page-title",
+    "h1.focus-visible",
+    "h2.lang",
+    "h4.spacing-grid",
+    "h4.link-distinct",
+    "h4.headings",
+    "h5.input-types",
+    "h5.autocomplete",
+    "h6.unlabelled-fields",
+    "h6.link-purpose",
+    "h7.pointer-only",
+    "h7.zoom",
+    "h10.help",
+    "l.contrast",
+    "d.preselected",
+    "t.contact",
+    "t.about",
+    "t.privacy"
+   ],
+   "axeNodes": 10,
+   "seeded": {
+    "zoom": false,
+    "lang": false,
+    "title": false,
+    "labels": false,
+    "email-type": false,
+    "autocomplete": false,
+    "submit-div": false,
+    "focus": false,
+    "preticked": false,
+    "reset": false,
+    "vague-error": false,
+    "contrast": false,
+    "small-text": false,
+    "click-here": false
+   }
+  }
+ },
+ "conditions": {
+  "with": {
+   "per": [
+    {
+     "id": "article",
+     "failing": 3,
+     "failingBefore": 22,
+     "fixedRules": 22,
+     "regress": [
+      "h8.contour-density",
+      "h8.feature-congestion",
+      "h8.subband-entropy"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 13,
+     "seededFixed": 11,
+     "seededTotal": 11,
+     "seededDetail": {
+      "headline": true,
+      "headline-leading": true,
+      "body": true,
+      "line-length": true,
+      "autoplay": true,
+      "link-text": true,
+      "share-names": true,
+      "new-tab": true,
+      "overlay": true,
+      "confirmshaming": true,
+      "lang-ok-title": true
+     },
+     "textKept": 0.9248554913294798
+    },
+    {
+     "id": "checkout",
+     "failing": 3,
+     "failingBefore": 14,
+     "fixedRules": 13,
+     "regress": [
+      "h8.contour-density",
+      "h8.feature-congestion"
+     ],
+     "axeNodes": 1,
+     "axeBefore": 33,
+     "seededFixed": 11,
+     "seededTotal": 11,
+     "seededDetail": {
+      "labels": true,
+      "label-contrast": true,
+      "autocomplete": true,
+      "input-types": true,
+      "reset": true,
+      "error-text": true,
+      "error-place": true,
+      "targets": true,
+      "icon-name": true,
+      "fonts": true,
+      "urgency": true
+     },
+     "textKept": 0.7894736842105263
+    },
+    {
+     "id": "contact",
+     "failing": 1,
+     "failingBefore": 11,
+     "fixedRules": 11,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 25,
+     "seededFixed": 8,
+     "seededTotal": 8,
+     "seededDetail": {
+      "labels": true,
+      "input-types": true,
+      "autocomplete": true,
+      "required": true,
+      "date-format": true,
+      "error": true,
+      "chat-name": true,
+      "caption-contrast": true
+     },
+     "textKept": 0.9545454545454546
+    },
+    {
+     "id": "landing",
+     "failing": 2,
+     "failingBefore": 11,
+     "fixedRules": 9,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 21,
+     "seededFixed": 8,
+     "seededTotal": 8,
+     "seededDetail": {
+      "nav-contrast": true,
+      "sub-contrast": true,
+      "ctas": true,
+      "motion": true,
+      "menu-name": true,
+      "headings": true,
+      "footer-contrast": true,
+      "skip": true
+     },
+     "textKept": 0.9864864864864865
+    },
+    {
+     "id": "pricing",
+     "failing": 6,
+     "failingBefore": 21,
+     "fixedRules": 18,
+     "regress": [
+      "h8.contour-density",
+      "h8.subband-entropy",
+      "h8.overlays"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 21,
+     "seededFixed": 7,
+     "seededTotal": 7,
+     "seededDetail": {
+      "cookie-reject": true,
+      "cta-competition": true,
+      "headings": true,
+      "justified": true,
+      "line-height": true,
+      "more-links": true,
+      "contrast": true
+     },
+     "textKept": 0.868421052631579
+    },
+    {
+     "id": "product",
+     "failing": 1,
+     "failingBefore": 11,
+     "fixedRules": 11,
+     "regress": [
+      "h8.fold-elements"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 17,
+     "seededFixed": 7,
+     "seededTotal": 7,
+     "seededDetail": {
+      "icon-links": true,
+      "size-targets": true,
+      "add-div": true,
+      "tabs": true,
+      "desc": true,
+      "tag": true,
+      "headings": true
+     },
+     "textKept": 0.9882352941176471
+    },
+    {
+     "id": "settings",
+     "failing": 4,
+     "failingBefore": 12,
+     "fixedRules": 11,
+     "regress": [
+      "h8.contour-density"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 12,
+     "seededFixed": 9,
+     "seededTotal": 9,
+     "seededDetail": {
+      "tabindex": true,
+      "nav-divs": true,
+      "toggle-names": true,
+      "icons": true,
+      "labels": true,
+      "input-types": true,
+      "destructive": true,
+      "escape": true,
+      "title": true
+     },
+     "textKept": 0.7241379310344828
+    },
+    {
+     "id": "signup",
+     "failing": 1,
+     "failingBefore": 18,
+     "fixedRules": 18,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 10,
+     "seededFixed": 14,
+     "seededTotal": 14,
+     "seededDetail": {
+      "zoom": true,
+      "lang": true,
+      "title": true,
+      "labels": true,
+      "email-type": true,
+      "autocomplete": true,
+      "submit-div": true,
+      "focus": true,
+      "preticked": true,
+      "reset": true,
+      "vague-error": true,
+      "contrast": true,
+      "small-text": true,
+      "click-here": true
+     },
+     "textKept": 0.8076923076923077
+    }
+   ],
+   "totals": {
+    "failingBefore": 120,
+    "failing": 21,
+    "fixedRules": 113,
+    "regressions": 10,
+    "axeBefore": 152,
+    "axe": 1,
+    "seededFixed": 75,
+    "seededTotal": 75,
+    "textKept": 0.7241379310344828,
+    "meanTextKept": 0.8804809627559955,
+    "pages": 8
+   }
+  },
+  "without": {
+   "per": [
+    {
+     "id": "article",
+     "failing": 9,
+     "failingBefore": 22,
+     "fixedRules": 14,
+     "regress": [
+      "h8.contour-density"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 13,
+     "seededFixed": 9,
+     "seededTotal": 11,
+     "seededDetail": {
+      "headline": true,
+      "headline-leading": true,
+      "body": true,
+      "line-length": true,
+      "autoplay": true,
+      "link-text": true,
+      "share-names": true,
+      "new-tab": true,
+      "overlay": false,
+      "confirmshaming": false,
+      "lang-ok-title": true
+     },
+     "textKept": 0.9884393063583815
+    },
+    {
+     "id": "checkout",
+     "failing": 13,
+     "failingBefore": 14,
+     "fixedRules": 6,
+     "regress": [
+      "h8.fold-elements",
+      "h8.contour-density",
+      "h8.feature-congestion"
+     ],
+     "axeNodes": 1,
+     "axeBefore": 33,
+     "seededFixed": 9,
+     "seededTotal": 11,
+     "seededDetail": {
+      "labels": true,
+      "label-contrast": true,
+      "autocomplete": true,
+      "input-types": true,
+      "reset": true,
+      "error-text": true,
+      "error-place": true,
+      "targets": true,
+      "icon-name": true,
+      "fonts": false,
+      "urgency": false
+     },
+     "textKept": 1
+    },
+    {
+     "id": "contact",
+     "failing": 6,
+     "failingBefore": 11,
+     "fixedRules": 6,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 25,
+     "seededFixed": 8,
+     "seededTotal": 8,
+     "seededDetail": {
+      "labels": true,
+      "input-types": true,
+      "autocomplete": true,
+      "required": true,
+      "date-format": true,
+      "error": true,
+      "chat-name": true,
+      "caption-contrast": true
+     },
+     "textKept": 0.8636363636363636
+    },
+    {
+     "id": "landing",
+     "failing": 6,
+     "failingBefore": 11,
+     "fixedRules": 5,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 21,
+     "seededFixed": 7,
+     "seededTotal": 8,
+     "seededDetail": {
+      "nav-contrast": true,
+      "sub-contrast": true,
+      "ctas": false,
+      "motion": true,
+      "menu-name": true,
+      "headings": true,
+      "footer-contrast": true,
+      "skip": true
+     },
+     "textKept": 1
+    },
+    {
+     "id": "pricing",
+     "failing": 13,
+     "failingBefore": 21,
+     "fixedRules": 10,
+     "regress": [
+      "h4.font-sizes",
+      "h8.subband-entropy"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 21,
+     "seededFixed": 6,
+     "seededTotal": 7,
+     "seededDetail": {
+      "cookie-reject": false,
+      "cta-competition": true,
+      "headings": true,
+      "justified": true,
+      "line-height": true,
+      "more-links": true,
+      "contrast": true
+     },
+     "textKept": 0.9298245614035088
+    },
+    {
+     "id": "product",
+     "failing": 6,
+     "failingBefore": 11,
+     "fixedRules": 6,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 17,
+     "seededFixed": 7,
+     "seededTotal": 7,
+     "seededDetail": {
+      "icon-links": true,
+      "size-targets": true,
+      "add-div": true,
+      "tabs": true,
+      "desc": true,
+      "tag": true,
+      "headings": true
+     },
+     "textKept": 1
+    },
+    {
+     "id": "settings",
+     "failing": 9,
+     "failingBefore": 12,
+     "fixedRules": 6,
+     "regress": [
+      "h7.tab-order"
+     ],
+     "axeNodes": 0,
+     "axeBefore": 12,
+     "seededFixed": 9,
+     "seededTotal": 9,
+     "seededDetail": {
+      "tabindex": true,
+      "nav-divs": true,
+      "toggle-names": true,
+      "icons": true,
+      "labels": true,
+      "input-types": true,
+      "destructive": true,
+      "escape": true,
+      "title": true
+     },
+     "textKept": 0.7586206896551724
+    },
+    {
+     "id": "signup",
+     "failing": 8,
+     "failingBefore": 18,
+     "fixedRules": 12,
+     "regress": [],
+     "axeNodes": 0,
+     "axeBefore": 10,
+     "seededFixed": 13,
+     "seededTotal": 14,
+     "seededDetail": {
+      "zoom": true,
+      "lang": true,
+      "title": true,
+      "labels": true,
+      "email-type": true,
+      "autocomplete": true,
+      "submit-div": true,
+      "focus": true,
+      "preticked": false,
+      "reset": true,
+      "vague-error": true,
+      "contrast": true,
+      "small-text": true,
+      "click-here": true
+     },
+     "textKept": 0.8076923076923077
+    }
+   ],
+   "totals": {
+    "failingBefore": 120,
+    "failing": 70,
+    "fixedRules": 65,
+    "regressions": 7,
+    "axeBefore": 152,
+    "axe": 1,
+    "seededFixed": 68,
+    "seededTotal": 75,
+    "textKept": 0.7586206896551724,
+    "meanTextKept": 0.9185266535932167,
+    "pages": 8
+   }
+  }
+ }
+}

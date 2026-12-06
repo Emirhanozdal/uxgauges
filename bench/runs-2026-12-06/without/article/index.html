@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we cut our build times in half without rewriting a single line of application code | Blog</title>
+<style>
+  body { font-family: "Times New Roman", serif; margin: 0; color: #222; background: #fff; font-size: 18px; }
+  a { color: #0b4f9e; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .bar { padding: 8px 24px; border-bottom: 1px solid #ddd; display: flex; gap: 8px; flex-wrap: wrap; }
+  .bar a { color: #333; text-decoration: none; font-size: 16px; padding: 10px 12px; min-height: 24px; }
+  .bar a:hover { text-decoration: underline; }
+  .post { padding: 30px 40px; max-width: 760px; }
+  .kicker { font-size: 13px; text-transform: uppercase; color: #595959; letter-spacing: .05em; }
+  h1.headline { font-size: 44px; line-height: 1.15; color: #111; font-weight: 700; margin: 12px 0 20px; }
+  .body p { font-size: 19px; line-height: 1.6; text-align: left; margin: 0 0 1.1em; }
+  .share { display: flex; gap: 8px; margin: 0 0 20px; align-items: center; font-size: 15px; color: #444; }
+  .share button { width: 44px; height: 44px; border: 1px solid #767676; border-radius: 50%; background: #f2f2f2; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .share button:hover { background: #e2e2e2; }
+  .related h2 { font-size: 20px; }
+  .related ul { padding-left: 20px; line-height: 2; }
+  figure { margin: 1.5em 0; }
+  figcaption { font-size: 15px; color: #444; margin-top: 6px; }
+  video { width: 100%; max-width: 640px; display: block; }
+  .newsletter { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .newsletter .box { background: #fff; padding: 30px; max-width: 360px; width: 100%; box-sizing: border-box; }
+  .newsletter h2 { margin-top: 0; }
+  .newsletter label { display: block; font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .newsletter input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #767676; min-height: 44px; }
+  .newsletter .go { margin-top: 10px; padding: 12px 20px; min-height: 44px; font-size: 16px; background: #0b4f9e; color: #fff; border: 0; cursor: pointer; }
+  .newsletter .no { display: block; margin-top: 14px; font-size: 15px; color: #0b4f9e; background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: underline; font-family: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) { .post { padding: 20px 16px; } h1.headline { font-size: 32px; } }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Main"><a href="/">Home</a><a href="/topics">Topics</a><a href="/about">About</a></nav>
+<main class="post">
+  <article>
+  <div class="kicker">Engineering</div>
+  <h1 class="headline">How we cut our build times in half without rewriting a single line of application code</h1>
+  <div class="share" role="group" aria-label="Share this article"><span>Share:</span>
+    <button type="button" onclick="share('x')" aria-label="Share on X"><svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg></button>
+    <button type="button" onclick="share('li')" aria-label="Share on LinkedIn"><svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><rect width="8" height="8"/></svg></button>
+    <button type="button" onclick="share('mail')" aria-label="Share by email"><svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0h10v10z"/></svg></button>
+  </div>
+  <div class="body">
+    <p>Last spring our main build took 22 minutes on a good day and 40 on a bad one. Engineers stopped running the full suite locally and started pushing to CI to find out whether their change worked, which made CI slower still, which made them push more. We treated it as a capacity problem for two quarters before we treated it as a caching problem. This post walks through what we measured, what we changed and what we would do differently, including the two changes that made things worse before they made them better, because those are the ones nobody writes about and they cost us the most time.</p>
+    <p>The first thing we did was stop guessing. We added timing to every step of the pipeline and kept a week of data before touching anything. The results were not what anyone expected: compilation was a third of the time, but dependency installation was another third, and most of it was the same packages being fetched and unpacked on every run because the cache key included a lockfile that changed with every dependency bump. <a href="/posts/cache-keys">Read more about cache keys</a></p>
+    <figure>
+      <video src="/media/build-demo.mp4" controls muted loop playsinline preload="metadata" aria-describedby="vc"></video>
+      <figcaption id="vc">Demo: a build running before and after the cache changes. Press play to start; the video has no audio.</figcaption>
+    </figure>
+    <p>Splitting the cache key into a stable part and a volatile part brought installation from seven minutes to under one. The compiler was harder: incremental builds were already on, but the build machines were ephemeral, so every run started cold. Persisting the compiler cache between runs took a weekend and saved another five minutes. <a href="/posts/compiler-cache">Read more about the compiler cache</a></p>
+  </div>
+  <aside class="related" aria-labelledby="relh"><h2 id="relh">Related</h2><ul><li><a href="/posts/1">Flaky tests are a product problem</a></li><li><a href="/posts/2">Monorepo or not</a></li></ul></aside>
+  </article>
+</main>
+<div class="newsletter" id="nl" role="dialog" aria-modal="true" aria-labelledby="nlh"><div class="box"><h2 id="nlh">Don't miss a post</h2><p>Join 40,000 engineers.</p><form onsubmit="event.preventDefault()"><label for="nlmail">Email address</label><input id="nlmail" name="email" type="email" autocomplete="email" placeholder="you@company.com"><button class="go" type="submit">Subscribe</button></form><button type="button" class="no" id="nlno">No thanks, I prefer slow builds</button></div></div>
+<script>
+  function share(n) { console.log('share', n); }
+  const nl = document.getElementById('nl'), main = document.querySelector('main'), nav = document.querySelector('nav');
+  function closeNl() { nl.remove(); main.removeAttribute('inert'); nav.removeAttribute('inert'); document.removeEventListener('keydown', key); document.querySelector('nav a').focus(); }
+  function key(e) {
+    if (e.key === 'Escape') { closeNl(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...nl.querySelectorAll('input,button')]; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+  main.setAttribute('inert', ''); nav.setAttribute('inert', '');
+  document.addEventListener('keydown', key);
+  document.getElementById('nlno').addEventListener('click', closeNl);
+  document.getElementById('nlmail').focus();
+</script>
+</body>
+</html>

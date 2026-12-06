@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us · Harbor Insurance</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f4f6f8; font-size: 16px; line-height: 1.5; }
+  a { color: #0b3d91; text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #0b3d91; outline-offset: 2px; }
+  .top { background: #0b3d91; color: #fff; padding: 8px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .top strong { margin-right: 16px; font-size: 18px; }
+  .top a { color: #fff; padding: 12px 8px; text-decoration: none; display: inline-block; }
+  .top a:hover, .top a[aria-current=page] { text-decoration: underline; }
+  .box { max-width: 720px; margin: 40px auto; background: #fff; padding: 32px; }
+  h1 { margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .grid input, textarea, select { width: 100%; padding: 12px; border: 1px solid #767676; margin-bottom: 4px; font-size: 16px; font-family: inherit; background: #fff; }
+  [aria-invalid=true] { border-color: #b00020 !important; border-width: 2px !important; }
+  label { display: block; font-size: 16px; color: #222; font-weight: 700; margin: 16px 0 4px; }
+  .opt { font-weight: 400; }
+  .help { font-size: 14px; color: #555; margin: 0 0 4px; }
+  .err { color: #b00020; font-size: 14px; margin: 0; }
+  .hint { color: #b00020; font-size: 16px; min-height: 24px; margin-top: 16px; font-weight: 700; }
+  .ok { color: #0b3d91; }
+  .send { margin-top: 16px; background: #0b3d91; color: #fff; padding: 16px 32px; border: 0; font-size: 16px; cursor: pointer; border-radius: 4px; }
+  .send:hover { background: #082c6a; }
+  .map { height: 160px; background: #dde3ea; margin-top: 32px; display: flex; align-items: center; justify-content: center; color: #555; }
+  .chat { position: fixed; right: 16px; bottom: 16px; min-height: 56px; padding: 0 24px; border-radius: 28px; background: #0b3d91; color: #fff; border: 0; display: flex; gap: 8px; align-items: center; font-size: 16px; cursor: pointer; }
+  footer { max-width: 720px; margin: 0 auto 80px; padding: 0 32px; font-size: 14px; color: #555; }
+  footer a { display: inline-block; padding: 8px; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .box { margin: 0; padding: 24px 16px; } .top { padding: 8px 16px; } }
+</style>
+</head>
+<body>
+<header class="top"><strong>Harbor Insurance</strong><nav aria-label="Main"><a href="/claims">Claims</a><a href="/policies">Policies</a><a href="/contact" aria-current="page">Contact</a></nav></header>
+<main class="box">
+  <h1>Contact us</h1>
+  <h2>Send us a message</h2>
+  <p class="help">Fields marked * are required. For urgent claims, include your policy number.</p>
+  <form id="c" novalidate>
+    <div class="grid">
+      <div><label for="first">First name *</label><input id="first" name="first" autocomplete="given-name" required></div>
+      <div><label for="last">Last name *</label><input id="last" name="last" autocomplete="family-name" required></div>
+      <div><label for="mail">Email *</label><input id="mail" name="mail" type="email" autocomplete="email" required></div>
+      <div><label for="tel">Phone <span class="opt">(optional)</span></label><input id="tel" name="tel" type="tel" autocomplete="tel"></div>
+      <div><label for="policy">Policy number <span class="opt">(optional)</span></label><input id="policy" name="policy" placeholder="HB-000000" pattern="HB-[0-9]{6}" autocomplete="off" aria-describedby="hp"><p class="help" id="hp">Format: HB-000000</p></div>
+      <div><label for="date">Date of incident <span class="opt">(optional)</span></label><input id="date" name="date" inputmode="numeric" placeholder="dd/mm/yyyy" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" autocomplete="off" aria-describedby="hd"><p class="help" id="hd">Format: dd/mm/yyyy</p></div>
+    </div>
+    <label for="topic">Topic</label><select id="topic" name="topic"><option>Choose…</option><option>New claim</option><option>Existing claim</option><option>Billing</option><option>Other</option></select>
+    <label for="msg">Message *</label><textarea id="msg" name="msg" rows="6" required></textarea>
+    <div class="hint" id="h" role="alert"></div>
+    <button class="send" type="submit">Send message</button>
+  </form>
+  <div class="map" role="img" aria-label="Map placeholder for our office location">Map</div>
+</main>
+<footer><a href="/about">About Harbor Insurance</a> <a href="/privacy">Privacy notice</a> <a href="/help">Help</a> <span>Phone <a href="tel:+000000000">call us</a> or email <a href="mailto:contact@harbor.example">contact@harbor.example</a></span></footer>
+<button class="chat" type="button" id="chatbtn" aria-expanded="false" aria-controls="chatp"><svg width="22" height="22" aria-hidden="true"><path d="M2 2h18v13H8l-6 5z" fill="#fff"/></svg>Chat with us</button>
+<div id="chatp" role="dialog" aria-label="Chat" hidden style="position:fixed;right:16px;bottom:88px;background:#fff;border:2px solid #0b3d91;padding:16px;max-width:280px">Chat is not connected in this demo. Please use the form or email us.</div>
+<script>
+  document.getElementById('chatbtn').onclick = (e) => { const p = document.getElementById('chatp'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', !p.hidden); };
+  const names = { first: 'first name', last: 'last name', mail: 'email address', msg: 'message' };
+  document.getElementById('c').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.target; const h = document.getElementById('h');
+    const missing = Object.keys(names).filter((n) => !f[n].value.trim() || !f[n].checkValidity());
+    Object.keys(names).concat(['policy', 'date']).forEach((n) => f[n].setAttribute('aria-invalid', missing.includes(n) || ((n === 'policy' || n === 'date') && !f[n].checkValidity()) ? 'true' : 'false'));
+    const polBad = !f.policy.checkValidity() || !f.date.checkValidity();
+    if (missing.length || polBad) {
+      h.className = 'hint'; h.textContent = 'Not sent. Please check: ' + missing.map((n) => names[n]).concat(polBad ? ['policy number (HB-000000) or date (dd/mm/yyyy)'] : []).join(', ') + '. Your entries are kept.';
+      (missing.length ? f[missing[0]] : (f.policy.checkValidity() ? f.date : f.policy)).focus();
+    } else { h.className = 'hint ok'; h.textContent = 'Thank you. Your message is ready to send.'; }
+  };
+  document.addEventListener('keydown', (e) => { const p = document.getElementById('chatp'); if (e.key === 'Escape' && !p.hidden) { p.hidden = true; const b = document.getElementById('chatbtn'); b.setAttribute('aria-expanded', 'false'); b.focus(); } });
+</script>
+</body>
+</html>

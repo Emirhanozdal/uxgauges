@@ -169,9 +169,10 @@ function cycleOf<T extends { key: string; say: string }>(steps: T[]): T[] | null
 async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
   await page.evaluate(HELPERS);
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur?.(); scrollTo(0, 0); });
-  type Step = { key: string; say: string; top: number; focused: string; lost: boolean; frame: boolean; pinned: boolean };
+  type Step = { key: string; say: string; top: number; focused: string; lost: boolean; frame: boolean; pinned: boolean; seg?: boolean };
   const steps: Step[] = [];
   let first = '';
+  let inside = 0;
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
     await sleep(60);
@@ -183,9 +184,13 @@ async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
       for (let p: Element | null = el; p; p = p.parentElement || ((p.getRootNode() as ShadowRoot).host ?? null)) if (/^(fixed|sticky)$/.test(getComputedStyle(p).position)) { pinned = true; break; }
       if (!el.hasAttribute('data-lbx')) el.setAttribute('data-lbx', String(Math.random()).slice(2));
       const r = el.getBoundingClientRect();
-      return { key: el.getAttribute('data-lbx')!, say: x.say(el), top: Math.round(r.top + scrollY), focused: x.look(el), lost: false, frame: el.tagName === 'IFRAME', pinned };
+      // Date and time inputs take one Tab per part (day, month, year) without focus leaving the input.
+      const seg = el.matches('input[type=date], input[type=time], input[type=datetime-local], input[type=month], input[type=week]');
+      return { key: el.getAttribute('data-lbx')!, say: x.say(el), top: Math.round(r.top + scrollY), focused: x.look(el), lost: false, frame: el.tagName === 'IFRAME', pinned, seg };
     }) as Step;
     if (s.frame) continue; // focus inside an embedded frame follows that frame's own order
+    if (s.seg && steps.length && steps[steps.length - 1].key === s.key && ++inside <= 6) continue; // the next part of the same date or time input
+    if (!s.seg || steps[steps.length - 1]?.key !== s.key) inside = 0;
     if (s.key && s.key === first) break; // wrapped back to the first control
     if (!first && s.key) first = s.key;
     steps.push(s);
@@ -483,7 +488,9 @@ async function forms(browser: Browser, url: string, settle: number, sink: string
         if (!value) continue;
         await f.evaluate((e, n) => e.setAttribute('data-lbx-field', String(n)), k);
         await (f as ElementHandle<HTMLInputElement>).type(value, { delay: 5 }).catch(() => {});
-        typed.push({ sel: `[data-lbx-field="${k}"]`, value, name: info.name });
+        // A prefilled field now holds its old value plus what was typed: compare against what it holds, not the typed text.
+        const now = await f.evaluate((e) => (e as HTMLInputElement).value);
+        typed.push({ sel: `[data-lbx-field="${k}"]`, value: now, name: info.name });
         k++;
       }
       const before = g.blocked.length;

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us | Harbor Insurance</title>
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f4f6f8; font-size: 16px; line-height: 1.5; }
+  .top { background: #0b3d91; color: #fff; padding: 8px 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+  .top .brand { margin-right: 12px; font-weight: 700; }
+  .top a { color: #fff; text-decoration: none; font-size: 15px; padding: 10px 10px; }
+  .top a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .top a:focus-visible { outline-color: #fff; }
+  .box { max-width: 720px; margin: 40px auto; background: #fff; padding: 32px; }
+  h1 { margin-top: 0; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .note { color: #444; font-size: 14px; margin: 0 0 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  input, textarea, select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #767676; margin-bottom: 4px; font-size: 16px; font-family: inherit; min-height: 44px; background: #fff; }
+  input[aria-invalid=true], textarea[aria-invalid=true] { border: 2px solid #b3261e; }
+  label { display: block; font-size: 14px; font-weight: 600; color: #333; margin: 14px 0 2px; }
+  .req { color: #b3261e; }
+  .hint { color: #555; font-size: 13px; margin: 0; }
+  .err { color: #b3261e; font-size: 14px; margin: 2px 0 0; }
+  .err[hidden] { display: none; }
+  .form-msg { margin-top: 16px; padding: 10px 12px; border-radius: 4px; }
+  .form-msg:empty { display: none; }
+  .form-msg.bad { border: 2px solid #b3261e; background: #fdf0ef; color: #7a1712; }
+  .form-msg.ok { border: 2px solid #1b5e20; background: #edf7ee; color: #14501a; }
+  .send { margin-top: 16px; background: #0b3d91; color: #fff; padding: 12px 26px; border: 0; font-size: 16px; min-height: 44px; cursor: pointer; }
+  .send:hover { background: #082d6b; }
+  .map { height: 160px; background: #dde3ea; margin-top: 24px; display: flex; align-items: center; justify-content: center; color: #444; font-size: 14px; }
+  .chat { position: fixed; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: #0b3d91; border: 2px solid #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .box { margin: 16px; padding: 20px; } .top { padding: 8px 12px; } }
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">Harbor Insurance</span><nav aria-label="Main"><a href="/claims">Claims</a><a href="/policies">Policies</a><a href="/contact" aria-current="page">Contact</a></nav></header>
+<main class="box">
+  <h1>Contact us</h1>
+  <h2>Send us a message</h2>
+  <p class="note">Fields marked with an asterisk (<span class="req">*</span>) are required.</p>
+  <form id="c" novalidate>
+    <div class="grid">
+      <div><label for="first">First name <span class="req" aria-hidden="true">*</span></label><input id="first" name="first" autocomplete="given-name" required aria-describedby="e-first"><p class="err" id="e-first" hidden></p></div>
+      <div><label for="last">Last name <span class="req" aria-hidden="true">*</span></label><input id="last" name="last" autocomplete="family-name" required aria-describedby="e-last"><p class="err" id="e-last" hidden></p></div>
+      <div><label for="mail">Email <span class="req" aria-hidden="true">*</span></label><input id="mail" name="mail" type="email" inputmode="email" autocomplete="email" required aria-describedby="e-mail"><p class="err" id="e-mail" hidden></p></div>
+      <div><label for="tel">Phone (optional)</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel"></div>
+      <div><label for="policy">Policy number (optional)</label><input id="policy" name="policy" placeholder="HB-000000" aria-describedby="h-policy"><p class="hint" id="h-policy">Format: HB-000000</p></div>
+      <div><label for="date">Date of incident (optional)</label><input id="date" name="date" placeholder="dd/mm/yyyy" inputmode="numeric" aria-describedby="h-date"><p class="hint" id="h-date">Format: dd/mm/yyyy</p></div>
+    </div>
+    <label for="topic">Topic (optional)</label><select id="topic" name="topic"><option value="">Choose…</option><option>New claim</option><option>Existing claim</option><option>Billing</option><option>Other</option></select>
+    <label for="msg">Message <span class="req" aria-hidden="true">*</span></label><textarea id="msg" name="msg" rows="6" required aria-describedby="e-msg"></textarea><p class="err" id="e-msg" hidden></p>
+    <div class="form-msg" id="h" role="alert" tabindex="-1"></div>
+    <button class="send" type="submit">Send message</button>
+  </form>
+  <div class="map" role="img" aria-label="Map of our office location (placeholder)">Map</div>
+</main>
+<button class="chat" type="button" aria-label="Open live chat" onclick="console.log('chat')"><svg width="22" height="22" aria-hidden="true"><path d="M2 2h18v13H8l-6 5z" fill="#fff"/></svg></button>
+<script>
+  const f = document.getElementById('c');
+  const rules = {
+    first: (v) => v.trim() ? '' : 'Enter your first name.',
+    last: (v) => v.trim() ? '' : 'Enter your last name.',
+    mail: (v) => !v.trim() ? 'Enter your email address.' : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Enter a valid email address, like name@example.com.'),
+    msg: (v) => v.trim() ? '' : 'Enter a message.'
+  };
+  function check(n) {
+    const i = f.elements[n], m = rules[n](i.value), e = document.getElementById('e-' + n);
+    e.textContent = m; e.hidden = !m;
+    if (m) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+    return m;
+  }
+  Object.keys(rules).forEach((n) => f.elements[n].addEventListener('input', () => { if (f.elements[n].hasAttribute('aria-invalid')) check(n); }));
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const h = document.getElementById('h');
+    const bad = Object.keys(rules).filter(check);
+    if (bad.length) { h.className = 'form-msg bad'; h.textContent = 'Your message was not sent. Please correct the ' + bad.length + (bad.length > 1 ? ' fields' : ' field') + ' marked below.'; f.elements[bad[0]].focus(); }
+    else { h.className = 'form-msg ok'; h.textContent = 'Thank you. Your message has been sent.'; }
+  };
+</script>
+</body>
+</html>

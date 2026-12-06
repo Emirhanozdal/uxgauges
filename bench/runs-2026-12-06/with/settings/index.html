@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile settings · Settings</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; display: flex; min-height: 100vh; color: #222; font-size: 16px; line-height: 1.5; }
+  a { color: #2a3a9a; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #2a3a9a; outline-offset: 2px; }
+  aside { width: 240px; background: #1e1e2e; color: #fff; padding: 24px; flex-shrink: 0; }
+  aside a { display: block; padding: 12px 8px; color: #fff; text-decoration: none; border-radius: 4px; }
+  aside a:hover { background: #33334d; }
+  aside a:focus-visible { outline-color: #fff; }
+  aside a[aria-current=page] { background: #33334d; font-weight: 700; }
+  main { flex: 1; padding: 32px 40px; max-width: 800px; }
+  h1 { font-size: 24px; margin: 0 0 24px; }
+  .card { border: 1px solid #767676; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+  h2 { font-size: 18px; margin: 0 0 16px; }
+  .field { margin: 16px 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .field > label, .field > .lbl { width: 160px; color: #222; font-weight: 600; }
+  input[type=text], input[type=email], input[type=url] { padding: 12px; border: 1px solid #767676; width: 100%; max-width: 288px; font-size: 16px; border-radius: 4px; }
+  .btn { background: #2a3a9a; color: #fff; padding: 12px 16px; display: inline-block; border-radius: 4px; cursor: pointer; border: 0; font-size: 16px; font-family: inherit; min-height: 44px; }
+  .btn:hover { background: #1d2a78; }
+  .btn.secondary { background: #fff; color: #2a3a9a; border: 2px solid #2a3a9a; }
+  .btn.danger { background: #b71c1c; }
+  .btn.danger:hover { background: #8e1515; }
+  .sw { width: 56px; height: 32px; background: #fff; border: 2px solid #222; border-radius: 8px; position: relative; cursor: pointer; padding: 0; }
+  .sw::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 4px; background: #222; transition: left .1s; }
+  .sw[aria-checked=true] { background: #1b5e20; border-color: #1b5e20; }
+  .sw[aria-checked=true]::after { left: 28px; background: #fff; }
+  .state { min-width: 24px; }
+  .iconbtn { min-width: 44px; min-height: 44px; border: 1px solid #555; background: #fff; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 16px; font-family: inherit; color: #222; }
+  .iconbtn:hover { background: #eee; }
+  input[aria-invalid=true] { border-color: #b71c1c; border-width: 2px; }
+  .hint { color: #222; font-size: 14px; margin: 8px 0 0; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); align-items: center; justify-content: center; display: none; }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; padding: 24px; width: 400px; max-width: 90vw; border-radius: 8px; }
+  .modal .actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  footer { margin-top: 32px; font-size: 14px; }
+  footer a { display: inline-block; padding: 8px; }
+  @media (max-width: 700px) { body { flex-direction: column; } aside { width: 100%; padding: 16px; } main { padding: 24px 16px; } }
+</style>
+</head>
+<body>
+<aside><nav aria-label="Settings sections"><a href="#profile" aria-current="page">Profile</a><a href="/settings/workspace">Workspace</a><a href="/settings/billing">Billing</a><a href="/settings/integrations">Integrations</a><a href="/settings/security">Security</a><a href="/help">Help</a></nav></aside>
+<main>
+  <h1>Profile</h1>
+  <section class="card" aria-labelledby="h-personal">
+    <h2 id="h-personal">Personal details</h2>
+    <form id="pf" novalidate>
+      <div class="field"><label for="dn">Display name (required)</label><input id="dn" type="text" required aria-describedby="saved" value="Sam Patel" autocomplete="name"></div>
+      <div class="field"><label for="em">Email (required)</label><input id="em" type="email" required aria-describedby="saved" value="sam@example.com" autocomplete="email"></div>
+      <div class="field"><label for="web">Website</label><input id="web" type="url" value="https://sampatel.dev" autocomplete="url"></div>
+      <button class="btn" type="submit">Save</button> <span id="saved" role="alert"></span>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="h-notif">
+    <h2 id="h-notif">Notifications</h2>
+    <div class="field"><span class="lbl" id="l-digest">Weekly digest</span><button type="button" class="sw" role="switch" aria-checked="true" aria-labelledby="l-digest"></button><span class="state" aria-hidden="true">On</span></div>
+    <div class="field"><span class="lbl" id="l-ment">Mentions</span><button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="l-ment"></button><span class="state" aria-hidden="true">Off</span></div>
+    <div class="field"><span class="lbl">API keys</span><button type="button" class="iconbtn" onclick="alertish(this)"><svg width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Copy API key 1</button><button type="button" class="iconbtn" onclick="alertish(this)"><svg width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Copy API key 2</button><span id="copied" role="status"></span></div>
+  </section>
+  <section class="card" aria-labelledby="h-del">
+    <h2 id="h-del">Delete account</h2>
+    <p>This removes your workspace and all invoices. This cannot be undone.</p>
+    <button type="button" class="btn danger" id="delbtn">Delete account</button>
+  </section>
+  <footer><a href="/about">About</a> <a href="/contact">Contact us</a> <a href="/privacy">Privacy notice</a> <a href="/help">Help</a> <span>Email <a href="mailto:support@example.com">support@example.com</a></span></footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><h2 id="mt">Delete your account?</h2><p>Your workspace and all invoices will be removed permanently.</p><div class="actions"><button type="button" class="btn secondary" id="cancel">Cancel, keep my account</button><button type="button" class="btn danger" id="confirm">Yes, delete everything</button></div></div></div>
+<script>
+  document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.nextElementSibling.textContent = on ? 'On' : 'Off';
+  }));
+  document.getElementById('pf').addEventListener('submit', (e) => {
+    e.preventDefault(); const out = document.getElementById('saved');
+    const bad = [...e.target.querySelectorAll('input')].filter((i) => !i.checkValidity() || (i.required && !i.value.trim()));
+    e.target.querySelectorAll('input').forEach((i) => i.setAttribute('aria-invalid', bad.includes(i) ? 'true' : 'false'));
+    if (bad.length) { out.textContent = 'Not saved. Check: ' + bad.map((i) => i.labels[0].textContent.replace(' (required)', '').toLowerCase()).join(', ') + '. Your entries are kept.'; bad[0].focus(); } else out.textContent = 'Saved';
+  });
+  function alertish(b) { document.getElementById('copied').textContent = 'Copied: ' + b.textContent.replace('Copy ', ''); }
+  const modal = document.getElementById('modal'), del = document.getElementById('delbtn');
+  function openM() { modal.classList.add('open'); document.getElementById('cancel').focus(); }
+  function closeM() { modal.classList.remove('open'); del.focus(); }
+  del.addEventListener('click', openM);
+  document.getElementById('cancel').addEventListener('click', closeM);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeM(); });
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeM();
+    if (e.key === 'Tab') { const f = modal.querySelectorAll('button'); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+  document.getElementById('confirm').addEventListener('click', () => { modal.querySelector('.box').innerHTML = '<p role="status">Your account has been deleted.</p>'; });
+</script>
+</body>
+</html>

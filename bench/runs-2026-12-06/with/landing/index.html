@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit · Observability platform for teams that ship daily</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Avenir Next", Arial, sans-serif; color: #fff; background: #0d0d14; font-size: 16px; line-height: 1.5; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  nav { display: flex; align-items: center; padding: 16px 40px; gap: 16px; flex-wrap: wrap; }
+  nav .logo { font-weight: 800; font-size: 20px; margin-right: auto; color: #fff; }
+  nav a { color: #c8c8d8; font-size: 16px; text-decoration: none; padding: 12px 8px; }
+  nav a:hover { color: #fff; text-decoration: underline; }
+  .menu-btn { display: none; background: none; border: 1px solid #c8c8d8; border-radius: 8px; min-width: 44px; min-height: 44px; color: #fff; cursor: pointer; align-items: center; justify-content: center; gap: 8px; font-size: 16px; padding: 0 12px; }
+  .links { display: contents; }
+  .hero { position: relative; min-height: 560px; background: radial-gradient(circle at 70% 40%, #5a3fd6, #0d0d14 60%); display: flex; flex-direction: column; justify-content: center; padding: 48px 40px; overflow: hidden; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.1; max-width: 760px; color: #fff; margin: 0; position: relative; }
+  .hero p { color: #e0e0ec; max-width: 520px; margin: 16px 0 24px; font-size: 18px; position: relative; }
+  .ctas { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ctas a { display: inline-block; padding: 12px 24px; border-radius: 32px; color: #fff; text-decoration: none; font-size: 16px; font-weight: 700; border: 2px solid #fff; }
+  .ctas a:hover { text-decoration: underline; }
+  .ctas .primary { background: #fff; color: #0d0d14; }
+  .float { position: absolute; right: 64px; top: 120px; width: 200px; height: 200px; border-radius: 50%; background: #ffffff18; }
+  .logos { display: flex; justify-content: space-around; padding: 32px 40px; color: #c8c8d8; font-weight: 800; letter-spacing: .2em; flex-wrap: wrap; gap: 16px; }
+  h2 { margin: 0; padding: 32px 40px 0; font-size: 24px; }
+  .feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 24px 40px 40px; }
+  .feat > div { background: #1a1a28; padding: 24px; border-radius: 8px; font-size: 16px; color: #c8c8d8; }
+  .feat h3 { color: #fff; margin: 0 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; }
+  footer { padding: 32px 40px; color: #c8c8d8; font-size: 16px; }
+  footer a { color: #fff; display: inline-block; padding: 8px; }
+  @media (max-width: 860px) { .feat { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 700px) {
+    nav { padding: 16px; } .menu-btn { display: inline-flex; }
+    .links { display: none; width: 100%; flex-direction: column; } .links.open { display: flex; }
+    .links a { padding: 12px 8px; border-top: 1px solid #33334a; }
+    h1 { font-size: 40px; } .feat { grid-template-columns: 1fr; padding: 24px 16px; } .hero { padding: 48px 16px; } h2 { padding: 32px 16px 0; } footer { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Main"><span class="logo">orbit</span><button class="menu-btn" id="mb" type="button" aria-expanded="false" aria-controls="links"><svg width="20" height="14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#fff"/></svg>Menu</button><div class="links" id="links"><a href="/product">Product</a><a href="/solutions">Solutions</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/login">Log in</a></div></nav>
+<main>
+<div class="hero">
+  <div class="float" aria-hidden="true"></div>
+  <h1>The observability platform for teams that ship daily</h1>
+  <p>Traces, logs and metrics in one place, with alerts that tell you what broke and who changed it.</p>
+  <div class="ctas"><a class="primary" href="/signup">Start free</a><a href="/demo">Get a demo</a><a href="/sandbox">Try sandbox</a><a href="/sales">Talk to sales</a></div>
+</div>
+<div class="logos" aria-label="Customers"><span>ACME</span><span>GLOBEX</span><span>INITECH</span><span>UMBRELLA</span><span>HOOLI</span></div>
+<h2>What you get</h2>
+<div class="feat">
+  <div><h3>Tracing</h3>Follow a request through every service and see where the time goes.</div>
+  <div><h3>Logs</h3>Search a billion lines in under a second, linked to the trace that wrote them.</div>
+  <div><h3>Alerts</h3>Alerts that group by cause, not by symptom, and name the deploy behind them.</div>
+  <div><h3>Dashboards</h3>Start from templates for every common stack, or build your own.</div>
+</div>
+</main>
+<footer>© 2026 Orbit Labs · <a href="/about">About us</a> <a href="/contact">Contact us</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/docs">Help and docs</a> · <a href="mailto:hello@orbit.example">hello@orbit.example</a></footer>
+<script>
+  const mb = document.getElementById('mb'), links = document.getElementById('links');
+  mb.addEventListener('click', () => { const o = links.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && links.classList.contains('open')) { links.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
+</script>
+</body>
+</html>

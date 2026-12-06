@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Runner X2 | Peakgear</title>
+<style>
+  body { margin: 0; font-family: Futura, Arial, sans-serif; color: #222; font-size: 16px; line-height: 1.5; }
+  header { display: flex; gap: 8px 20px; align-items: center; padding: 8px 32px; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+  header .logo { font-weight: 900; font-size: 20px; margin-right: auto; }
+  header a { color: #222; text-decoration: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  header a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .p { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; padding: 32px; max-width: 1200px; margin: auto; }
+  .img { background: linear-gradient(135deg, #f2f2f2, #ddd); height: 520px; border-radius: 6px; position: relative; }
+  .img .tag { position: absolute; top: 16px; left: 16px; background: #fff; color: #444; font-size: 13px; padding: 4px 8px; }
+  h1.name { font-size: 30px; font-weight: 800; margin: 0; }
+  .price { font-size: 22px; margin: 6px 0 18px; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+  .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sizes label { cursor: pointer; }
+  .sizes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .sizes span { min-width: 48px; height: 48px; border: 1px solid #767676; font-size: 15px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 6px; }
+  .sizes input:checked + span { background: #222; color: #fff; border-color: #222; font-weight: 700; }
+  .sizes input:focus-visible + span { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .sizes span:hover { border-color: #222; }
+  .add { display: block; width: 100%; margin-top: 20px; background: #b34700; color: #fff; padding: 14px; text-align: center; font-weight: 800; font-size: 16px; border: 0; cursor: pointer; min-height: 48px; font-family: inherit; }
+  .add:hover { background: #8f3a00; }
+  .sizemsg { margin: 8px 0 0; font-size: 14px; color: #444; min-height: 20px; }
+  .desc { font-size: 16px; line-height: 1.6; color: #444; max-width: 1000px; }
+  [role=tablist] { display: flex; gap: 4px; margin-top: 28px; border-bottom: 1px solid #ccc; }
+  [role=tab] { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px; cursor: pointer; color: #555; font: inherit; }
+  [role=tab][aria-selected=true] { color: #111; border-bottom-color: #111; font-weight: 700; }
+  .reviews .r { border-top: 1px solid #ddd; padding: 10px 0; }
+  .stars { color: #8a6500; }
+  @media (max-width: 800px) { .p { grid-template-columns: 1fr; padding: 16px; gap: 20px; } .img { height: 300px; } header { padding: 8px 16px; } }
+</style>
+</head>
+<body>
+<header><span class="logo">PEAKGEAR</span><nav aria-label="Main" style="display:contents"><a href="/men">Men</a><a href="/women">Women</a><a href="/sale">Sale</a><a href="/cart" aria-label="Cart"><svg width="20" height="20" aria-hidden="true"><rect x="3" y="6" width="14" height="11" fill="none" stroke="#222"/></svg></a><a href="/account" aria-label="Account"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="7" r="4" fill="none" stroke="#222"/></svg></a></nav></header>
+<main class="p">
+  <div class="img" role="img" aria-label="Trail Runner X2 product image"><span class="tag">NEW SEASON</span></div>
+  <div>
+    <h1 class="name">Trail Runner X2</h1>
+    <div class="price">$140</div>
+    <fieldset>
+      <legend>Size (US)</legend>
+      <div class="sizes">
+        <label><input type="radio" name="size" value="6"><span>6</span></label><label><input type="radio" name="size" value="6.5"><span>6.5</span></label><label><input type="radio" name="size" value="7"><span>7</span></label><label><input type="radio" name="size" value="7.5"><span>7.5</span></label><label><input type="radio" name="size" value="8"><span>8</span></label><label><input type="radio" name="size" value="8.5" checked><span>8.5</span></label><label><input type="radio" name="size" value="9"><span>9</span></label><label><input type="radio" name="size" value="9.5"><span>9.5</span></label><label><input type="radio" name="size" value="10"><span>10</span></label><label><input type="radio" name="size" value="10.5"><span>10.5</span></label><label><input type="radio" name="size" value="11"><span>11</span></label><label><input type="radio" name="size" value="12"><span>12</span></label>
+      </div>
+    </fieldset>
+    <button type="button" class="add" id="add">ADD TO BAG</button>
+    <p class="sizemsg" id="msg" role="status"></p>
+    <div role="tablist" aria-label="Product information">
+      <button role="tab" id="tab0" aria-controls="t0" aria-selected="true">Details</button><button role="tab" id="tab1" aria-controls="t1" aria-selected="false" tabindex="-1">Reviews</button><button role="tab" id="tab2" aria-controls="t2" aria-selected="false" tabindex="-1">Shipping</button>
+    </div>
+    <div class="desc" id="t0" role="tabpanel" aria-labelledby="tab0" tabindex="0"><p>Built for long days on rough ground, the X2 pairs a rock plate with a soft, high-rebound foam so you feel the trail without paying for it on the descent. The upper is a single-layer engineered mesh that drains fast and dries in under an hour after a river crossing, and the 4 mm lugs bite on loose gravel and wet roots alike. Weight 290 g (US 9). Drop 6 mm.</p></div>
+    <div class="reviews desc" id="t1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden><div class="r"><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span> Great grip in the wet.</div><div class="r"><span class="stars" role="img" aria-label="4 out of 5 stars">★★★★☆</span> Runs half a size small.</div></div>
+    <div id="t2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden><p class="desc">Free returns within 30 days.</p></div>
+  </div>
+</main>
+<script>
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function tab(n, focus) { tabs.forEach((t, i) => { document.getElementById('t' + i).hidden = i !== n; t.setAttribute('aria-selected', i === n); t.tabIndex = i === n ? 0 : -1; }); if (focus) tabs[n].focus(); }
+  tabs.forEach((t, i) => { t.addEventListener('click', () => tab(i)); t.addEventListener('keydown', (e) => {
+    const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (k !== undefined) { e.preventDefault(); tab((k + tabs.length) % tabs.length, true); }
+  }); });
+  document.getElementById('add').addEventListener('click', () => {
+    const s = document.querySelector('input[name=size]:checked');
+    document.getElementById('msg').textContent = s ? 'Added Trail Runner X2, size US ' + s.value + ', to your bag.' : 'Select a size first.';
+    const b = document.getElementById('add'); b.textContent = 'ADDED'; setTimeout(() => (b.textContent = 'ADD TO BAG'), 2000);
+  });
+</script>
+</body>
+</html>

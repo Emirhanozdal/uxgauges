@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · ShopRight</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, serif; margin: 0; color: #222; font-size: 16px; line-height: 1.5; }
+  a { color: #0b4a9e; text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #0b4a9e; outline-offset: 2px; }
+  .top { background: #111; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; }
+  .top a { color: #fff; }
+  .wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; max-width: 1104px; margin: 32px auto; padding: 0 24px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  label { display: block; font-size: 14px; color: #555; margin-top: 16px; }
+  input, select { width: 100%; padding: 12px; border: 1px solid #767676; margin-top: 4px; font-family: inherit; font-size: 16px; background: #fff; }
+  input[aria-invalid=true] { border-color: #b00020; }
+  .row { display: flex; gap: 16px; } .row > div { flex: 1; }
+  .summary { background: #f6f6f6; padding: 24px; align-self: start; }
+  .summary h2 { margin-top: 0; }
+  .summary .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; }
+  .pay { margin-top: 24px; background: #1b5e20; color: #fff; border: 0; padding: 16px; width: 100%; font-size: 18px; font-family: inherit; cursor: pointer; }
+  .pay:hover { background: #134516; }
+  .remove { background: none; border: 1px solid #555; color: #222; font-size: 14px; font-family: inherit; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+  .remove:hover { background: #e8e8e8; }
+  .err { color: #b00020; font-size: 14px; margin: 4px 0 0; }
+  #msg { color: #b00020; margin-top: 16px; font-weight: bold; }
+  .note { font-size: 14px; color: #555; }
+  footer { text-align: center; padding: 32px 24px; font-size: 14px; color: #555; }
+  footer a { display: inline-block; padding: 8px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } .summary { order: -1; } }
+</style>
+</head>
+<body>
+<div class="top"><span>ShopRight</span><a href="/help">Help</a></div>
+<main class="wrap">
+  <div>
+    <h1>Checkout</h1>
+    <p class="note">Fields marked required must be filled in. Nothing you type is cleared if something is missing.</p>
+    <form id="ship" novalidate>
+      <h2>Shipping</h2>
+      <label for="fname">First name (required)</label><input id="fname" name="fname" autocomplete="given-name" required aria-describedby="e-fname"><p class="err" id="e-fname" hidden></p>
+      <label for="lname">Last name (required)</label><input id="lname" name="lname" autocomplete="family-name" required aria-describedby="e-lname"><p class="err" id="e-lname" hidden></p>
+      <label for="street">Street (required)</label><input id="street" name="street" autocomplete="street-address" required aria-describedby="e-street"><p class="err" id="e-street" hidden></p>
+      <div class="row"><div><label for="city">City (required)</label><input id="city" name="city" autocomplete="address-level2" required aria-describedby="e-city"><p class="err" id="e-city" hidden></p></div><div><label for="zip">Postcode (required)</label><input id="zip" name="zip" autocomplete="postal-code" required aria-describedby="e-zip"><p class="err" id="e-zip" hidden></p></div></div>
+      <label for="country">Country</label><select id="country" name="country" autocomplete="country-name"><option>United Kingdom</option><option>Germany</option><option>France</option></select>
+      <label for="email">Email for receipt (required)</label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><p class="err" id="e-email" hidden></p>
+      <h2>Payment</h2>
+      <label for="card">Card number (required)</label><input id="card" name="card" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required aria-describedby="e-card"><p class="err" id="e-card" hidden></p>
+      <div class="row"><div><label for="exp">Expiry, MM/YY (required)</label><input id="exp" name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" required aria-describedby="e-exp"><p class="err" id="e-exp" hidden></p></div><div><label for="cvc">Security code, CVC (required)</label><input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" required aria-describedby="e-cvc"><p class="err" id="e-cvc" hidden></p></div></div>
+      <div id="msg" role="alert" tabindex="-1"></div>
+      <button class="pay" id="paybtn" type="submit">Pay £84.00</button>
+    </form>
+  </div>
+  <aside class="summary" aria-labelledby="sumh">
+    <h2 id="sumh">Order summary</h2>
+    <div class="line" data-price="58"><span>Linen shirt × 2</span><span>£58.00 <button class="remove" type="button" aria-label="Remove Linen shirt × 2">Remove</button></span></div>
+    <div class="line" data-price="19"><span>Canvas tote</span><span>£19.00 <button class="remove" type="button" aria-label="Remove Canvas tote">Remove</button></span></div>
+    <div class="line"><span>Delivery</span><span>£7.00</span></div>
+    <div class="line"><strong>Total</strong><strong id="total" aria-live="polite">£84.00</strong></div>
+    <p class="note">Low stock: only 2 left of the linen shirt.</p>
+  </aside>
+</main>
+<footer><a href="/about">About ShopRight</a><a href="/contact">Contact us</a><a href="/privacy">Privacy notice</a><a href="/help">Help</a><p>Email <a href="mailto:help@shopright.example">help@shopright.example</a></p></footer>
+<script>
+  const form = document.getElementById('ship');
+  const labels = { fname: 'first name', lname: 'last name', street: 'street', city: 'city', zip: 'postcode', email: 'email address', card: 'card number', exp: 'expiry date', cvc: 'security code' };
+  function total() {
+    let t = 7; document.querySelectorAll('.line[data-price]').forEach((l) => (t += Number(l.dataset.price)));
+    const txt = '£' + t.toFixed(2);
+    document.getElementById('total').textContent = txt; document.getElementById('paybtn').textContent = 'Pay ' + txt;
+  }
+  document.querySelectorAll('.remove').forEach((b) => b.addEventListener('click', () => { b.closest('.line').remove(); total(); }));
+  function check(n) {
+    const i = form.elements[n], e = document.getElementById('e-' + n); let m = '';
+    if (!i.value.trim()) m = 'Enter your ' + labels[n] + '.';
+    else if (n === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value)) m = 'Enter a valid email address.';
+    e.textContent = m; e.hidden = !m; i.setAttribute('aria-invalid', m ? 'true' : 'false'); return m;
+  }
+  Object.keys(labels).forEach((n) => form.elements[n].addEventListener('blur', () => check(n)));
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const bad = Object.keys(labels).filter((n) => check(n)); const msg = document.getElementById('msg');
+    if (bad.length) { msg.textContent = 'Please complete ' + bad.length + (bad.length === 1 ? ' field' : ' fields') + ' marked above. Your other answers are kept.'; form.elements[bad[0]].focus(); }
+    else msg.textContent = '';
+  });
+</script>
+</body>
+</html>

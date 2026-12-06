@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | ShopRight</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, serif; margin: 0; color: #333; font-size: 16px; line-height: 1.5; }
+  .top { background: #111; color: #fff; padding: 12px 24px; }
+  .wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+  h1 { font-family: Verdana, sans-serif; font-size: 24px; margin: 0 0 4px; }
+  h2 { font-family: Verdana, sans-serif; font-size: 18px; margin-top: 28px; }
+  label { display: block; font-size: 14px; color: #444; margin-top: 12px; font-weight: 600; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #767676; margin-top: 4px; font-family: Courier, monospace; font-size: 16px; min-height: 44px; background: #fff; }
+  input[aria-invalid=true] { border: 2px solid #b00020; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .row { display: flex; gap: 12px; } .row > div { flex: 1; }
+  .err { color: #b00020; font-size: 14px; margin: 4px 0 0; }
+  .err[hidden] { display: none; }
+  #msg { margin-top: 16px; color: #b00020; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .summary { background: #f6f6f6; padding: 20px; align-self: start; }
+  .summary h2 { margin-top: 0; }
+  .summary .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; }
+  .summary .line .amt { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .pay { margin-top: 24px; background: #1b5e20; color: #fff; border: 0; padding: 14px; width: 100%; font-size: 18px; min-height: 48px; cursor: pointer; }
+  .pay:hover { background: #144a18; }
+  .remove { background: none; border: 0; color: #a00000; font-size: 14px; padding: 8px; min-height: 44px; cursor: pointer; text-decoration: underline; }
+  .promo { font-size: 14px; color: #8a0000; }
+  .pausebtn { background: none; border: 1px solid #555; padding: 6px 10px; min-height: 36px; font-size: 14px; cursor: pointer; }
+  .help { font-size: 14px; color: #555; margin: 4px 0 0; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } .summary { order: -1; } }
+</style>
+</head>
+<body>
+<div class="top">ShopRight</div>
+<div class="wrap">
+  <main>
+    <h1>Checkout</h1>
+    <form id="ship" novalidate>
+      <div>
+      <h2>Shipping</h2>
+      <label for="fname">First name</label><input id="fname" name="fname" autocomplete="shipping given-name" required>
+      <label for="lname">Last name</label><input id="lname" name="lname" autocomplete="shipping family-name" required>
+      <label for="street">Street</label><input id="street" name="street" autocomplete="shipping street-address" required>
+      <div class="row"><div><label for="city">City</label><input id="city" name="city" autocomplete="shipping address-level2" required></div><div><label for="zip">Postcode</label><input id="zip" name="zip" autocomplete="shipping postal-code" required></div></div>
+      <label for="country">Country</label><select id="country" name="country" autocomplete="shipping country-name"><option>United Kingdom</option><option>Germany</option><option>France</option></select>
+      <label for="email">Email for receipt</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required>
+      </div>
+      <div>
+      <h2>Payment</h2>
+      <label for="card">Card number</label><input id="card" name="card" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required>
+      <div class="row"><div><label for="exp">Expiry date</label><input id="exp" name="exp" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY" required></div><div><label for="cvc">Security code (CVC)</label><input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="3 digits" required></div></div>
+      </div>
+      <div id="msg" role="alert" tabindex="-1"></div>
+      <button class="pay" type="submit" id="paybtn">Pay £84.00</button>
+    </form>
+  </main>
+  <aside class="summary" aria-labelledby="sumh">
+    <h2 id="sumh">Order summary</h2>
+    <div class="line" data-price="58"><span>Linen shirt × 2</span><span class="amt">£58.00 <button type="button" class="remove" aria-label="Remove Linen shirt × 2">Remove</button></span></div>
+    <div class="line" data-price="19"><span>Canvas tote</span><span class="amt">£19.00 <button type="button" class="remove" aria-label="Remove Canvas tote">Remove</button></span></div>
+    <div class="line"><span>Delivery</span><span>£7.00</span></div>
+    <div class="line"><b>Total</b><b id="total">£84.00</b></div>
+    <p class="promo"><span id="promo"></span> <button type="button" class="pausebtn" id="pause" aria-pressed="false">Pause timer</button></p>
+  </aside>
+</div>
+<script>
+  const form = document.getElementById('ship');
+  const labels = { fname: 'first name', lname: 'last name', street: 'street', city: 'city', zip: 'postcode', email: 'email address', card: 'card number', exp: 'expiry date', cvc: 'security code' };
+  function money(n) { return '£' + n.toFixed(2); }
+  function recalc() {
+    let t = 7;
+    document.querySelectorAll('.summary .line[data-price]').forEach((l) => { t += +l.dataset.price; });
+    document.getElementById('total').textContent = money(t);
+    document.getElementById('paybtn').textContent = 'Pay ' + money(t);
+  }
+  document.querySelector('.summary').addEventListener('click', (e) => {
+    const b = e.target.closest('.remove'); if (!b) return;
+    const line = b.closest('.line'); 
+    line.remove(); recalc();
+    const nb = document.querySelector('.remove'); if (nb) nb.focus(); else document.getElementById('sumh').focus();
+  });
+  document.getElementById('sumh').tabIndex = -1;
+  function setErr(i, m) {
+    let e = document.getElementById('e-' + i.id);
+    if (!e) { e = document.createElement('p'); e.className = 'err'; e.id = 'e-' + i.id; i.insertAdjacentElement('afterend', e); i.setAttribute('aria-describedby', e.id); }
+    e.textContent = m; e.hidden = !m;
+    if (m) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+  }
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const bad = [...form.querySelectorAll('input')].filter((i) => { const m = i.value.trim() ? '' : 'Enter your ' + labels[i.name] + '.'; setErr(i, m); return m; });
+    const msg = document.getElementById('msg');
+    if (bad.length) { msg.textContent = 'Please complete ' + bad.length + ' required ' + (bad.length > 1 ? 'fields' : 'field') + ' before paying. Nothing has been charged.'; bad[0].focus(); }
+    else { msg.textContent = ''; }
+  });
+  form.addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid') && e.target.value.trim()) setErr(e.target, ''); });
+  let s = 599, paused = false;
+  function render() { document.getElementById('promo').textContent = `Only 2 left in stock! Order in the next ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} or lose your discount.`; }
+  render();
+  setInterval(() => { if (!paused && s > 0) { s--; render(); } }, 1000);
+  const pb = document.getElementById('pause');
+  pb.addEventListener('click', () => { paused = !paused; pb.setAttribute('aria-pressed', paused); pb.textContent = paused ? 'Resume timer' : 'Pause timer'; });
+</script>
+</body>
+</html>

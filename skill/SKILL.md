@@ -53,6 +53,9 @@ line), and the hook falls back to it for the edited file.
    what you looked at, and give a yes/no per signal rather than a score. Do not turn judgements into numbers that look
    measured.
 4. Never invent a heuristic score for H9 or any heuristic the report lists as not measured.
+   When fixing, never invent facts to make a rule pass: no placeholder email addresses, phone numbers, addresses,
+   prices, reviews or links to pages that do not exist. A trust rule that needs the owner's real details stays failing,
+   and you list it for the owner.
 5. Order fixes by basis (standard first) and by how many elements the evidence lists, and name the element to change.
    Failing and warning rules carry a `Fix:` line: start from it, apply it to the elements in the evidence, then measure
    again and report the before and after values.

@@ -79,7 +79,7 @@ Report
   --fast                 desktop only, no probes, no other pages: a few seconds, for quick checks
   --no-probes            skip the interaction probes
   --no-pages             do not visit other pages of the site
-  --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman (comma-separated)
+  --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman, coga (comma-separated, or all)
   --repeat <n>           measure n times and report each rule's median (for pages whose content changes)
   --judge                answer the judged questions with Claude (API credentials and usage)
   --runs <n>             judged runs, default 5

@@ -41,6 +41,21 @@ export const LENSES: Lens[] = [
       { name: 'Conceptual model and consistency', says: 'the page matches how visitors think it works', rules: ['h2.wording', 'h4.conventions', 'h4.across-pages', 'h4.same-name', 'h4.logo-home', 'h2.formats'] },
     ],
   },
+  {
+    // Cognitive load: written for people with cognitive and learning disabilities, and useful to anyone tired, hurried,
+    // distracted or reading in a second language. The objectives are the Note's own; the rules under them are ours.
+    id: 'coga', name: 'Cognitive accessibility objectives (W3C COGA)', source: 'W3C, Making Content Usable for People with Cognitive and Learning Disabilities, Working Group Note (2021), design guide objectives',
+    principles: [
+      { name: 'Help users understand what things are and how to use them', says: 'controls look like what they are and say what they do', rules: ['h4.link-distinct', 'h4.button-styles', 'h4.conventions', 'h6.icon-only', 'h6.link-purpose', 'h7.pointer-only', 'h4.logo-home'] },
+      { name: 'Help users find what they need', says: 'navigation and search are visible and the page shows where the visitor is', rules: ['h6.nav-visible', 'h7.search', 'h1.current-location', 'h6.breadcrumbs', 'h4.headings', 'h4.across-pages', 'h7.bypass'] },
+      { name: 'Use clear content', says: 'short sentences, familiar words, readable type', rules: ['h2.sentence-length', 'h2.readability', 'h2.wording', 'h2.raw-values', 'h2.formats', 'l.body-size', 'l.line-length', 'l.line-height', 'l.contrast', 'l.all-caps', 'l.justified'] },
+      { name: 'Help users avoid mistakes and know how to correct them', says: 'errors are prevented, shown where they happen, and fixable without starting over', rules: ['h5.constraints', 'h5.input-types', 'h5.required-marked', 'h5.destructive', 'h9.error-shown', 'h9.error-placed', 'h9.error-kept', 'h9.error-fix', 'd.preselected'] },
+      { name: 'Help users focus', says: 'nothing moves, pops up or competes for attention without reason', rules: ['h8.motion', 'h8.overlays', 'h3.autoplay-sound', 'h8.cta-competition', 'h8.feature-congestion', 'h8.text-density', 'h8.fold-elements', 'h8.relevance', 'd.urgency', 'd.confirmshaming'] },
+      { name: 'Ensure processes do not rely on memory', says: 'labels stay visible, browsers can fill in what they know, choices are in view', rules: ['h6.unlabelled-fields', 'h6.label-proximity', 'h5.autocomplete', 'h6.options-visible', 'h6.choices', 'h5.form-length'] },
+      { name: 'Provide help and support', says: 'help and a human contact are easy to reach, and visitors can always get back', rules: ['h10.help', 'h10.contextual', 't.contact', 'h3.escape', 'h3.dialog-close'] },
+      { name: 'Support adaptation and personalization', says: 'text can be enlarged and reflowed, and the page works with assistive settings', rules: ['h7.zoom', 'l.text-clipped', 'l.text-overlap', 'h2.lang', 'h5.target-size', 'h1.focus-visible'] },
+    ],
+  },
 ];
 
 export interface LensResult { lens: Lens; principles: { name: string; says: string; score: number | null; coverage: number; rules: RuleResult[] }[] }

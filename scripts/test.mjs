@@ -231,6 +231,7 @@ try {
     }
     // lenses: the same results through ISO 9241-110, Shneiderman and Norman
     check('lens: every rule a lens names exists in the catalogue', () => { const ids = new Set(RULES.map((r) => r.id)); for (const l of ci.LENSES) for (const p of l.principles) for (const id of p.rules) assert.ok(ids.has(id), `${l.id}: ${id}`); });
+    check('lens: COGA has its eight objectives and reads the clutter and wording rules', () => { const r = ci.applyLens(bad, 'coga'); assert.equal(r.principles.length, 8); assert.ok(r.principles.find((p) => p.name === 'Help users focus').rules.length > 0); assert.ok(/W3C COGA/.test(ci.lensMarkdown(r))); });
     check('lens: ISO 9241-110 has its seven principles, each with a score or coverage', () => { const r = ci.applyLens(bad, 'iso9241-110'); assert.equal(r.principles.length, 7); assert.ok(r.principles.some((p) => p.score !== null && p.score < 100)); assert.ok(/Use error robustness/.test(ci.lensMarkdown(r))); });
     const run = promisify(execFile);
     const sarifFile = `${process.env.TMPDIR || '/tmp'}/lbx-test.sarif`;

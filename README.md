@@ -1,7 +1,7 @@
 # uxgauges
 
 Measures a web page against Nielsen's 10 usability heuristics, legibility, deceptive patterns, performance and trust,
-and reads the results through ISO 9241-110, Shneiderman and Norman. Every rule says what it
+and reads the results through ISO 9241-110, Shneiderman, Norman and the W3C cognitive accessibility objectives. Every rule says what it
 measures, the threshold it is held to and where that threshold comes from, and the report says how much of each
 heuristic was actually assessed.
 
@@ -49,8 +49,12 @@ easily as accepting, no pre-ticked marketing consent, no confirmshaming, urgency
 **performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings). Internationalisation rules check
 right-to-left pages and whether labels still fit when translation makes them 40% longer; Fitts's index for the main
 action, the largest menu's choices, label placement and form length are reported without a score. `--lens` reads the
-same results through ISO 9241-110:2020, Shneiderman's eight golden rules or Norman's design principles
-(`--lens iso9241-110,shneiderman,norman` or `--lens all`), with a score and coverage per principle.
+same results through ISO 9241-110:2020, Shneiderman's eight golden rules, Norman's design principles or the eight
+objectives of the W3C note on cognitive accessibility, Making Content Usable for People with Cognitive and Learning
+Disabilities (`--lens iso9241-110,shneiderman,norman,coga` or `--lens all`), with a score and coverage per principle.
+The cognitive lens gathers the rules on plain wording, clutter, distraction, memory load and recovery from mistakes:
+the conditions under which a tired, hurried or distracted visitor still gets through, not only a visitor with a
+cognitive disability.
 
 ## What a report contains
 

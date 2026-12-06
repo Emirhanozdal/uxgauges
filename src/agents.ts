@@ -17,7 +17,7 @@ export interface InitResult { written: string[]; skipped: string[]; notes: strin
 
 /** Where each agent reads project instructions, and how the skill is wrapped for it. */
 const body = (s: string) => s.replace(/^---[\s\S]*?---\n/, '');
-const desc = (s: string) => /description: (.*)/.exec(s)?.[1] ?? 'UX heuristic evaluation with uxgauge';
+const desc = (s: string) => /description: (.*)/.exec(s)?.[1] ?? 'UX heuristic evaluation with uxgauges';
 const TARGETS: Record<string, { path: string; render: (skill: string) => string; block?: boolean }> = {
   claude: { path: '.claude/skills/ux-heuristics/SKILL.md', render: (s) => s },
   agents: { path: '.agents/skills/ux-heuristics/SKILL.md', render: (s) => s }, // Codex and other agents that read .agents/skills
@@ -33,7 +33,7 @@ const TARGETS: Record<string, { path: string; render: (skill: string) => string;
   // Codex, Amp, OpenCode, Zed, Jules, Factory and others read AGENTS.md at the project root.
   'agents-md': { path: 'AGENTS.md', render: (s) => body(s), block: true },
 };
-const BEGIN = '<!-- uxgauge:begin -->', END = '<!-- uxgauge:end -->';
+const BEGIN = '<!-- uxgauges:begin -->', END = '<!-- uxgauges:end -->';
 
 export function init(opts: InitOptions = {}): InitResult {
   const cwd = opts.cwd ?? process.cwd();
@@ -60,17 +60,17 @@ export function init(opts: InitOptions = {}): InitResult {
     writeFileSync(file, next);
     out.written.push(`${target.path}${old ? ' (section added)' : ''}`);
   }
-  const cfgFile = join(cwd, '.uxgauge.json');
-  if (!existsSync(cfgFile)) write('.uxgauge.json', JSON.stringify({ url: opts.url ?? 'http://localhost:3000', failOn: 'fail', ignore: [] }, null, 2) + '\n');
-  else out.skipped.push('.uxgauge.json');
+  const cfgFile = join(cwd, '.uxgauges.json');
+  if (!existsSync(cfgFile)) write('.uxgauges.json', JSON.stringify({ url: opts.url ?? 'http://localhost:3000', failOn: 'fail', ignore: [] }, null, 2) + '\n');
+  else out.skipped.push('.uxgauges.json');
   if (opts.hook !== false) {
     // Claude Code: after an edit, measure the dev server and tell the agent what the edit made worse.
     const settingsFile = join(cwd, '.claude/settings.json');
     let settings: { hooks?: Record<string, unknown[]> } = {};
     if (existsSync(settingsFile)) { try { settings = JSON.parse(readFileSync(settingsFile, 'utf8')); } catch { out.notes.push('.claude/settings.json is not valid JSON; the hook was not added'); return out; } }
     const post = (settings.hooks ??= {}).PostToolUse ??= [];
-    const command = 'npx -y uxgauge check --hook';
-    if (JSON.stringify(post).includes('uxgauge check')) out.skipped.push('.claude/settings.json (hook already there)');
+    const command = 'npx -y uxgauges check --hook';
+    if (JSON.stringify(post).includes('uxgauges check')) out.skipped.push('.claude/settings.json (hook already there)');
     else {
       post.push({ matcher: 'Edit|Write|MultiEdit', hooks: [{ type: 'command', command, timeout: 90 }] });
       mkdirSync(dirname(settingsFile), { recursive: true });
@@ -80,19 +80,19 @@ export function init(opts: InitOptions = {}): InitResult {
   }
   if (opts.mcp !== false) {
     // MCP server entries for Claude Code (.mcp.json), Cursor (.cursor/mcp.json) and VS Code (.vscode/mcp.json), merged.
-    const entry = { command: 'npx', args: ['-y', 'uxgauge', 'mcp'] };
+    const entry = { command: 'npx', args: ['-y', 'uxgauges', 'mcp'] };
     for (const [rel, key, value] of [['.mcp.json', 'mcpServers', entry], ['.cursor/mcp.json', 'mcpServers', entry], ['.vscode/mcp.json', 'servers', { type: 'stdio', ...entry }]] as const) {
       const file = join(cwd, rel);
       let cfg: Record<string, Record<string, unknown>> = {};
       if (existsSync(file)) { try { cfg = JSON.parse(readFileSync(file, 'utf8')); } catch { out.notes.push(`${rel} is not valid JSON; the MCP server was not added`); continue; } }
-      if (cfg[key]?.['uxgauge']) { out.skipped.push(`${rel} (MCP server already there)`); continue; }
-      (cfg[key] ??= {})['uxgauge'] = value;
+      if (cfg[key]?.['uxgauges']) { out.skipped.push(`${rel} (MCP server already there)`); continue; }
+      (cfg[key] ??= {})['uxgauges'] = value;
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n');
       out.written.push(`${rel} (MCP server)`);
     }
   }
-  out.notes.push('Set "url" in .uxgauge.json to your dev server. The hook stays silent while the server is not running.');
+  out.notes.push('Set "url" in .uxgauges.json to your dev server. The hook stays silent while the server is not running.');
   return out;
 }
 
@@ -104,7 +104,7 @@ export interface CheckResult { ran: boolean; why?: string; worse: string[]; bett
 /** A fast desktop measurement compared with the previous one; the state file keeps the last report. */
 export async function check(opts: CheckOptions): Promise<CheckResult> {
   if (opts.editedFile && !UI_FILE.test(opts.editedFile)) return { ran: false, why: 'not a UI file', worse: [], better: [] };
-  const dir = opts.stateDir ?? '.uxgauge';
+  const dir = opts.stateDir ?? '.uxgauges';
   let up = true;
   try { const res = await fetch(opts.url, { signal: AbortSignal.timeout(3000) }); if (!res.ok && res.status >= 500) up = false; } catch { up = false; }
   if (!up) {

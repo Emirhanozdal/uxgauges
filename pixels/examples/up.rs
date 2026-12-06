@@ -1,4 +1,4 @@
-use uxgauge_pixels::{congestion as c, image};
+use uxgauges_pixels::{congestion as c, image};
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let img = image::decode_png(&std::fs::read(&a[1]).unwrap()).unwrap();

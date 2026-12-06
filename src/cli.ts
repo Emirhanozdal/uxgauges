@@ -41,21 +41,21 @@ if (args[0] === 'check') {
     try { const ev = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); edited = ev.tool_input?.file_path ?? ev.tool_input?.path; } catch { /* not JSON: measure anyway */ }
   }
   let url = args[1] && !args[1].startsWith('--') ? args[1] : undefined;
-  if (!url && existsSync('.uxgauge.json')) { try { url = JSON.parse(readFileSync('.uxgauge.json', 'utf8')).url; } catch { /* fall through */ } }
-  if (!url) { console.error('No address: pass one, or set "url" in .uxgauge.json (uxgauge init writes it).'); process.exit(hook ? 0 : 1); }
+  if (!url && existsSync('.uxgauges.json')) { try { url = JSON.parse(readFileSync('.uxgauges.json', 'utf8')).url; } catch { /* fall through */ } }
+  if (!url) { console.error('No address: pass one, or set "url" in .uxgauges.json (uxgauges init writes it).'); process.exit(hook ? 0 : 1); }
   try {
     const r = await check({ url, editedFile: edited });
     if (!r.ran) { if (!hook) console.log(`Not measured: ${r.why}.`); process.exit(0); }
     if (r.worse.length) {
       // Exit 2 hands stderr to the agent in Claude Code's PostToolUse hook, so it can fix what the edit made worse.
-      console.error(`uxgauge: this edit made ${r.worse.length} measured rule${r.worse.length === 1 ? '' : 's'} worse on ${url}:\n${r.worse.map((w) => `  ${w}`).join('\n')}${r.better.length ? `\nBetter: ${r.better.join('; ')}` : ''}`);
+      console.error(`uxgauges: this edit made ${r.worse.length} measured rule${r.worse.length === 1 ? '' : 's'} worse on ${url}:\n${r.worse.map((w) => `  ${w}`).join('\n')}${r.better.length ? `\nBetter: ${r.better.join('; ')}` : ''}`);
       process.exit(hook ? 2 : 1);
     }
     if (!hook) console.log(r.why ?? `No measured rule got worse.${r.better.length ? ` Better: ${r.better.join('; ')}` : ''}`);
     process.exit(0);
   } catch (e) {
     // A hook never blocks the agent on its own failure.
-    console.error(`uxgauge check could not measure ${url}: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`uxgauges check could not measure ${url}: ${e instanceof Error ? e.message : String(e)}`);
     process.exit(hook ? 0 : 1);
   }
 }
@@ -64,13 +64,13 @@ const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '-
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
-const HELP = `Usage: uxgauge <url> [options]
-       uxgauge init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--no-mcp] [--force]
-       uxgauge check [url] [--hook]
-       uxgauge mcp                  (Model Context Protocol server over stdio)
-       uxgauge scan [paths] [--json] [--sarif file] [--github] [--fail-on error|warning|none]   (source files, no browser)
+const HELP = `Usage: uxgauges <url> [options]
+       uxgauges init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--no-mcp] [--force]
+       uxgauges check [url] [--hook]
+       uxgauges mcp                  (Model Context Protocol server over stdio)
+       uxgauges scan [paths] [--json] [--sarif file] [--github] [--fail-on error|warning|none]   (source files, no browser)
 
-Measures a page against the uxgauge rule catalogue (Nielsen's 10 heuristics, legibility, deceptive patterns, performance and trust) at desktop and phone width.
+Measures a page against the uxgauges rule catalogue (Nielsen's 10 heuristics, legibility, deceptive patterns, performance and trust) at desktop and phone width.
 
 Report
   --json                 JSON instead of Markdown
@@ -90,7 +90,7 @@ Continuous integration (measured rules only; judged answers are never gated)
                          new: if a rule is worse than in the baseline; none
   --fail-under <score>   exit 2 if any heuristic scores below this (ignored rules left out)
   --baseline <file>      an earlier JSON report of the same page, to show and gate on what changed
-  --config <file>        ignore entries and defaults; .uxgauge.json is read when present
+  --config <file>        ignore entries and defaults; .uxgauges.json is read when present
   --plan <file>          write a fix plan (JSON) for coding agents: failing rules as ordered tasks
   --sarif <file>         write SARIF 2.1.0
   --github               GitHub annotations, and a job summary when GITHUB_STEP_SUMMARY is set
@@ -101,7 +101,7 @@ const full = /^https?:\/\//i.test(url) ? url : `https://${url}`;
 const readJson = <T>(file: string, what: string): T => { try { return JSON.parse(readFileSync(file, 'utf8')) as T; } catch (e) { throw new Error(`Could not read the ${what} ${file}: ${e instanceof Error ? e.message : String(e)}`); } };
 
 try {
-  const cfgFile = opt('--config') ?? (existsSync('.uxgauge.json') ? '.uxgauge.json' : undefined);
+  const cfgFile = opt('--config') ?? (existsSync('.uxgauges.json') ? '.uxgauges.json' : undefined);
   const cfg: CiConfig = cfgFile ? readJson<CiConfig>(cfgFile, 'config') : {};
   if (opt('--fail-under')) cfg.failUnder = Number(opt('--fail-under'));
   if (opt('--fail-on')) cfg.failOn = opt('--fail-on') as CiConfig['failOn'];

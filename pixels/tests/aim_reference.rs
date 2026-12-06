@@ -1,7 +1,7 @@
 // The port against Aalto Interface Metrics itself: tests/fixtures/aim-reference.json holds the values AIM's own Python
 // code (aim2 branch, pinned commit) gives for the PNGs next to it; scripts/aim-check.sh regenerates them.
 // Contour density is a pixel count and must match exactly; the others to floating-point summation order.
-use uxgauge_pixels::measure_png;
+use uxgauges_pixels::measure_png;
 
 #[test]
 fn matches_aim() {

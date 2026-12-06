@@ -44,7 +44,7 @@ export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
   return { rule, status: score >= 0.9 ? 'pass' : score <= 0.3 ? 'fail' : 'warn', value: raw.value, score, n: raw.n, evidence: raw.evidence };
 }
 
-export function buildReport(measured: Measurement[], tool = 'uxgauge'): Report {
+export function buildReport(measured: Measurement[], tool = 'uxgauges'): Report {
   const by = (at: string) => measured.find((m) => m.at === at);
   const first = measured[0];
   const heuristics = (Object.keys(HEURISTICS) as HeuristicId[]).map((id): HeuristicResult => {

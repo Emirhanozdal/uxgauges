@@ -1,19 +1,19 @@
 ---
 name: ux-heuristics
-description: Evaluate a web page against Nielsen's 10 usability heuristics and legibility rules with measured, cited evidence, using the uxgauge CLI. Use when asked for a UX review, usability audit, heuristic evaluation or design critique of a URL or a local dev server.
+description: Evaluate a web page against Nielsen's 10 usability heuristics and legibility rules with measured, cited evidence, using the uxgauges CLI. Use when asked for a UX review, usability audit, heuristic evaluation or design critique of a URL or a local dev server.
 ---
 
 # UX heuristic evaluation with measured evidence
 
-The `uxgauge` CLI loads a page in Chrome at desktop (1440×900) and phone (390×844) width and measures it against a
+The `uxgauges` CLI loads a page in Chrome at desktop (1440×900) and phone (390×844) width and measures it against a
 catalogue of rules. Each rule has a cited threshold. It reports, for every heuristic, a score and how much of the
 heuristic was actually assessed (coverage).
 
 ## Run it
 
 ```sh
-npx -y uxgauge https://example.com --out ux.md      # Markdown report
-npx -y uxgauge http://localhost:3000 --json --out ux.json
+npx -y uxgauges https://example.com --out ux.md      # Markdown report
+npx -y uxgauges http://localhost:3000 --json --out ux.json
 ```
 
 Needs Chrome or Chromium installed (set `CHROME_PATH` if it is not found). A run takes 10 to 40 seconds.
@@ -21,16 +21,16 @@ Needs Chrome or Chromium installed (set `CHROME_PATH` if it is not found). A run
 ## While you edit a UI
 
 ```sh
-npx -y uxgauge check http://localhost:3000   # fast desktop pass, compared with the previous one
+npx -y uxgauges check http://localhost:3000   # fast desktop pass, compared with the previous one
 ```
 
 `check` measures the page in a few seconds (no probes, no other pages) and lists only the measured rules your change made
 worse, each with its evidence and a fix. Run it after changing markup or styles; fix what it lists before you move on.
-`uxgauge init` installs this skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo,
+`uxgauges init` installs this skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo,
 Continue, Junie and agents that read `AGENTS.md` or `.agents/skills`, and adds a Claude Code hook that runs `check` after
 every edit of a UI file.
 
-When no dev server is running, `npx -y uxgauge scan <files>` reads the source itself (fewer rules, with file and
+When no dev server is running, `npx -y uxgauges scan <files>` reads the source itself (fewer rules, with file and
 line), and the hook falls back to it for the edited file.
 
 ## Read the report

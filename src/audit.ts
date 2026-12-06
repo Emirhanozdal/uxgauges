@@ -14,7 +14,7 @@ import { crossPages, NAV_SIGNATURE, type NavSignature } from './pages';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-/** The measuring script as source, for any host that can evaluate it in a page. Defines window.__uxgauge. */
+/** The measuring script as source, for any host that can evaluate it in a page. Defines window.__uxgauges. */
 export const pageScript = () => readFileSync(join(here, 'page.js'), 'utf8');
 const axeScript = () => readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -93,7 +93,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     await page.evaluate(() => scrollTo(0, 0));
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
-    const m = (await page.evaluate((a) => (window as unknown as { __uxgauge: { measure: (a: string) => Promise<Measurement> } }).__uxgauge.measure(a), at)) as Measurement;
+    const m = (await page.evaluate((a) => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure(a), at)) as Measurement;
     if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
       // Text over images and gradients: screenshot with that text made transparent, then the text colour against the
       // 10th, 50th and 90th percentile of what is behind it; the worst of the three decides.
@@ -127,7 +127,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     if (at === 'desktop') {
       await page.setViewport({ width: 640, height: 400, deviceScaleFactor: 2 });
       await new Promise((r) => setTimeout(r, 400));
-      zoom = (await page.evaluate(() => (window as unknown as { __uxgauge: { measure: (a: string) => Promise<Measurement> } }).__uxgauge.measure('zoom')).catch(() => null)) as Measurement | null;
+      zoom = (await page.evaluate(() => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure('zoom')).catch(() => null)) as Measurement | null;
       await page.setViewport(VIEWPORTS.desktop);
     }
     if (shot) {

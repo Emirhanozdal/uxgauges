@@ -1,4 +1,4 @@
-// Model Context Protocol server over stdio (`uxgauge mcp`): the audit, the fast check, the fix plan and the rule
+// Model Context Protocol server over stdio (`uxgauges mcp`): the audit, the fast check, the fix plan and the rule
 // catalogue as tools for any MCP client. One JSON-RPC message per line, as the stdio transport specifies.
 import { createInterface } from 'node:readline';
 import { audit } from './audit';
@@ -53,7 +53,7 @@ export function serve(version: string): void {
     if (id === undefined) return;
     pending++;
     try {
-      if (method === 'initialize') send({ jsonrpc: '2.0', id, result: { protocolVersion: typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'uxgauge', version } } });
+      if (method === 'initialize') send({ jsonrpc: '2.0', id, result: { protocolVersion: typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'uxgauges', version } } });
       else if (method === 'ping') send({ jsonrpc: '2.0', id, result: {} });
       else if (method === 'tools/list') send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
       else if (method === 'tools/call') {

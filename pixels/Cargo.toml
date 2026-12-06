@@ -1,9 +1,9 @@
 [package]
-name = "uxgauge-pixels"
+name = "uxgauges-pixels"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Screenshot metrics for uxgauge: contour density, colourfulness, feature congestion and subband entropy, after Aalto Interface Metrics"
+description = "Screenshot metrics for uxgauges: contour density, colourfulness, feature congestion and subband entropy, after Aalto Interface Metrics"
 publish = false
 
 [lib]

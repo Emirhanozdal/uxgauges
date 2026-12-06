@@ -1,5 +1,5 @@
 {
-  "name": "uxgauge",
+  "name": "uxgauges",
   "version": "0.1.0",
   "description": "Measures a web page against Nielsen's 10 usability heuristics and further frameworks (ISO 9241-110, deceptive patterns, trust, performance) with cited, evidence-backed rules, and reports how much of each was assessed. CLI, library, MCP server and CI gate.",
   "keywords": [
@@ -15,18 +15,18 @@
     "ci",
     "sarif"
   ],
-  "homepage": "https://github.com/Emirhanozdal/uxgauge#readme",
+  "homepage": "https://github.com/Emirhanozdal/uxgauges#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Emirhanozdal/uxgauge.git"
+    "url": "git+https://github.com/Emirhanozdal/uxgauges.git"
   },
   "bugs": {
-    "url": "https://github.com/Emirhanozdal/uxgauge/issues"
+    "url": "https://github.com/Emirhanozdal/uxgauges/issues"
   },
   "type": "module",
   "license": "MIT",
   "bin": {
-    "uxgauge": "dist/cli.mjs"
+    "uxgauges": "dist/cli.mjs"
   },
   "exports": {
     ".": {

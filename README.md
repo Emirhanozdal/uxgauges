@@ -1,4 +1,4 @@
-# uxgauge
+# uxgauges
 
 Measures a web page against Nielsen's 10 usability heuristics, legibility, deceptive patterns, performance and trust,
 and reads the results through ISO 9241-110, Shneiderman and Norman. Every rule says what it
@@ -6,8 +6,8 @@ measures, the threshold it is held to and where that threshold comes from, and t
 heuristic was actually assessed.
 
 ```sh
-npx -y uxgauge https://example.com              # Markdown report on stdout
-npx -y uxgauge http://localhost:3000 --json --out ux.json
+npx -y uxgauges https://example.com              # Markdown report on stdout
+npx -y uxgauges http://localhost:3000 --json --out ux.json
 ```
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
@@ -22,23 +22,23 @@ unrelated text added to the evidence and with a second model; an answer that cha
 ## In coding agents
 
 ```sh
-npx -y uxgauge init --url http://localhost:3000
+npx -y uxgauges init --url http://localhost:3000
 ```
 
 Installs the skill for Claude Code, Cursor, Windsurf, Cline, GitHub Copilot, Gemini CLI, Kiro, Roo, Continue, Junie and
-agents that read `AGENTS.md`; registers the MCP server (`uxgauge mcp`: `ux_audit`, `ux_check`, `ux_fix_plan`,
+agents that read `AGENTS.md`; registers the MCP server (`uxgauges mcp`: `ux_audit`, `ux_check`, `ux_fix_plan`,
 `ux_rules`) for Claude Code, Cursor and VS Code; and adds a Claude Code hook that measures the dev server after each edit
 of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
-rules as ordered tasks for an agent to work through and verify with `uxgauge check`.
+rules as ordered tasks for an agent to work through and verify with `uxgauges check`.
 
 ## In continuous integration
 
 ```sh
-npx -y uxgauge http://localhost:3000 --fail-on fail --sarif ux.sarif   # exit 2 when a measured rule fails
-npx -y uxgauge http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
+npx -y uxgauges http://localhost:3000 --fail-on fail --sarif ux.sarif   # exit 2 when a measured rule fails
+npx -y uxgauges http://localhost:3000 --baseline main.json --fail-on new  # only rules that got worse
 ```
 
-`npx -y uxgauge scan src` checks source files without a browser, with file and line for each finding. A GitHub
+`npx -y uxgauges scan src` checks source files without a browser, with file and line for each finding. A GitHub
 Action, code scanning, ignore entries with reasons and the options are described in `docs/ci.md`.
 
 ## Beyond Nielsen
@@ -113,15 +113,15 @@ The page is measured at 1440×900 and at 390×844.
 ## Use from code
 
 ```js
-import { audit, toMarkdown } from 'uxgauge';
+import { audit, toMarkdown } from 'uxgauges';
 const report = await audit('https://example.com');
 console.log(toMarkdown(report));
 ```
 
-`uxgauge/page.js` is the measuring script on its own. Evaluate it in any page (with axe-core loaded first) and
-call `window.__uxgauge.measure('desktop')`. For the pixel rules, take a PNG screenshot of the same screen and pass
-it to `analyzePng(png, cssWidth, wasmUrl)` from `uxgauge/pixels` (ship `uxgauge/pixels_bg.wasm` with your
-page), then merge `pixelValues(result)` into the measurement before `buildReport` from `uxgauge/report`. Run the
+`uxgauges/page.js` is the measuring script on its own. Evaluate it in any page (with axe-core loaded first) and
+call `window.__uxgauges.measure('desktop')`. For the pixel rules, take a PNG screenshot of the same screen and pass
+it to `analyzePng(png, cssWidth, wasmUrl)` from `uxgauges/pixels` (ship `uxgauges/pixels_bg.wasm` with your
+page), then merge `pixelValues(result)` into the measurement before `buildReport` from `uxgauges/report`. Run the
 WebAssembly in a page you control: a site's Content-Security-Policy may forbid it.
 
 ## Agent skill

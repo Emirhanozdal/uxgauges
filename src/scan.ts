@@ -134,7 +134,7 @@ export function scanSarif(r: ScanResult): object {
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json', version: '2.1.0',
     runs: [{
-      tool: { driver: { name: 'uxgauge', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/uxgauge', rules: RULES.filter((x) => used.has(x.id)).map((x) => ({ id: x.id, name: x.title, shortDescription: { text: x.title }, help: { text: `${x.measures} Source: ${x.source}${FIXES[x.id] ? ` Fix: ${FIXES[x.id]}` : ''}` }, properties: { heuristic: x.heuristic, basis: x.basis } })) } },
+      tool: { driver: { name: 'uxgauges', version: CATALOG_VERSION, informationUri: 'https://github.com/Emirhanozdal/uxgauges', rules: RULES.filter((x) => used.has(x.id)).map((x) => ({ id: x.id, name: x.title, shortDescription: { text: x.title }, help: { text: `${x.measures} Source: ${x.source}${FIXES[x.id] ? ` Fix: ${FIXES[x.id]}` : ''}` }, properties: { heuristic: x.heuristic, basis: x.basis } })) } },
       results: r.findings.map((f) => ({ ruleId: f.rule, level: f.level, message: { text: f.text }, locations: [{ physicalLocation: { artifactLocation: { uri: f.file.split('\\').join('/') }, region: { startLine: f.line } } }] })),
     }],
   };

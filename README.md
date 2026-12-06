@@ -31,6 +31,10 @@ agents that read `AGENTS.md`; registers the MCP server (`uxgauges mcp`: `ux_audi
 of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
 rules as ordered tasks for an agent to work through and verify with `uxgauges check`.
 
+`bench/` is a repair benchmark for this loop: eight pages with 75 seeded problems, each with its own check, repaired
+by the same agent with and without the tool and scored by `node bench/score.mjs`. The first run and what it found in
+the tool are in `docs/agent-bench.md`.
+
 ## In continuous integration
 
 ```sh

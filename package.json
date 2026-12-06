@@ -1,7 +1,28 @@
 {
   "name": "layerbench-ux",
   "version": "0.1.0",
-  "description": "Measures a web page against Nielsen's 10 usability heuristics with cited, evidence-backed rules, and reports how much of each heuristic was assessed.",
+  "description": "Measures a web page against Nielsen's 10 usability heuristics and further frameworks (ISO 9241-110, deceptive patterns, trust, performance) with cited, evidence-backed rules, and reports how much of each was assessed. CLI, library, MCP server and CI gate.",
+  "keywords": [
+    "ux",
+    "usability",
+    "heuristic-evaluation",
+    "nielsen",
+    "accessibility",
+    "wcag",
+    "axe-core",
+    "design-review",
+    "mcp",
+    "ci",
+    "sarif"
+  ],
+  "homepage": "https://github.com/Emirhanozdal/layerbench-ux#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Emirhanozdal/layerbench-ux.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Emirhanozdal/layerbench-ux/issues"
+  },
   "type": "module",
   "license": "MIT",
   "bin": {

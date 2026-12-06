@@ -110,7 +110,7 @@ export function scanFiles(paths: string[], root = process.cwd()): ScanResult {
     const src = readFileSync(file, 'utf8');
     if (src.length > 2_000_000) continue;
     n++;
-    const add = (rule: string, index: number, text: string, level: 'error' | 'warning' = 'warning') => findings.push({ rule, file: relative(root, file) || file, line: lineOf(src, index), text, level });
+    const add = (rule: string, index: number, text: string, level: 'error' | 'warning' = 'warning') => findings.push({ rule, file: (relative(root, file).startsWith('..') ? file : relative(root, file)) || file, line: lineOf(src, index), text, level });
     for (const c of checks) c(src, add, ext);
     if (/\.(vue|svelte|astro|html?)$/.test(ext)) for (const m of src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
       const offset = m.index! + m[0].indexOf(m[1]);

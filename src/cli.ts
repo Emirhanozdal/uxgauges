@@ -70,7 +70,7 @@ const HELP = `Usage: layerbench-ux <url> [options]
        layerbench-ux mcp                  (Model Context Protocol server over stdio)
        layerbench-ux scan [paths] [--json] [--sarif file] [--github] [--fail-on error|warning|none]   (source files, no browser)
 
-Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics and legibility) at desktop and phone width.
+Measures a page against the Layerbench UX rule catalogue (Nielsen's 10 heuristics, legibility, deceptive patterns, performance and trust) at desktop and phone width.
 
 Report
   --json                 JSON instead of Markdown

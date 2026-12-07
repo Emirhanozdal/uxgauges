@@ -101,6 +101,7 @@ Report
   --json                 JSON instead of Markdown
   --out <file>           write the report to a file instead of stdout
   --desktop-only         skip the phone-width measurement
+  --brief                only what to fix: failing and warning rules as ordered tasks with their elements and fixes
   --fast                 desktop only, no probes, no other pages, no screenshot clutter metrics: about 3 s
   --no-probes            skip the interaction probes
   --no-pages             do not visit other pages of the site
@@ -142,7 +143,7 @@ try {
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));
   const report = medianReport(reports);
   const lenses = (opt('--lens') ?? '').split(',').filter(Boolean).flatMap((id) => (id === 'all' ? LENSES.map((l) => l.id) : [id])).map((id) => applyLens(report, id));
-  const text = flag('--json') ? JSON.stringify(lenses.length ? { ...report, lenses: lenses.map((l) => ({ id: l.lens.id, principles: l.principles.map((p) => ({ name: p.name, score: p.score, coverage: p.coverage, rules: p.rules.map((r) => ({ id: r.rule.id, status: r.status })) })) })) } : report, null, 2) : [toMarkdown(report), ...lenses.map(lensMarkdown)].join('\n');
+  const text = flag('--brief') ? fixPlanMarkdown(fixPlan(report)) : flag('--json') ? JSON.stringify(lenses.length ? { ...report, lenses: lenses.map((l) => ({ id: l.lens.id, principles: l.principles.map((p) => ({ name: p.name, score: p.score, coverage: p.coverage, rules: p.rules.map((r) => ({ id: r.rule.id, status: r.status })) })) })) } : report, null, 2) : [toMarkdown(report), ...lenses.map(lensMarkdown)].join('\n');
   const out = opt('--out');
   if (out) { writeFileSync(out, text); console.error(`Wrote ${out}`); } else console.log(text);
   if (opt('--plan')) { writeFileSync(opt('--plan')!, JSON.stringify(fixPlan(report), null, 1)); console.error(`Wrote ${opt('--plan')} (${fixPlan(report).tasks.length} tasks)`); }

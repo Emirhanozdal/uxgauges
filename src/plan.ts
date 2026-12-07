@@ -21,7 +21,7 @@ export function fixPlan(report: Report): FixPlan {
       elements: r.evidence.slice(0, 8), fix: FIXES[r.rule.id] ?? '', source: r.rule.source, gap: 1 - (r.score ?? 0) });
   }
   tasks.sort((a, b) => (ORDER[a.basis] ?? 9) - (ORDER[b.basis] ?? 9) || b.gap - a.gap);
-  return { url: report.url, measuredAt: report.at, catalog: report.catalog, tasks: tasks.map(({ gap: _gap, ...t }) => t), verify: `npx -y uxgauges check ${report.url}` };
+  return { url: report.url, measuredAt: report.at, catalog: report.catalog, tasks: tasks.map(({ gap: _gap, ...t }) => t), verify: `npx -y uxgauges ${report.url} --fast --brief` };
 }
 
 export function fixPlanMarkdown(p: FixPlan): string {

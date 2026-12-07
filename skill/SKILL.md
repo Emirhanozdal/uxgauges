@@ -62,7 +62,8 @@ line), and the hook falls back to it for the edited file.
    type, a size), that value was computed for the element: apply it as given. Work warnings too, not only failures: a
    warning is a measured value past the pass threshold. Leave one only when fixing it would cost content or a feature,
    and say which.
-   Pass several addresses to measure several pages in one command.
+   Pass several addresses to measure several pages in one command, and `--brief` to get only the tasks (failing and
+   warning rules with their elements and fixes) instead of the full report.
 6. If the page needs a sign-in, the CLI sees the signed-out page; say so.
 
 ## Rule ids

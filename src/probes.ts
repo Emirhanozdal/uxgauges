@@ -169,7 +169,7 @@ function cycleOf<T extends { key: string; say: string }>(steps: T[]): T[] | null
 async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
   await page.evaluate(HELPERS);
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur?.(); scrollTo(0, 0); });
-  type Step = { key: string; say: string; top: number; focused: string; lost: boolean; frame: boolean; pinned: boolean; seg?: boolean };
+  type Step = { key: string; say: string; top: number; left?: number; focused: string; lost: boolean; frame: boolean; pinned: boolean; seg?: boolean };
   const steps: Step[] = [];
   let first = '';
   let inside = 0;
@@ -186,7 +186,7 @@ async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
       const r = el.getBoundingClientRect();
       // Date and time inputs take one Tab per part (day, month, year) without focus leaving the input.
       const seg = el.matches('input[type=date], input[type=time], input[type=datetime-local], input[type=month], input[type=week]');
-      return { key: el.getAttribute('data-lbx')!, say: x.say(el), top: Math.round(r.top + scrollY), focused: x.look(el), lost: false, frame: el.tagName === 'IFRAME', pinned, seg };
+      return { key: el.getAttribute('data-lbx')!, say: x.say(el), top: Math.round(r.top + scrollY), left: Math.round(r.left + scrollX), focused: x.look(el), lost: false, frame: el.tagName === 'IFRAME', pinned, seg };
     }) as Step;
     if (s.frame) continue; // focus inside an embedded frame follows that frame's own order
     if (s.seg && steps.length && steps[steps.length - 1].key === s.key && ++inside <= 6) continue; // the next part of the same date or time input
@@ -209,9 +209,10 @@ async function keyboard(page: Page): Promise<Record<string, Raw | null>> {
   }, unique.map((s) => s.key));
   const invisible = unique.filter((s, i) => unfocused[i] && unfocused[i] === s.focused);
   // Fixed and sticky controls (cookie bars, headers) have no place in the page flow: steps to or from them are not compared.
+  // Moving up into the next column (a card grid, a sidebar to the right) is reading order; only a step up that does not move right is a jump back.
   const back: string[] = [];
   let compared = 0;
-  for (let i = 1; i < real.length; i++) if (!real[i].pinned && !real[i - 1].pinned && ++compared && real[i].top < real[i - 1].top - 40) back.push(`${real[i - 1].say} → ${real[i].say} jumps up ${real[i - 1].top - real[i].top}px`);
+  for (let i = 1; i < real.length; i++) if (!real[i].pinned && !real[i - 1].pinned && ++compared && real[i].top < real[i - 1].top - 40 && !((real[i].left ?? 0) > (real[i - 1].left ?? 0) + 40)) back.push(`${real[i - 1].say} → ${real[i].say} jumps up ${real[i - 1].top - real[i].top}px`);
   const cycle = cycleOf(steps);
   const trapped = !!cycle || (steps.length >= 3 && steps.slice(-3).every((x) => x.key && x.key === steps[steps.length - 1].key));
   const total = await page.evaluate(() => Array.from(document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((e) => (window as unknown as { __lbx: Lbx }).__lbx.shown(e)).length);

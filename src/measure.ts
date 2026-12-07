@@ -229,7 +229,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   rule('h1.current-location', () => {
     const here = pathKey(new URL(location.href));
     const navLinks = links.filter((a) => a.closest('nav, [role=navigation], header'));
-    const current = navLinks.filter((a) => { const u = urlOf(a); return u && pathKey(u) === here && clean(a.innerText) && !a.querySelector('img, svg') && !/logo|brand/i.test(typeof a.className === 'string' ? a.className : ''); });
+    // In-page anchors ("Skip to content") and language switches point at this page without being the current section.
+    const lang = /^(english|türkçe|turkce|deutsch|français|francais|español|espanol|italiano|nederlands|português|русский|العربية|中文|日本語|한국어|[a-z]{2}(-[a-z]{2})?)$/i;
+    const current = navLinks.filter((a) => { const u = urlOf(a); return u && pathKey(u) === here && !(a.getAttribute('href') ?? '').startsWith('#') && !u.hash && !a.hasAttribute('hreflang') && !a.hasAttribute('lang') && !lang.test(clean(a.innerText)) && clean(a.innerText) && !a.querySelector('img, svg') && !/logo|brand/i.test(typeof a.className === 'string' ? a.className : ''); });
     if (!current.length) return null;
     const sig = (a: Element) => { const s = css(a); return [s.color, s.fontWeight, s.backgroundColor, s.borderBottomWidth, s.borderBottomColor, s.textDecorationLine].join('|'); };
     for (const a of current) {
@@ -487,7 +489,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const home = !!u && sameSite(u) && /^\/((?:[a-z]{2}(?:[-_][a-z]{2})?)\/?)?(index\.html?)?$/i.test(u.pathname);
     return { value: home ? 1 : 0, evidence: [`${say(logo)} → ${logo.getAttribute('href')}`] };
   });
-  const GENERIC = /^(click here|here|read more|more|learn more|see more|details|more info|continue|continue reading|link|this|devamı|devamını oku|daha fazla|detaylar|incele|tıklayın|buraya tıklayın|tıkla|mehr|weiterlesen|mehr erfahren|hier|en savoir plus|lire la suite|ici|leer más|más|aquí|ver más)$/i;
+  const GENERIC = /^(click here|here|read more|more|learn more|see more|details|more info|continue|continue reading|link|this|devamı|devamını oku|daha fazla|detaylar|incele|tıklayın|buraya tıklayın|tıkla|mehr|weiterlesen|mehr erfahren|hier|en savoir plus|lire la suite|ici|leer más|más|aquí|ver más|daha fazla bilgi|detaylı bilgi|devamını gör|tümünü gör|hepsini gör)$/i;
   const linkName = (a: Element) => clean(nameOf(a)).toLowerCase().replace(/[\s→›»>…↗]+$/u, '');
   rule('h4.same-name', () => {
     const groups = new Map<string, Set<string>>();
@@ -498,7 +500,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     }
     const repeated = [...groups].filter(([name]) => links.filter((a) => linkName(a) === name).length > 1);
     if (!repeated.length) return null;
-    const bad = repeated.filter(([, d]) => d.size > 1);
+    // One action repeated on each item of a list ("Start course" on every course card) names the same kind of action for
+    // different items: that is not inconsistency. Two or so places for one name is.
+    const bad = repeated.filter(([n, d]) => d.size > 1 && !(d.size >= 3 && links.filter((a) => linkName(a) === n).length <= d.size + 1));
     return { value: bad.length / repeated.length, n: repeated.length, evidence: top(bad).map(([n, d]) => `"${n}" leads to ${d.size} places: ${[...d].slice(0, 3).join(', ')}`) };
   });
   rule('h4.headings', () => {

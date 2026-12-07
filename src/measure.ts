@@ -447,6 +447,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   });
   rule('h4.radii', () => {
     const m = new Map<string, number>();
+    const where = new Map<string, Element[]>();
     for (const el of all.slice(0, 5000)) {
       if (!shown(el)) continue;
       const s = css(el), raw = s.borderTopLeftRadius, r = el.getBoundingClientRect();
@@ -454,10 +455,13 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       if (!rad) continue;
       const k = rad >= Math.min(r.width, r.height) / 2 - 1 ? 'full' : `${Math.round(rad)}px`;
       m.set(k, (m.get(k) ?? 0) + 1);
+      const w = where.get(k) ?? []; if (w.length < 3) w.push(el); where.set(k, w);
     }
     const list = [...m].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
     if (!list.length) return null;
-    return { value: list.length, evidence: [list.map(([k, c]) => `${k} ×${c}`).join(', ')] };
+    // The rarer radii are the ones to bring onto the common ones; fully rounded shapes (pills, circles) stay as they are.
+    const rare = list.slice(2).filter(([k]) => k !== 'full');
+    return { value: list.length, evidence: [list.map(([k, c]) => `${k} ×${c}`).join(', '), ...rare.map(([k]) => `${k} on ${(where.get(k) ?? []).map(say).join(', ')}. Use ${list.filter(([x]) => x !== 'full')[0]?.[0] ?? ''} where it is the same kind of component`)] };
   });
   rule('h4.link-distinct', () => {
     const inText = links.filter((a) => {

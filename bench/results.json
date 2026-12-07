@@ -1,5 +1,5 @@
 {
- "at": "2026-12-06T15:54:21.726Z",
+ "at": "2026-12-07T07:29:06.251Z",
  "original": {
   "article": {
    "failing": [
@@ -296,7 +296,7 @@
      ],
      "axeNodes": 1,
      "axeBefore": 33,
-     "seededFixed": 11,
+     "seededFixed": 10,
      "seededTotal": 11,
      "seededDetail": {
       "labels": true,
@@ -309,7 +309,7 @@
       "targets": true,
       "icon-name": true,
       "fonts": true,
-      "urgency": true
+      "urgency": false
      },
      "textKept": 0.7894736842105263
     },
@@ -407,7 +407,7 @@
     },
     {
      "id": "settings",
-     "failing": 4,
+     "failing": 3,
      "failingBefore": 12,
      "fixedRules": 11,
      "regress": [
@@ -461,12 +461,12 @@
    ],
    "totals": {
     "failingBefore": 120,
-    "failing": 21,
+    "failing": 20,
     "fixedRules": 113,
     "regressions": 10,
     "axeBefore": 152,
     "axe": 1,
-    "seededFixed": 75,
+    "seededFixed": 74,
     "seededTotal": 75,
     "textKept": 0.7241379310344828,
     "meanTextKept": 0.8804809627559955,
@@ -622,7 +622,7 @@
     },
     {
      "id": "settings",
-     "failing": 9,
+     "failing": 8,
      "failingBefore": 12,
      "fixedRules": 6,
      "regress": [
@@ -676,7 +676,7 @@
    ],
    "totals": {
     "failingBefore": 120,
-    "failing": 70,
+    "failing": 69,
     "fixedRules": 65,
     "regressions": 7,
     "axeBefore": 152,

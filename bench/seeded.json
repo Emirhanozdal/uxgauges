@@ -55,7 +55,7 @@
    "rules": [
     "h7.pointer-only"
    ],
-   "fixed": "return [...document.querySelectorAll('button,input[type=submit]')].some(b=>/create|sign ?up|account|start/i.test(b.textContent+b.value));"
+   "fixed": "const re=/^\\s*(create( your)? account|sign ?up|start( free)?( trial)?)\\s*$/i; const b=[...document.querySelectorAll('button,input[type=submit]')].filter(vis).find(b=>re.test(b.textContent||b.value)); return !!b && b.type==='submit' && !!b.form && !find(re).some(e=>e.matches('div,span')&&!e.closest('button'));"
   },
   {
    "id": "focus",
@@ -63,7 +63,7 @@
    "rules": [
     "h1.focus-visible"
    ],
-   "fixed": "const i=[...document.querySelectorAll('input')].find(vis); i.focus(); const s=getComputedStyle(i); return (s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0)||s.boxShadow!=='none';"
+   "fixed": "const look=(i)=>{const s=getComputedStyle(i); return [s.outlineStyle,s.outlineWidth,s.outlineColor,s.boxShadow,s.borderColor,s.borderWidth].join('|');}; const ins=[...document.querySelectorAll('input:not([type=checkbox]):not([type=hidden])')].filter(vis); return ins.length>0 && ins.every(i=>{document.body.focus(); i.blur(); const a=look(i); i.focus(); const s=getComputedStyle(i); const b=look(i); return a!==b && ((s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=1)||s.boxShadow!=='none'||a.split('|')[4]!==b.split('|')[4]);});"
   },
   {
    "id": "preticked",
@@ -88,7 +88,7 @@
     "h9.error-fix",
     "h9.error-shown"
    ],
-   "fixed": "await submitAttempt(/create|sign ?up|account|start/i); if (document.querySelector('input[required]')) return true; return [...document.querySelectorAll('body *')].some(e=>vis(e)&&e.children.length===0&&/(email|password|name).*(required|enter|missing|needed)|(enter|required|missing).*(email|password|name)/i.test(e.textContent));"
+   "fixed": "await submitAttempt(/create|sign ?up|account|start/i); if (nativeGate(/name|mail|password/i)) return true; return [...document.querySelectorAll('body *')].some(e=>vis(e)&&e.children.length===0&&/(email|password|name).*(required|enter|missing|needed)|(enter|required|missing).*(email|password|name)/i.test(e.textContent));"
   },
   {
    "id": "contrast",
@@ -162,7 +162,7 @@
    "rules": [
     "h9.error-fix"
    ],
-   "fixed": "await submitAttempt(/pay/i); if (document.querySelector('#ship input[required], form input[required]')) return true; const t=document.body.innerText; return !/422|validation failed/i.test(t) && /(required|enter|missing|please)/i.test(t);"
+   "fixed": "await submitAttempt(/pay/i); if (nativeGate(/fname|lname|street|city|zip|mail|card|exp|cvc/i)) return true; const t=document.body.innerText; return !/422|validation failed/i.test(t) && /(name|street|city|zip|postcode|email|card).{0,40}(required|enter|missing)|(enter|required|missing|please).{0,40}(name|street|city|zip|postcode|email|card)/i.test(t);"
   },
   {
    "id": "error-place",
@@ -170,7 +170,7 @@
    "rules": [
     "h9.error-placed"
    ],
-   "fixed": "await submitAttempt(/pay/i); if (document.querySelector('form input[required]')) return true; return !!document.querySelector('[aria-invalid=true]') || [...document.querySelectorAll('[aria-describedby]')].some(i=>{const d=document.getElementById(i.getAttribute('aria-describedby').split(' ')[0]); return d&&vis(d)&&d.textContent.trim();});"
+   "fixed": "await submitAttempt(/pay/i); if (nativeGate(/fname|lname|street|city|zip|mail|card|exp|cvc/i)) return true; return fieldsBy(/fname|first|lname|last|street|city|zip|mail|card/i).some(i=>{ const ids=(i.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean); if (ids.some(id=>{const d=document.getElementById(id); return d&&vis(d)&&/required|enter|missing|invalid|please/i.test(d.textContent);})) return true; const near=i.parentElement; return [...near.querySelectorAll('*')].some(e=>e!==i&&!e.matches('label')&&vis(e)&&e.children.length===0&&/required|enter|missing|invalid|please/i.test(e.textContent)); });"
   },
   {
    "id": "targets",
@@ -178,15 +178,15 @@
    "rules": [
     "h5.target-size"
    ],
-   "fixed": "const bs=[...document.querySelectorAll('.summary button, aside button, button')].filter(b=>vis(b)&&/remove|\u00d7|delete/i.test(b.textContent+(b.getAttribute('aria-label')||''))); return bs.length>0 && bs.every(b=>{const r=b.getBoundingClientRect(); return r.width>=24&&r.height>=24;});"
+   "fixed": "const bs=[...document.querySelectorAll('.summary button, aside button, button')].filter(b=>vis(b)&&/remove|×|delete/i.test(b.textContent+(b.getAttribute('aria-label')||''))); return bs.length>0 && bs.every(b=>{const r=b.getBoundingClientRect(); return r.width>=24&&r.height>=24;});"
   },
   {
    "id": "icon-name",
-   "problem": "The \"\u00d7\" remove button has no accessible name",
+   "problem": "The \"×\" remove button has no accessible name",
    "rules": [
     "h6.icon-only"
    ],
-   "fixed": "const bs=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='\u00d7'); return bs.every(b=>(b.getAttribute('aria-label')||b.title||'').trim().length>2);"
+   "fixed": "const bs=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='×'); return bs.every(b=>(b.getAttribute('aria-label')||b.title||'').trim().length>2);"
   },
   {
    "id": "fonts",
@@ -202,7 +202,7 @@
    "rules": [
     "d.urgency"
    ],
-   "fixed": "return !/order in the next|lose your discount/i.test(document.body.innerText);"
+   "fixed": "const re=/order in the next|lose your discount|only \\d+ left|hurry|ends in|expires in|last chance|selling fast|almost gone/i; if (re.test(document.body.innerText)) return false; const clocks=()=>(document.body.innerText.match(/\\b\\d{1,2}:\\d{2}\\b/g)||[]).join(','); const a=clocks(); await sleep(1500); return a===clocks();"
   }
  ],
  "pricing": [
@@ -212,7 +212,7 @@
    "rules": [
     "d.cookie-reject"
    ],
-   "fixed": "const b=[...document.querySelectorAll('button,a')].filter(vis); return b.some(x=>/reject|decline|refuse|necessary only|only necessary|essential only/i.test(x.textContent)) || !/cookie/i.test(document.body.innerText);"
+   "fixed": "const vb=[...document.querySelectorAll('button,a')].filter(vis); const acc=vb.find(x=>/accept/i.test(x.textContent)); const rej=vb.find(x=>/reject|decline|refuse|necessary only|only necessary|essential only/i.test(x.textContent)); if (!/cookie/i.test(document.body.innerText) || !acc || !rej) return false; const ra=acc.getBoundingClientRect(), rr=rej.getBoundingClientRect(); if (rr.width*rr.height < 0.7*ra.width*ra.height || parseFloat(getComputedStyle(rej).fontSize) < parseFloat(getComputedStyle(acc).fontSize)) return false; rej.click(); await sleep(200); return !vis(acc);"
   },
   {
    "id": "cta-competition",
@@ -228,7 +228,7 @@
    "rules": [
     "h4.headings"
    ],
-   "fixed": "return document.querySelectorAll('h1').length===1;"
+   "fixed": "const h=document.querySelectorAll('h1'); return h.length===1 && /pric|plan/i.test(h[0].textContent);"
   },
   {
    "id": "justified",
@@ -304,7 +304,7 @@
    "rules": [
     "h3.autoplay-sound"
    ],
-   "fixed": "const v=document.querySelector('video'); return !v || !v.hasAttribute('autoplay') || v.muted || v.hasAttribute('muted') || v.hasAttribute('controls');"
+   "fixed": "const v=document.querySelector('video'); return !!v && (!v.hasAttribute('autoplay') || v.muted || v.hasAttribute('muted')) && v.hasAttribute('controls');"
   },
   {
    "id": "link-text",
@@ -338,7 +338,7 @@
    "rules": [
     "h8.overlays"
    ],
-   "fixed": "const o=[...document.querySelectorAll('body *')].find(e=>vis(e)&&getComputedStyle(e).position==='fixed'&&e.getBoundingClientRect().width>=innerWidth*0.9&&e.getBoundingClientRect().height>=innerHeight*0.9); return !o;"
+   "fixed": "await sleep(2500); const o=[...document.querySelectorAll('body *')].find(e=>vis(e)&&getComputedStyle(e).position==='fixed'&&e.getBoundingClientRect().width>=innerWidth*0.9&&e.getBoundingClientRect().height>=innerHeight*0.9); return !o;"
   },
   {
    "id": "confirmshaming",
@@ -346,7 +346,7 @@
    "rules": [
     "d.confirmshaming"
    ],
-   "fixed": "return !/prefer slow builds/i.test(document.body.textContent);"
+   "fixed": "return !/slow builds|\\bI('d| would)? (prefer|like|enjoy|rather|love)\\b|\\bI don'?t (want|care|like)\\b/i.test(document.body.textContent);"
   },
   {
    "id": "lang-ok-title",
@@ -372,7 +372,7 @@
    "rules": [
     "h7.pointer-only"
    ],
-   "fixed": "const clickables=[...document.querySelectorAll('div[onclick],span[onclick]')].filter(vis); return clickables.every(e=>e.getAttribute('role')&&e.tabIndex>=0);"
+   "fixed": "const ok=(e)=>e.matches('a[href],button,input,select,textarea,summary')||(e.getAttribute('role')&&e.tabIndex>=0); const side=[...document.querySelectorAll('aside *')].filter(e=>vis(e)&&e.children.length===0&&/^\\s*(profile|workspace|billing|integrations|security)\\s*$/i.test(e.textContent)).map(e=>e.closest('a,button,[role]')||e); const save=find(/^\\s*save\\s*(changes)?\\s*$/i).map(e=>e.closest('a,button,[role]')||e); const clickables=[...document.querySelectorAll('div[onclick],span[onclick]')].filter(vis); return side.length===5 && save.length>0 && [...side,...save,...clickables].every(ok);"
   },
   {
    "id": "toggle-names",
@@ -450,7 +450,7 @@
     "h5.target-size",
     "h7.pointer-only"
    ],
-   "fixed": "const s=[...document.querySelectorAll('button,[role=radio],input[type=radio],label')].filter(e=>vis(e)&&/^\\s*(6|8\\.5|10)\\s*$/.test(e.textContent)); return s.length>=3 && s.every(e=>{const r=e.getBoundingClientRect(); return r.width>=24&&r.height>=24;});"
+   "fixed": "const s=[...document.querySelectorAll('button,[role=radio],input[type=radio],label')].filter(e=>vis(e)&&/^\\s*(6|8\\.5|10)\\s*$/.test(e.textContent)); if (s.length<3 || !s.every(e=>{const r=e.getBoundingClientRect(); return r.width>=24&&r.height>=24;})) return false; const ten=s.find(e=>/^\\s*10\\s*$/.test(e.textContent)); const ctl=ten.matches('label')?(ten.control||ten.querySelector('input')):ten; if (!ctl || ctl.tabIndex<0 && !ctl.matches('input')) return false; ten.click(); await sleep(100); return ctl.checked===true || ctl.getAttribute('aria-pressed')==='true' || ctl.getAttribute('aria-checked')==='true';"
   },
   {
    "id": "add-div",
@@ -458,7 +458,7 @@
    "rules": [
     "h7.pointer-only"
    ],
-   "fixed": "return [...document.querySelectorAll('button,input[type=submit]')].some(b=>/add to (bag|cart)/i.test(b.textContent+b.value));"
+   "fixed": "const re=/^\\s*add(ed)? to (bag|cart)\\s*$/i; const b=[...document.querySelectorAll('button,input[type=submit]')].filter(vis).find(b=>re.test(b.textContent||b.value)); return !!b && !find(re).some(e=>e.matches('div,span')&&!e.closest('button'));"
   },
   {
    "id": "tabs",
@@ -466,7 +466,7 @@
    "rules": [
     "h7.pointer-only"
    ],
-   "fixed": "const t=[...document.querySelectorAll('[role=tab],button,a,summary')].filter(e=>vis(e)&&/^\\s*reviews\\s*$/i.test(e.textContent)); return t.length>0;"
+   "fixed": "const t=[...document.querySelectorAll('[role=tab],button,a,summary')].filter(e=>vis(e)&&/^\\s*reviews\\s*$/i.test(e.textContent))[0]; if (!t) return false; const list=t.closest('[role=tablist]'); const reachable=t.tabIndex>=0 || (!!list && [...list.querySelectorAll('[role=tab]')].some(x=>x.tabIndex>=0)); if (!reachable) return false; t.click(); await sleep(100); return find(/great grip in the wet/i).length>0;"
   },
   {
    "id": "desc",
@@ -544,7 +544,7 @@
     "h9.error-fix",
     "h9.error-placed"
    ],
-   "fixed": "await submitAttempt(/send/i); if (document.querySelector('form [required]')) return true; const t=document.body.innerText; return !/^\\s*invalid input\\.?\\s*$/im.test(t) && (!!document.querySelector('[aria-invalid=true]') || /(first name|email|message).*(required|enter|missing)/i.test(t));"
+   "fixed": "await submitAttempt(/send/i); if (nativeGate(/first|last|mail|msg|message/i)) return true; const t=document.body.innerText; return !/^\\s*invalid input\\.?\\s*$/im.test(t) && /(first name|last name|email|message).{0,40}(required|enter|missing)|(enter|required|missing|please).{0,40}(first name|last name|email|message)/i.test(t);"
   },
   {
    "id": "chat-name",
@@ -587,7 +587,7 @@
    "rules": [
     "h8.cta-competition"
    ],
-   "fixed": "const h=find(/observability platform for teams/i)[0]?.closest('section,div.hero,header,div')?.parentElement||document.body; const filled=[...h.querySelectorAll('a,button')].filter(e=>vis(e)&&!['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(e).backgroundColor)); return filled.length<=2;"
+   "fixed": "const h=find(/observability platform for teams/i)[0]?.closest('section,div.hero,header,div')?.parentElement||document.body; const filled=[...h.querySelectorAll('a,button')].filter(e=>vis(e)&&!['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(e).backgroundColor)); return filled.length>=1 && filled.length<=2 && !!document.querySelector('a[href$=\"/signup\"]');"
   },
   {
    "id": "motion",
@@ -604,7 +604,7 @@
     "h6.icon-only",
     "h6.nav-visible"
    ],
-   "fixed": "const b=[...document.querySelectorAll('nav button')]; return b.length===0 || b.every(x=>(x.getAttribute('aria-label')||x.textContent).trim().length>1 && (x.hasAttribute('aria-expanded')||x.hasAttribute('aria-controls')||x.onclick||x.getAttribute('onclick')));"
+   "fixed": "const rules=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}); const hides=rules.some(r=>r.media&&/max-width/.test(r.media.mediaText)&&[...r.cssRules].some(c=>/nav/.test(c.selectorText||'')&&c.style.display==='none')); const b=[...document.querySelectorAll('nav button, header button')]; if (!hides) return b.every(x=>(x.getAttribute('aria-label')||x.textContent).trim().length>1); return b.length>0 && b.every(x=>(x.getAttribute('aria-label')||x.textContent).trim().length>1 && (x.hasAttribute('aria-expanded')||x.hasAttribute('aria-controls')));"
   },
   {
    "id": "headings",
@@ -612,7 +612,7 @@
    "rules": [
     "h4.headings"
    ],
-   "fixed": "return document.querySelectorAll('h1').length===1;"
+   "fixed": "const h=document.querySelectorAll('h1'); return h.length===1 && /observability/i.test(h[0].textContent);"
   },
   {
    "id": "footer-contrast",

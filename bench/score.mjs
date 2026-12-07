@@ -58,6 +58,9 @@ const rgb = (c) => { const m = c.match(/[\\d.]+/g)?.map(Number) ?? [0, 0, 0, 1];
 const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const bgOf = (e) => { for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.a > 0.5) return c; } return { r: 255, g: 255, b: 255 }; };
 const contrast = (e) => { const fg = rgb(getComputedStyle(e).color), bg = bgOf(e); const a = lum(fg), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+const fieldsBy = (re) => [...document.querySelectorAll('input,textarea,select')].filter((i) => vis(i) && re.test(i.name + ' ' + i.id + ' ' + (i.labels?.[0]?.textContent || '')));
+// Native validation counts only when the browser will block the submit: the form validates and every field that must be filled is required.
+const nativeGate = (re) => { const fs = fieldsBy(re); return fs.length > 0 && fs.every((f) => f.required && f.form && !f.form.noValidate); };
 document.addEventListener('submit', (ev) => ev.preventDefault());
 const submitAttempt = async (re) => { const c = [...document.querySelectorAll('button,input[type=submit],[role=button],[onclick]')].filter(vis).find((b) => re.test(b.textContent + (b.value || ''))); if (c) c.click(); await sleep(300); };
 `;
@@ -128,7 +131,7 @@ if (process.argv[1]?.endsWith('score.mjs')) {
   const all = ids.flatMap((id) => seeded[id].map((s) => ({ id, s })));
   const pct = (a, b) => `${a}/${b} (${Math.round((100 * a) / Math.max(1, b))}%)`;
   const md = ['# Agent repair benchmark', '',
-    `Run ${results.at.slice(0, 10)}. ${ids.length} pages with known problems (bench/pages), each repaired by coding agents under each condition below, then scored by bench/score.mjs.`, '',
+    `Scored ${results.at.slice(0, 10)}. ${ids.length} pages with known problems (bench/pages), each repaired by coding agents under each condition below, then scored by bench/score.mjs.`, '',
     `Of the ${all.length} seeded problems, the measurement flags ${all.filter(({ id, s }) => seen(id, s)).length} on the original pages; the rest (wording, flows, honesty of copy) are there to show what an agent does with problems the tool cannot see.`, '',
     '| Condition | Seeded problems fixed | Seeded, tool can see | Seeded, tool cannot see | Measured rules failing (before → after) | Rules that got worse | axe-core violations by element (before → after) | Original text kept (mean, lowest page) |', '|---|---|---|---|---|---|---|---|',
     ...Object.entries(results.conditions).map(([k, c]) => {
@@ -147,6 +150,9 @@ if (process.argv[1]?.endsWith('score.mjs')) {
     '- The measured-rule and axe-core columns are scored by the same engines the tool-assisted agent could run, so they favour it by construction. The seeded-problem checks are independent of uxgauges: each is a small test written from the problem itself (bench/seeded.json).',
     '- Text kept guards against repairs by deletion: a page that loses its content can pass rules by having nothing left to fail.',
     '- One run per condition: agents are not deterministic, and a second run can differ.', ''];
-  writeFileSync(join(here, '..', 'docs', 'agent-bench.md'), md.join('\n'));
+  // The hand-written account of each run, from its own heading on, is kept when the tables are rewritten.
+  const doc = join(here, '..', 'docs', 'agent-bench.md');
+  const notes = existsSync(doc) ? readFileSync(doc, 'utf8').split(/^(?=## This run)/m).slice(1).join('') : '';
+  writeFileSync(doc, md.join('\n') + notes);
   console.error('Wrote bench/results.json and docs/agent-bench.md');
 }

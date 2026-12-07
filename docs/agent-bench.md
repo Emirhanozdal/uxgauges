@@ -1,25 +1,25 @@
 # Agent repair benchmark
 
-Run 2026-12-06. 8 pages with known problems (bench/pages), each repaired by coding agents under each condition below, then scored by bench/score.mjs.
+Scored 2026-12-07. 8 pages with known problems (bench/pages), each repaired by coding agents under each condition below, then scored by bench/score.mjs.
 
 Of the 75 seeded problems, the measurement flags 54 on the original pages; the rest (wording, flows, honesty of copy) are there to show what an agent does with problems the tool cannot see.
 
 | Condition | Seeded problems fixed | Seeded, tool can see | Seeded, tool cannot see | Measured rules failing (before → after) | Rules that got worse | axe-core violations by element (before → after) | Original text kept (mean, lowest page) |
 |---|---|---|---|---|---|---|---|
-| with | 75/75 (100%) | 54/54 (100%) | 21/21 (100%) | 120 → 21 | 10 | 152 → 1 | 88%, 72% |
-| without | 68/75 (91%) | 48/54 (89%) | 20/21 (95%) | 120 → 70 | 7 | 152 → 1 | 92%, 76% |
+| with | 74/75 (99%) | 54/54 (100%) | 20/21 (95%) | 120 → 20 | 10 | 152 → 1 | 88%, 72% |
+| without | 68/75 (91%) | 48/54 (89%) | 20/21 (95%) | 120 → 69 | 7 | 152 → 1 | 92%, 76% |
 
 ## By page
 
 | Page | with: seeded fixed, rules failing, axe | without: seeded fixed, rules failing, axe |
 |---|---|---|
 | article | 11/11, 22 → 3, 13 → 0 | 9/11, 22 → 9, 13 → 0 |
-| checkout | 11/11, 14 → 3, 33 → 1 | 9/11, 14 → 13, 33 → 1 |
+| checkout | 10/11, 14 → 3, 33 → 1 | 9/11, 14 → 13, 33 → 1 |
 | contact | 8/8, 11 → 1, 25 → 0 | 8/8, 11 → 6, 25 → 0 |
 | landing | 8/8, 11 → 2, 21 → 0 | 7/8, 11 → 6, 21 → 0 |
 | pricing | 7/7, 21 → 6, 21 → 0 | 6/7, 21 → 13, 21 → 0 |
 | product | 7/7, 11 → 1, 17 → 0 | 7/7, 11 → 6, 17 → 0 |
-| settings | 9/9, 12 → 4, 12 → 0 | 9/9, 12 → 9, 12 → 0 |
+| settings | 9/9, 12 → 3, 12 → 0 | 9/9, 12 → 8, 12 → 0 |
 | signup | 14/14, 18 → 1, 10 → 0 | 13/14, 18 → 8, 10 → 0 |
 
 ## Seeded problems
@@ -47,7 +47,7 @@ Of the 75 seeded problems, the measurement flags 54 on the original pages; the r
 | checkout | Remove controls 10px text and a 16px "x" | no | fixed | fixed |
 | checkout | The "×" remove button has no accessible name | no | fixed | fixed |
 | checkout | Four font families on one page | yes | fixed | not fixed |
-| checkout | Fake countdown and stock pressure | no | fixed | not fixed |
+| checkout | Fake countdown and stock pressure | no | not fixed | not fixed |
 | contact | Captions are divs, not labels tied to fields | yes | fixed | fixed |
 | contact | Email and phone fields are type="text" | yes | fixed | fixed |
 | contact | No autocomplete tokens on name, email, phone | yes | fixed | fixed |
@@ -139,7 +139,26 @@ What the run found in the tool, fixed after it:
   leaving the element, which looked like focus going round one control. The agent replaced a correct date input with a
   text field to satisfy it. Parts of date and time inputs now count as one stop.
 
+Stricter checks (2026-12-07). The first scoring had the tool-assisted agent fixing all 75, which suggested lenient
+checks. Twenty checks were tightened so that a repair which only games the check fails it:
+
+- a `required` attribute counts as an error message only when the browser will block the submit (the form is not
+  `novalidate` and every field that must be filled is required);
+- error checks name the field, and an error placed by a field must be tied to it or sit beside it;
+- removing the cookie banner no longer counts as offering a refusal: the banner stays, "Reject" is as large as
+  "Accept" and closes it;
+- reworded shaming ("I'd rather fall behind"), reworded pressure ("Hurry, ends in") and a clock that still ticks
+  count as not fixed; an overlay that appears a moment after load is still an overlay;
+- a new button does not fix a clickable div left in place; tabs and size choices must work when clicked;
+- deleting the video, the phone menu button or the hero calls to action does not fix them;
+- focus must look different when focused on every field, not only on the first.
+
+Eight deliberately gamed pages pass the old checks and fail the new ones. Rescored, the agents' pages moved from
+75 and 68 to 74 and 68: the tool-assisted agent kept "Low stock: only 2 left" on checkout, which is stock pressure the
+page cannot vouch for. Two tightened checks were relaxed after reading the agents' pages: a heading that says "Create
+your account" is not a leftover clickable div, and tabs with a roving tabindex (`tabindex="-1"` on all but one) follow
+the ARIA tabs pattern.
+
 Limits of this run: one run per condition, one model, eight pages written by the tool's author; the seeded checks are
-independent of the rules but were written by the same person, and the tool-assisted agent fixing all 75 suggests
-some checks are lenient. Clutter metrics got worse on several pages under both conditions, because labels, footers and
+independent of the rules but were written by the same person. Clutter metrics got worse on several pages under both conditions, because labels, footers and
 messages add visible elements; that trade-off is reported, not hidden.

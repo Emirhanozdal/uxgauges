@@ -220,4 +220,4 @@ export const PLANNED: Planned[] = [
 
 /** No rule has yet been compared with expert evaluators; reports say so until a validation study sets this. */
 export const VALIDATED = false;
-export const CATALOG_VERSION = '0.1.2';
+export const CATALOG_VERSION = '0.1.3';

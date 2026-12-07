@@ -115,8 +115,8 @@ The page is measured at 1440×900 and at 390×844.
   pages (`docs/replication-mm20.md`: feature congestion, contour density and subband entropy correlate 0.51 to 0.59 with
   perceived complexity, against a ceiling of about 0.90, in each of the six source sets). No heuristic score has been
   compared with expert evaluators. Scores are a structured, repeatable
-  checklist, not a usability verdict. The validation study's protocol, page list, rating form and analysis are in
-  `docs/validation-study.md` and `validation/`; results will be published here.
+  checklist, not a usability verdict. A protocol for comparing them with expert ratings is in
+  `docs/validation-study.md` and `validation/`.
 - Some sites show automated browsers a bot check instead of the page. The audit recognises this and declines to measure
   rather than describing the wall; measure such pages from a browser where they load.
 - The page is read once, signed out, at first load. Cookie notices and popups are measured as a first-time visitor sees them.

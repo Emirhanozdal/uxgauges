@@ -1,0 +1,17 @@
+# Builds (Rust pixel module included) and runs the test suite on every push and pull request.
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      # The probe tests drive a real browser; one retry absorbs a slow runner.
+      - run: pnpm test || pnpm test

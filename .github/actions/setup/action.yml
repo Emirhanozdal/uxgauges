@@ -1,0 +1,22 @@
+name: setup
+description: Node, pnpm, Rust with the wasm32 target, wasm-bindgen-cli, and the dependencies.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+      with:
+        version: 9.15.9
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+        registry-url: https://registry.npmjs.org
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: wasm32-unknown-unknown
+    - uses: taiki-e/install-action@v2
+      with:
+        # Must match the wasm-bindgen crate in pixels/Cargo.lock.
+        tool: wasm-bindgen-cli@0.2.130
+    - shell: bash
+      run: pnpm install --frozen-lockfile

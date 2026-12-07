@@ -4,11 +4,14 @@ on:
   workflow_dispatch:
   push:
     paths: [action.yml, .github/workflows/action-check.yml]
+  pull_request:
+    paths: [action.yml, .github/workflows/action-check.yml]
 jobs:
   measure:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
       - name: Serve a bench page

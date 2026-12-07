@@ -18,6 +18,9 @@ on: pull_request
 jobs:
   ux:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       # Start the site, or wait for a preview deployment, then:
@@ -26,6 +29,10 @@ jobs:
           url: https://preview-${{ github.event.number }}.example.com/signup
           fail-on: fail
 ```
+
+On a pull request the summary is also posted as a comment, one per page, edited in place on each run rather than
+added again. The job needs `permissions: pull-requests: write` for it (without it the run goes on with a warning);
+`comment: false` turns it off.
 
 The job writes an annotation for each failing or warning rule and a summary with every heuristic's score and coverage,
 and uploads the JSON report, a SARIF file and the summary as the `uxgauges` artifact. Ubuntu runners include
@@ -94,6 +101,7 @@ at run time. Use it next to the measurement, not instead of it.
 | `--login script.mjs` | `login:` | Sign in once with the script, then measure signed in |
 | `--session file` | `session:` | Measure with saved cookies and local storage |
 | `--header 'Name: value'` | `header:` | Send a header with every request |
+| | `comment: false` | Do not comment on the pull request |
 | `--sarif file` | (always written) | SARIF 2.1.0; locations are the page address and the elements behind each finding |
 | `--github` | (always on) | Annotations, and the job summary |
 | `--summary file` | (always written) | The summary as Markdown, for a pull request comment |

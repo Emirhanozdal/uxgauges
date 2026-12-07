@@ -5,10 +5,16 @@ and reads the results through ISO 9241-110, Shneiderman, Norman and the W3C cogn
 measures, the threshold it is held to and where that threshold comes from, and the report says how much of each
 heuristic was actually assessed.
 
+![A signup page measured before and after a coding agent worked from the report: 17 failing rules, then 1](docs/img/demo.gif)
+
 ```sh
 npx -y uxgauges https://example.com              # Markdown report on stdout
 npx -y uxgauges http://localhost:3000 --json --out ux.json
+npx -y uxgauges init --url http://localhost:3000  # skill, MCP server and edit hook for coding agents
 ```
+
+The page above is one of the eight in `bench/`; the agent's edited copy and how it was scored are in
+`docs/agent-bench.md`.
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
 

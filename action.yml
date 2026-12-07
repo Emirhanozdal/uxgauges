@@ -60,7 +60,7 @@ runs:
         echo "sarif=$out/report.sarif" >> "$GITHUB_OUTPUT"
         exit $code
     - if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v5
       with:
         name: uxgauges
         path: ${{ runner.temp }}/uxgauges

@@ -54,7 +54,7 @@ if (args[0] === 'check') {
   if (!url && existsSync('.uxgauges.json')) { try { url = JSON.parse(readFileSync('.uxgauges.json', 'utf8')).url; } catch { /* fall through */ } }
   if (!url) { console.error('No address: pass one, or set "url" in .uxgauges.json (uxgauges init writes it).'); await exit(hook ? 0 : 1); }
   try {
-    const r = await check({ url, editedFile: edited });
+    const r = await check({ url: url!, editedFile: edited });
     if (!r.ran) { if (!hook) console.log(`Not measured: ${r.why}.`); await exit(0); }
     if (r.worse.length) {
       // Exit 2 hands stderr to the agent in Claude Code's PostToolUse hook, so it can fix what the edit made worse.
@@ -106,7 +106,7 @@ Continuous integration (measured rules only; judged answers are never gated)
   --github               GitHub annotations, and a job summary when GITHUB_STEP_SUMMARY is set
   --summary <file>       write the short CI summary (Markdown) to a file`;
 if (!url || flag('--help')) { console.log(HELP); await exit(url ? 0 : 1); }
-const full = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+const full = /^https?:\/\//i.test(url!) ? url! : `https://${url}`;
 
 const readJson = <T>(file: string, what: string): T => { try { return JSON.parse(readFileSync(file, 'utf8')) as T; } catch (e) { throw new Error(`Could not read the ${what} ${file}: ${e instanceof Error ? e.message : String(e)}`); } };
 

@@ -281,7 +281,7 @@ try {
   {
     // highlight: the elements behind a rule's evidence are outlined on the page
     const puppeteer = (await import('puppeteer-core')).default;
-    const br = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+    const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
     const pg = await br.newPage();
     await pg.goto(base + 'labels.html');
     await pg.evaluate(readFileSync('dist/page.js', 'utf8'));

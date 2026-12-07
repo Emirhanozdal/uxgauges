@@ -19,4 +19,6 @@ runs:
         # Must match the wasm-bindgen crate in pixels/Cargo.lock.
         tool: wasm-bindgen-cli@0.2.130
     - shell: bash
-      run: pnpm install --frozen-lockfile
+      run: |
+        pnpm install --frozen-lockfile
+        echo "CHROME_PATH=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"

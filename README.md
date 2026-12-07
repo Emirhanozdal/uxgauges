@@ -31,6 +31,11 @@ agents that read `AGENTS.md`; registers the MCP server (`uxgauges mcp`: `ux_audi
 of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
 rules as ordered tasks for an agent to work through and verify with `uxgauges check`.
 
+Where the right value can be computed, a finding carries it: the nearest text colour in the same hue that meets the
+contrast ratio (`#999999 on #ffffff is 2.84:1, needs 4.5:1. Use color: #767676`), the autofill token a field's name
+and label point to (`Use autocomplete="given-name"`), the input type, and the font size, line height or measure to
+set. The hook measures desktop only and skips the screenshot clutter metrics, about 3 s after the page reloads.
+
 `bench/` is a repair benchmark for this loop: eight pages with 75 seeded problems, each with its own check, repaired
 by the same agent with and without the tool and scored by `node bench/score.mjs`. The first run and what it found in
 the tool are in `docs/agent-bench.md`.

@@ -125,7 +125,7 @@ export async function check(opts: CheckOptions): Promise<CheckResult> {
   const last = join(dir, 'last.json');
   // Hot reload needs a moment after the edit.
   await new Promise((r) => setTimeout(r, 1500));
-  const report = await audit(opts.url, { mobile: false, probes: false, pages: false, settle: 600 });
+  const report = await audit(opts.url, { mobile: false, probes: false, pages: false, pixels: false, settle: 600 });
   const before: Report | null = existsSync(last) && statSync(last).size ? JSON.parse(readFileSync(last, 'utf8')) : null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(last, JSON.stringify(report));

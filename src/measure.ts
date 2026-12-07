@@ -525,14 +525,19 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     }
     if (!cand.length) return null;
     const bad = cand.filter(({ f, want }) => f.type !== want && f.inputMode !== want && !(want === 'email' && /^(text|search)$/.test(f.type) && /user|kullanıcı|login/.test(hint(f))));
-    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] is type=${f.type}, expected ${want}`) };
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] is type=${f.type}, expected ${want}. Use type="${want}"`) };
   });
+  // The WHATWG autofill token a field's own name, label or placeholder points to.
+  const acToken = (h: string, f: HTMLInputElement) => f.type === 'email' || /e-?mail|e-?posta/.test(h) ? 'email' : f.type === 'tel' || /phone|telefon|\btel\b|gsm|mobile/.test(h) ? 'tel' : f.type === 'password' || /password|şifre|parola/.test(h) ? (/new|create|sign ?up|register|yeni|kayıt/.test(h + ' ' + (f.form?.textContent ?? '').slice(0, 400).toLowerCase()) ? 'new-password' : 'current-password')
+    : /card ?number|\bcard\b|kart no|cc-?num/.test(h) ? 'cc-number' : /\bexp|mm ?\/ ?yy|son kullanma/.test(h) ? 'cc-exp' : /\bcvc|\bcvv|security code|güvenlik kodu/.test(h) ? 'cc-csc'
+    : /user ?name|kullanıcı adı/.test(h) ? 'username' : /first|given|\bad\b|isim/.test(h) && !/soyad/.test(h) ? 'given-name' : /last|family|sur ?name|soyad/.test(h) ? 'family-name' : /\bname\b|full ?name|ad soyad/.test(h) ? 'name'
+    : /street|address|adres|sokak/.test(h) ? 'street-address' : /postal|zip|posta kodu/.test(h) ? 'postal-code' : /city|şehir|\bil\b/.test(h) ? 'address-level2' : /country|ülke/.test(h) ? 'country-name' : /company|şirket|organi[sz]ation/.test(h) ? 'organization' : '';
   rule('h5.autocomplete', () => {
     const personal = /\b(first|last|full|given|family|sur)?_?name\b|\bad\b|soyad|isim|e-?mail|e-?posta|phone|telefon|\btel\b|address|adres|street|sokak|postal|zip|posta kodu|city|şehir|\bil\b|ilçe|country|ülke|username|kullanıcı adı|password|şifre|parola|company|şirket|organi[sz]ation/;
     const cand = fields.filter((f) => f instanceof HTMLInputElement && !/^(checkbox|radio|file|range|color|date|search|number)$/.test(f.type) && !f.closest('[role=search]') && (/^(email|tel|password)$/.test(f.type) || personal.test(hint(f))));
     if (!cand.length) return null;
     const bad = cand.filter((f) => { const ac = (f.getAttribute('autocomplete') ?? '').trim().toLowerCase(); return !ac || ac === 'off' || ac === 'on' || ac === 'nope'; });
-    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id || f.type}] autocomplete=${f.getAttribute('autocomplete') ?? 'missing'}`) };
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map((f) => { const t = acToken(hint(f), f as HTMLInputElement); return `${say(f)} [${f.name || f.id || f.type}] autocomplete=${f.getAttribute('autocomplete') ?? 'missing'}${t ? `. Use autocomplete="${t}"` : ''}`; }) };
   });
   rule('h5.required-marked', () => {
     const req = fields.filter((f) => f.required || f.getAttribute('aria-required') === 'true');
@@ -548,7 +553,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     });
     return { value: 1 - bad.length / req.length, n: req.length, evidence: top(bad).map((f) => `${say(f)} [${f.name || f.id}] is required but not marked`) };
   });
-  rule('h5.target-size', () => axeShare('target-size'));
+  rule('h5.target-size', () => { const r = axeShare('target-size'); return r && { ...r, evidence: r.evidence.map((e) => /more axe could not decide/.test(e) ? e : `${e.replace(/:.*$/, '')}: under 24 by 24 px with a neighbour too close. Use min-width: 24px; min-height: 24px, or more space around it`) }; });
   rule('h5.constraints', () => {
     // Fields whose label says they take a number or a date, but that accept any text.
     const cand: { f: HTMLInputElement; want: 'number' | 'date' }[] = [];
@@ -758,7 +763,33 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   });
 
   // ── Legibility
-  rule('l.contrast', () => axeShare('color-contrast'));
+  // The nearest text colour that passes: the same hue moved towards black or white until the ratio is met, so a fix can be applied as it stands.
+  const lumOf = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratioOf = (a: number[], b: number[]) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const passing = (fg: number[], bg: number[], need: number): string | null => {
+    const towards = (t: number, white: boolean) => fg.map((v) => (white ? v + (255 - v) * t : v * (1 - t)));
+    let best: number[] | null = null, cost = Infinity;
+    for (const white of [false, true]) {
+      if (ratioOf(towards(1, white), bg) < need) continue;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (ratioOf(towards(m, white), bg) >= need) hi = m; else lo = m; }
+      if (hi < cost) { cost = hi; best = towards(hi, white); }
+    }
+    return best && hex([best[0], best[1], best[2], 1]);
+  };
+  const rgbOfHex = (h: string) => { const v = h.replace('#', ''); const full = v.length === 3 ? v.split('').map((c) => c + c).join('') : v.slice(0, 6); return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)); };
+  rule('l.contrast', () => {
+    const r = axeShare('color-contrast');
+    if (!r) return r;
+    const { fail } = axeRule('color-contrast');
+    const fixes = (fail?.nodes ?? []).slice(0, 6).flatMap((n) => {
+      const m = /contrast of ([\d.]+) \(foreground color: (#[0-9a-f]{3,8}), background color: (#[0-9a-f]{3,8}).*?Expected contrast ratio of ([\d.]+):1/i.exec(n.failureSummary ?? '');
+      if (!m) return [];
+      const to = passing(rgbOfHex(m[2]), rgbOfHex(m[3]), Number(m[4]) + 0.05);
+      return to ? [`${n.target.join(' ')}: ${m[2]} on ${m[3]} is ${Number(m[1]).toFixed(2)}:1, needs ${m[4]}:1. Use color: ${to} (${ratioOf(rgbOfHex(to), rgbOfHex(m[3])).toFixed(2)}:1)`] : [];
+    });
+    return fixes.length ? { ...r, evidence: [...fixes, ...r.evidence.filter((e) => !/foreground color/.test(e))] } : r;
+  });
   // What axe could not decide on the first screen: the host reads the pixels behind it from a screenshot.
   const contrastUnsure: ContrastUnsure[] = [];
   if (at === 'desktop' && axe) {
@@ -788,7 +819,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const total = paragraphs.reduce((s, t) => s + t.chars, 0);
     if (total < 200) return null;
     const small = paragraphs.filter((t) => parseFloat(t.s.fontSize) < 14);
-    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: total, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
+    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: total, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px. Use font-size: 16px`) };
   });
   const lineHeight = (s: CSSStyleDeclaration) => (s.lineHeight === 'normal' ? parseFloat(s.fontSize) * 1.2 : parseFloat(s.lineHeight));
   // Headings that wrap: their lines and last line, read from the text's own line boxes.
@@ -802,7 +833,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const multi = headingLines.filter((x) => x.lines >= 2);
     if (!multi.length) return null;
     const tight = multi.filter((x) => lineHeight(x.s) / parseFloat(x.s.fontSize) < 0.99);
-    return { value: tight.length / multi.length, n: multi.length, evidence: top(tight).map((x) => `${say(x.h)} line height ${(lineHeight(x.s) / parseFloat(x.s.fontSize)).toFixed(2)} over ${x.lines} lines`) };
+    return { value: tight.length / multi.length, n: multi.length, evidence: top(tight).map((x) => `${say(x.h)} line height ${(lineHeight(x.s) / parseFloat(x.s.fontSize)).toFixed(2)} over ${x.lines} lines. Use line-height: 1.15`) };
   });
   rule('l.straggler', () => {
     const multi = headingLines.filter((x) => x.lines >= 2);
@@ -816,7 +847,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const total = ui.reduce((s, t) => s + t.chars, 0);
     if (total < 40) return null;
     const small = ui.filter((t) => parseFloat(t.s.fontSize) < 12);
-    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: ui.length, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px`) };
+    return { value: small.reduce((s, t) => s + t.chars, 0) / total, n: ui.length, evidence: top(small.sort((a, b) => b.chars - a.chars)).map((t) => `${say(t.el)} ${parseFloat(t.s.fontSize)}px. Use font-size: 12px or more`) };
   });
   const prose = all.filter((e) => e.matches('p, dd, blockquote, li') && !e.querySelector('p, ul, ol, div') && shown(e) && !e.closest('nav, header, footer, [role=navigation]'))
     .map((el) => ({ el, s: css(el), chars: clean((el as HTMLElement).innerText ?? '').length, r: el.getBoundingClientRect() })).filter((p) => p.chars >= 80);
@@ -824,14 +855,14 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const total = prose.reduce((t, p) => t + p.chars, 0);
     if (total < 300) return null;
     const bad = prose.filter((p) => lineHeight(p.s) / parseFloat(p.s.fontSize) < 1.3);
-    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} line height ${(lineHeight(p.s) / parseFloat(p.s.fontSize)).toFixed(2)}`) };
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} line height ${(lineHeight(p.s) / parseFloat(p.s.fontSize)).toFixed(2)}. Use line-height: 1.5`) };
   });
   rule('l.line-length', () => {
     const multi = prose.map((p) => ({ ...p, lines: Math.round(p.r.height / lineHeight(p.s)) })).filter((p) => p.lines >= 2);
     const total = multi.reduce((t, p) => t + p.chars, 0);
     if (total < 300) return null;
     const bad = multi.filter((p) => p.chars / p.lines > 90);
-    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} about ${Math.round(p.chars / p.lines)} characters a line`) };
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} about ${Math.round(p.chars / p.lines)} characters a line. Use max-width: 70ch`) };
   });
 
   rule('l.justified', () => {
@@ -840,7 +871,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const total = prose.reduce((t, p) => t + p.chars, 0);
     if (total < 300) return null;
     const bad = prose.filter((p) => /^justify/.test(p.s.textAlign));
-    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is justified`) };
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is justified. Use text-align: start`) };
   });
   rule('l.all-caps', () => {
     const total = prose.reduce((t, p) => t + p.chars, 0);
@@ -851,7 +882,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       return letters.length >= 40 && letters.replace(/[^\p{Lu}]/gu, '').length / letters.length > 0.8;
     };
     const bad = prose.filter(caps);
-    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is set in capitals`) };
+    return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} is set in capitals. Use text-transform: none, or retype it in sentence case`) };
   });
   rule('l.text-clipped', () => {
     // Text cut off by a box that hides its overflow, without an ellipsis or a line clamp that shows it was meant.

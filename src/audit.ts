@@ -57,6 +57,8 @@ export interface AuditOptions {
   judge?: boolean | JudgeOptions;
   /** Visit up to three pages linked from the main navigation to check that it stays consistent (ordinary visits). Default true. */
   pages?: boolean;
+  /** Measure the screenshot clutter metrics (contour density, colourfulness, feature congestion, subband entropy). About 2.5 s at desktop size. Default true. */
+  pixels?: boolean;
 }
 
 const VIEWPORTS = {
@@ -65,7 +67,7 @@ const VIEWPORTS = {
 };
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null }> {
+async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number, pixels = true): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null }> {
   const context = await browser.createBrowserContext();
   try {
     const page: Page = await context.newPage();
@@ -130,7 +132,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
       zoom = (await page.evaluate(() => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure('zoom')).catch(() => null)) as Measurement | null;
       await page.setViewport(VIEWPORTS.desktop);
     }
-    if (shot) {
+    if (shot && pixels) {
       try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
       catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
     }
@@ -147,7 +149,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
   const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: LAUNCH_ARGS }));
   try {
     const settle = opts.settle ?? 2000;
-    const runs = [measureAt(browser, url, 'desktop', settle)];
+    const runs = [measureAt(browser, url, 'desktop', settle, opts.pixels !== false)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
     // Other pages are visited once the home page's navigation is known, alongside the probes.
     const pagesRun = opts.pages === false ? Promise.resolve(null) : runs[0].then((d) => (d.nav ? crossPages(browser, d.nav, settle, BLOCKED) : null)).then((v) => ({ v }), (e: unknown) => ({ e: e instanceof Error ? e.message : String(e) }));

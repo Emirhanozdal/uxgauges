@@ -1,5 +1,4 @@
-// Analyse the validation study: expert agreement first, then the tool against the experts.
-// Reads validation/ratings/*.json (one file per rater, from validation/form.html) and validation/snapshots/<id>/report.json.
+// Agreement between raters, and between the tool and raters: Krippendorff alpha (nominal, ordinal, interval).
 // Writes validation/results.md and validation/results.json. Usage: node scripts/agreement.mjs
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';

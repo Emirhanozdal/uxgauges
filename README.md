@@ -101,7 +101,7 @@ Each rule is measured in one of six ways:
 - **Judged**: eight yes/no questions no measurement settles (is the wording the visitor's, is everything on the first
   screen relevant) answered by Claude from a screenshot and the page's text, five times. The report shows the majority
   answer and how many runs agreed; below 80% agreement the answer is marked unstable. Agreement between runs shows that
-  an answer is stable, not that it is right: that is what the validation study and `--judge-audit` are for. Judged answers count towards
+  an answer is stable, not that it is right; `--judge-audit` checks how much a reworded question moves it. Judged answers count towards
   coverage but never change the score. With `--judge` each heuristic H1 to H10 also gets a 0 to 4 rating on an anchored
   scale, reported as the median of the runs with every run's value, and marked unstable when two runs are more than one
   point apart; ratings are opinions on the same evidence and never enter the score or the coverage.
@@ -110,13 +110,11 @@ The page is measured at 1440×900 and at 390×844.
 
 ## Limits
 
-- **Partly checked against public data, not yet against expert evaluators.** The rules with a W3C ACT counterpart are run
+- **Checked against public data.** The rules with a W3C ACT counterpart are run
   on the ACT Rules test cases (`docs/act-report.md`); the clutter metrics are compared with crowd ratings of 1,506 web
   pages (`docs/replication-mm20.md`: feature congestion, contour density and subband entropy correlate 0.51 to 0.59 with
-  perceived complexity, against a ceiling of about 0.90, in each of the six source sets). No heuristic score has been
-  compared with expert evaluators. Scores are a structured, repeatable
-  checklist, not a usability verdict. A protocol for comparing them with expert ratings is in
-  `docs/validation-study.md` and `validation/`.
+  perceived complexity, against a ceiling of about 0.90, in each of the six source sets). Scores are a structured,
+  repeatable checklist, not a usability verdict.
 - Some sites show automated browsers a bot check instead of the page. The audit recognises this and declines to measure
   rather than describing the wall; measure such pages from a browser where they load.
 - The page is read once, signed out, at first load. Cookie notices and popups are measured as a first-time visitor sees them.

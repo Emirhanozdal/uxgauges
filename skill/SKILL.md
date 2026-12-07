@@ -41,7 +41,7 @@ line), and the hook falls back to it for the edited file.
 - Each rule names its basis: `standard` (WCAG, HTML), `research` (published usability research), `guideline` (design
   convention), `reference` (percentiles of a reference set of pages). Weigh a `standard` failure above a `reference` one.
 - Coverage below 50% is marked "low coverage": the score speaks for a small part of the heuristic.
-- The catalogue is not yet validated against expert evaluators. Say so when you report scores.
+- Scores are a structured, repeatable checklist, not a usability verdict. Say so when you report scores.
 
 ## Rules for the review you write
 

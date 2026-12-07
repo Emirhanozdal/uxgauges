@@ -31,6 +31,12 @@ inputs:
   args:
     description: Further CLI options, for example --desktop-only or --no-probes.
     default: ''
+  comment:
+    description: On pull requests, post the summary as one comment and update it on every run (needs pull-requests write permission). true or false.
+    default: 'true'
+  github-token:
+    description: Token for the pull request comment.
+    default: ${{ github.token }}
   version:
     description: uxgauges version from npm.
     default: latest
@@ -74,6 +80,24 @@ runs:
         echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
         echo "sarif=$out/report.sarif" >> "$GITHUB_OUTPUT"
         exit $code
+    - if: always() && inputs.comment == 'true' && github.event.pull_request.number
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        LBX_URL: ${{ inputs.url }}
+      run: |
+        # One comment per page, found again by a hidden marker and edited in place, so a pull request does not fill up.
+        f="$RUNNER_TEMP/uxgauges/summary.md"
+        [ -s "$f" ] || exit 0
+        # Keyed by the page's path, so a preview address that changes with each commit still finds the same comment.
+        rest="${LBX_URL#*://}"; page="/${rest#*/}"; [ "$rest" = "${rest#*/}" ] && page="/"
+        marker="<!-- uxgauges ${page//\"/} -->"
+        body="$(printf '%s\n%s\n' "$marker" "$(cat "$f")")"
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate -q ".[] | select(.body | startswith(\"$marker\")) | .id" 2>/dev/null | head -1)
+        if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" >/dev/null || echo "::warning::uxgauges could not update its pull request comment (permissions: pull-requests: write)"
+        else gh api "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null || echo "::warning::uxgauges could not comment on the pull request (permissions: pull-requests: write)"; fi
     - if: always()
       uses: actions/upload-artifact@v7
       with:

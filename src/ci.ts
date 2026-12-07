@@ -130,7 +130,7 @@ export function githubAnnotations(report: Report, ignored: Ignored[] = []): stri
 
 /** A short Markdown summary for a pull request or a job summary: scores, what changed, the gate and the ignores. */
 export function ciSummary(report: Report, g: GateResult, out: IgnoreOutcome, d?: Diff): string {
-  const lines = [`### UX heuristics: ${report.title || report.url}`, '', `${report.url} · catalogue ${report.catalog}${report.validated ? '' : ' · unvalidated'}`, '',
+  const lines = [`### UX heuristics: ${report.title || report.url}`, '', `${report.url} · catalogue ${report.catalog}`, '',
     `**${g.ok ? 'Passed' : 'Failed'}**${g.reasons.length ? `: ${g.reasons.length} reason${g.reasons.length === 1 ? '' : 's'}` : ''}`, ...g.reasons.map((r) => `- ${r}`), '',
     '| Heuristic | Score | Coverage |', '|---|---|---|',
     ...report.heuristics.map((h) => { const c = d?.heuristics.find((x) => x.id === h.id); return `| ${h.id} ${h.name} | ${h.score ?? '–'}${c && c.from !== null && h.score !== null ? ` (${h.score - c.from >= 0 ? '+' : ''}${h.score - c.from})` : ''} | ${Math.round(h.coverage * 100)}% |`; }), ''];

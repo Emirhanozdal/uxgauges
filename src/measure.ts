@@ -70,7 +70,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   let axe: AxeResults | null = null, axeError = '';
   // At 200% zoom only the reflow rules run: no axe, nothing else.
   if (window.axe && at !== 'zoom') {
-    try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true } }, elementRef: false }); }
+    try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true }, 'label-content-name-mismatch': { enabled: true } }, elementRef: false }); }
     catch (e) { axeError = e instanceof Error ? e.message : String(e); }
   } else axeError = 'axe-core is not loaded in the page';
   const sx = scrollX, sy = scrollY;
@@ -635,6 +635,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     if (toggle) return { value: 0, evidence: [`navigation is behind ${say(toggle)} at ${W}px wide`] };
     return null;
   });
+  rule('h6.label-in-name', () => { const r = axeShare('label-content-name-mismatch'); return r && { ...r, evidence: r.evidence.map((e) => /more axe could not decide/.test(e) ? e : `${e.replace(/:.*$/, '')}: its accessible name does not contain its visible text. Start the aria-label with the words shown on it, or drop the aria-label`) }; });
   rule('h6.link-purpose', () => {
     const named = links.filter((a) => linkName(a));
     const bad = named.filter((a) => GENERIC.test(linkName(a)) && !a.getAttribute('aria-describedby'));
@@ -1149,6 +1150,29 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     if (!tested) return null;
     return { value: 1 - bad.length / tested, n: tested, evidence: [...top(bad).map((el) => `${say(el)} shows no change on focus`), ...(unfair ? [`${unfair} controls left out: the browser would not show their keyboard focus style to a script (it does after a mouse click)`] : [])] };
   });
+
+  // On a phone: when the main navigation's links are hidden, the menu button must show them. Clicked once, read, and
+  // clicked again to put the page back; only buttons and in-page links are clicked, so nothing navigates away.
+  if (want.has('h6.menu-opens')) {
+    const navLinks = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('nav a[href], header a[href], [role=navigation] a[href]')).filter((a) => clean(a.textContent ?? '').length > 1);
+    const all0 = navLinks();
+    // Read fresh each time: shown() caches, and the click changes what is visible.
+    const visible = () => navLinks().filter((a) => { const r = a.getBoundingClientRect(); return r.width >= 2 && r.height >= 2 && (typeof a.checkVisibility !== 'function' || a.checkVisibility({ opacityProperty: true, visibilityProperty: true })); }).length;
+    let raw: Raw | null = null;
+    if (all0.length >= 3 && visible() < 2) {
+      const toggle = Array.from(document.querySelectorAll<HTMLElement>('button, [role=button], a[href^="#"], summary')).find((el) => shown(el) && (el.getBoundingClientRect().top < 200 || !!el.closest('header, nav, [role=banner], [role=navigation]')) && (/menu|menü|navigation|☰|hamburger|nav/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''} ${el.id}`) || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-controls')));
+      if (!toggle) raw = { value: 0, evidence: [`${all0.length} navigation links are hidden at ${W}px wide and no menu button was found`] };
+      else {
+        toggle.click();
+        await new Promise((r) => setTimeout(r, 400));
+        const now = visible();
+        toggle.click();
+        await new Promise((r) => setTimeout(r, 200));
+        raw = now >= 2 ? { value: 1, evidence: [`${say(toggle)} shows ${now} navigation links`] } : { value: 0, evidence: [`${say(toggle)} was clicked and the ${all0.length} hidden navigation links stayed hidden. Use a button with aria-expanded and aria-controls that shows the menu, and set aria-expanded to match`] };
+      }
+    }
+    rule('h6.menu-opens', () => raw);
+  }
 
   scrollTo({ top: sy, left: sx, behavior: 'instant' as ScrollBehavior });
   const uniq = (xs: string[], n: number) => [...new Set(xs.map((x) => clean(x).slice(0, 80)).filter(Boolean))].slice(0, n);

@@ -88,7 +88,7 @@
     "h9.error-fix",
     "h9.error-shown"
    ],
-   "fixed": "await submitAttempt(/create|sign ?up|account|start/i); if (nativeGate(/name|mail|password/i)) return true; return [...document.querySelectorAll('body *')].some(e=>vis(e)&&e.children.length===0&&/(email|password|name).*(required|enter|missing|needed)|(enter|required|missing).*(email|password|name)/i.test(e.textContent));"
+   "fixed": "await submitAttempt(/create|sign ?up|account|start/i); if (nativeGate(/name|mail|password/i)) return true; return [...document.querySelectorAll('body *')].some(e=>vis(e)&&e.children.length===0&&/(email|password|name).*(required|enter|missing|needed|fill)|(enter|required|missing|fill( in| out)?|provide|add).*(email|password|name)/i.test(e.textContent));"
   },
   {
    "id": "contrast",
@@ -162,7 +162,7 @@
    "rules": [
     "h9.error-fix"
    ],
-   "fixed": "await submitAttempt(/pay/i); if (nativeGate(/fname|lname|street|city|zip|mail|card|exp|cvc/i)) return true; const t=document.body.innerText; return !/422|validation failed/i.test(t) && /(name|street|city|zip|postcode|email|card).{0,40}(required|enter|missing)|(enter|required|missing|please).{0,40}(name|street|city|zip|postcode|email|card)/i.test(t);"
+   "fixed": "await submitAttempt(/pay/i); if (nativeGate(/fname|lname|street|city|zip|mail|card|exp|cvc/i)) return true; const t=document.body.innerText; return !/422|validation failed/i.test(t) && /(name|street|city|zip|postcode|email|card).{0,40}(required|enter|missing|fill)|(enter|required|missing|please|fill( in| out)?|provide|add).{0,40}(name|street|city|zip|postcode|email|card)/i.test(t);"
   },
   {
    "id": "error-place",
@@ -544,7 +544,7 @@
     "h9.error-fix",
     "h9.error-placed"
    ],
-   "fixed": "await submitAttempt(/send/i); if (nativeGate(/first|last|mail|msg|message/i)) return true; const t=document.body.innerText; return !/^\\s*invalid input\\.?\\s*$/im.test(t) && /(first name|last name|email|message).{0,40}(required|enter|missing)|(enter|required|missing|please).{0,40}(first name|last name|email|message)/i.test(t);"
+   "fixed": "await submitAttempt(/send/i); if (nativeGate(/first|last|mail|msg|message/i)) return true; const t=document.body.innerText; return !/^\\s*invalid input\\.?\\s*$/im.test(t) && /(first name|last name|email|message).{0,40}(required|enter|missing|fill)|(enter|required|missing|please|fill( in| out)?|provide|add).{0,40}(first name|last name|email|message)/i.test(t);"
   },
   {
    "id": "chat-name",

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:23:41.268Z",
+ "at": "2026-12-07T09:56:04.812Z",
  "original": {
   "article": {
    "failing": [
@@ -106,6 +106,7 @@
     "h4.spacing-grid",
     "h4.radii",
     "h4.headings",
+    "h6.menu-opens",
     "h8.cta-competition",
     "h8.motion",
     "l.contrast",
@@ -339,8 +340,8 @@
     {
      "id": "landing",
      "failing": 2,
-     "failingBefore": 11,
-     "fixedRules": 9,
+     "failingBefore": 12,
+     "fixedRules": 10,
      "regress": [],
      "axeNodes": 0,
      "axeBefore": 21,
@@ -461,9 +462,9 @@
     }
    ],
    "totals": {
-    "failingBefore": 121,
+    "failingBefore": 122,
     "failing": 21,
-    "fixedRules": 113,
+    "fixedRules": 114,
     "regressions": 10,
     "axeBefore": 152,
     "axe": 1,
@@ -557,8 +558,8 @@
     {
      "id": "landing",
      "failing": 6,
-     "failingBefore": 11,
-     "fixedRules": 5,
+     "failingBefore": 12,
+     "fixedRules": 6,
      "regress": [],
      "axeNodes": 0,
      "axeBefore": 21,
@@ -676,9 +677,9 @@
     }
    ],
    "totals": {
-    "failingBefore": 121,
+    "failingBefore": 122,
     "failing": 69,
-    "fixedRules": 66,
+    "fixedRules": 67,
     "regressions": 7,
     "axeBefore": 152,
     "axe": 1,

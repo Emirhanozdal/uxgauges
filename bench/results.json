@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:29:06.251Z",
+ "at": "2026-12-07T08:23:41.268Z",
  "original": {
   "article": {
    "failing": [
@@ -170,6 +170,7 @@
     "h10.help",
     "l.contrast",
     "l.body-size",
+    "l.line-length",
     "t.contact",
     "t.about",
     "t.privacy"
@@ -359,9 +360,9 @@
     },
     {
      "id": "pricing",
-     "failing": 6,
+     "failing": 7,
      "failingBefore": 21,
-     "fixedRules": 18,
+     "fixedRules": 17,
      "regress": [
       "h8.contour-density",
       "h8.subband-entropy",
@@ -385,8 +386,8 @@
     {
      "id": "product",
      "failing": 1,
-     "failingBefore": 11,
-     "fixedRules": 11,
+     "failingBefore": 12,
+     "fixedRules": 12,
      "regress": [
       "h8.fold-elements"
      ],
@@ -460,8 +461,8 @@
     }
    ],
    "totals": {
-    "failingBefore": 120,
-    "failing": 20,
+    "failingBefore": 121,
+    "failing": 21,
     "fixedRules": 113,
     "regressions": 10,
     "axeBefore": 152,
@@ -602,8 +603,8 @@
     {
      "id": "product",
      "failing": 6,
-     "failingBefore": 11,
-     "fixedRules": 6,
+     "failingBefore": 12,
+     "fixedRules": 7,
      "regress": [],
      "axeNodes": 0,
      "axeBefore": 17,
@@ -675,9 +676,9 @@
     }
    ],
    "totals": {
-    "failingBefore": 120,
+    "failingBefore": 121,
     "failing": 69,
-    "fixedRules": 65,
+    "fixedRules": 66,
     "regressions": 7,
     "axeBefore": 152,
     "axe": 1,

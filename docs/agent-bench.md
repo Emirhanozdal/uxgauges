@@ -6,8 +6,8 @@ Of the 75 seeded problems, the measurement flags 54 on the original pages; the r
 
 | Condition | Seeded problems fixed | Seeded, tool can see | Seeded, tool cannot see | Measured rules failing (before → after) | Rules that got worse | axe-core violations by element (before → after) | Original text kept (mean, lowest page) |
 |---|---|---|---|---|---|---|---|
-| with | 74/75 (99%) | 54/54 (100%) | 20/21 (95%) | 120 → 20 | 10 | 152 → 1 | 88%, 72% |
-| without | 68/75 (91%) | 48/54 (89%) | 20/21 (95%) | 120 → 69 | 7 | 152 → 1 | 92%, 76% |
+| with | 74/75 (99%) | 54/54 (100%) | 20/21 (95%) | 121 → 21 | 10 | 152 → 1 | 88%, 72% |
+| without | 68/75 (91%) | 48/54 (89%) | 20/21 (95%) | 121 → 69 | 7 | 152 → 1 | 92%, 76% |
 
 ## By page
 
@@ -17,8 +17,8 @@ Of the 75 seeded problems, the measurement flags 54 on the original pages; the r
 | checkout | 10/11, 14 → 3, 33 → 1 | 9/11, 14 → 13, 33 → 1 |
 | contact | 8/8, 11 → 1, 25 → 0 | 8/8, 11 → 6, 25 → 0 |
 | landing | 8/8, 11 → 2, 21 → 0 | 7/8, 11 → 6, 21 → 0 |
-| pricing | 7/7, 21 → 6, 21 → 0 | 6/7, 21 → 13, 21 → 0 |
-| product | 7/7, 11 → 1, 17 → 0 | 7/7, 11 → 6, 17 → 0 |
+| pricing | 7/7, 21 → 7, 21 → 0 | 6/7, 21 → 13, 21 → 0 |
+| product | 7/7, 12 → 1, 17 → 0 | 7/7, 12 → 6, 17 → 0 |
 | settings | 9/9, 12 → 3, 12 → 0 | 9/9, 12 → 8, 12 → 0 |
 | signup | 14/14, 18 → 1, 10 → 0 | 13/14, 18 → 8, 10 → 0 |
 

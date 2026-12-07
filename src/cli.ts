@@ -74,7 +74,22 @@ const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '-
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
-const HELP = `Usage: uxgauges <url> [options]
+// Several addresses: each is measured in turn by its own run of this command, so the output is one report after another
+// and the exit code is the worst of them. Files written per run would overwrite each other, so those flags need one address.
+const urls = args.filter((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
+if (urls.length > 1) {
+  const clash = ['--out', '--sarif', '--plan', '--summary', '--baseline'].filter(flag);
+  if (clash.length) { console.error(`${clash.join(', ')} write one file per page: pass one address at a time.`); await exit(1); }
+  const { spawnSync } = await import('node:child_process');
+  const rest = args.filter((a) => !urls.includes(a));
+  let worst = 0;
+  for (const u of urls) {
+    const r = spawnSync(process.execPath, [process.argv[1], u, ...rest], { stdio: 'inherit' });
+    worst = Math.max(worst, r.status ?? 1);
+  }
+  await exit(worst);
+}
+const HELP = `Usage: uxgauges <url> [<url> ...] [options]
        uxgauges init [--url http://localhost:3000] [--targets claude,cursor,windsurf,...] [--no-hook] [--no-mcp] [--force]
        uxgauges check [url] [--hook]
        uxgauges mcp                  (Model Context Protocol server over stdio)

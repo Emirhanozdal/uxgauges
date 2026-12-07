@@ -58,7 +58,11 @@ line), and the hook falls back to it for the edited file.
    and you list it for the owner.
 5. Order fixes by basis (standard first) and by how many elements the evidence lists, and name the element to change.
    Failing and warning rules carry a `Fix:` line: start from it, apply it to the elements in the evidence, then measure
-   again and report the before and after values.
+   again and report the before and after values. Where the evidence ends in `Use ...` (a colour, an autofill token, a
+   type, a size), that value was computed for the element: apply it as given. Work warnings too, not only failures: a
+   warning is a measured value past the pass threshold. Leave one only when fixing it would cost content or a feature,
+   and say which.
+   Pass several addresses to measure several pages in one command.
 6. If the page needs a sign-in, the CLI sees the signed-out page; say so.
 
 ## Rule ids

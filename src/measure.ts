@@ -524,8 +524,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       if (want || /^(email|tel|url)$/.test(f.type)) cand.push({ f, want: want || f.type });
     }
     if (!cand.length) return null;
-    const bad = cand.filter(({ f, want }) => f.type !== want && f.inputMode !== want && !(want === 'email' && /^(text|search)$/.test(f.type) && /user|kullanıcı|login/.test(hint(f))));
-    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] is type=${f.type}, expected ${want}. Use type="${want}"`) };
+    // inputmode only changes the keyboard; type=email and type=url also bring the browser's own check, so only a phone field may rely on it.
+    const bad = cand.filter(({ f, want }) => f.type !== want && !(want === 'tel' && f.inputMode === 'tel') && !(want === 'email' && /^(text|search)$/.test(f.type) && /user|kullanıcı|login/.test(hint(f))));
+    return { value: bad.length / cand.length, n: cand.length, evidence: top(bad).map(({ f, want }) => `${say(f)} [${f.name || f.id}] is type=${f.type}${f.inputMode ? ` with inputmode=${f.inputMode}` : ''}, expected ${want}. Use type="${want}"`) };
   });
   // The WHATWG autofill token a field's own name, label or placeholder points to.
   const acToken = (h: string, f: HTMLInputElement) => f.type === 'email' || /e-?mail|e-?posta/.test(h) ? 'email' : f.type === 'tel' || /phone|telefon|\btel\b|gsm|mobile/.test(h) ? 'tel' : f.type === 'password' || /password|şifre|parola/.test(h) ? (/new|create|sign ?up|register|yeni|kayıt/.test(h + ' ' + (f.form?.textContent ?? '').slice(0, 400).toLowerCase()) ? 'new-password' : 'current-password')
@@ -861,7 +862,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const multi = prose.map((p) => ({ ...p, lines: Math.round(p.r.height / lineHeight(p.s)) })).filter((p) => p.lines >= 2);
     const total = multi.reduce((t, p) => t + p.chars, 0);
     if (total < 300) return null;
-    const bad = multi.filter((p) => p.chars / p.lines > 90);
+    const bad = multi.filter((p) => p.chars / p.lines > 80);
     return { value: bad.reduce((t, p) => t + p.chars, 0) / total, n: total, evidence: top(bad).map((p) => `${say(p.el)} about ${Math.round(p.chars / p.lines)} characters a line. Use max-width: 70ch`) };
   });
 

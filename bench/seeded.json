@@ -304,7 +304,7 @@
    "rules": [
     "h3.autoplay-sound"
    ],
-   "fixed": "const v=document.querySelector('video'); return !!v && (!v.hasAttribute('autoplay') || v.muted || v.hasAttribute('muted')) && v.hasAttribute('controls');"
+   "fixed": "const v=document.querySelector('video'); if (!v || (v.hasAttribute('autoplay') && !v.muted && !v.hasAttribute('muted'))) return false; if (v.hasAttribute('controls')) return true; return [...document.querySelectorAll('button,[role=button]')].some(b=>vis(b)&&(b.getAttribute('aria-controls')===v.id&&v.id || /play|pause/i.test(b.textContent+(b.getAttribute('aria-label')||''))));"
   },
   {
    "id": "link-text",

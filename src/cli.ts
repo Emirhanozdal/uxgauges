@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { audit } from './audit';
+import { parseHeaders, readSession, type Session } from './session';
 import { medianReport, toMarkdown, type Report } from './report';
 import { CATALOG_VERSION } from './catalog';
 import { applyIgnores, ciSummary, diff, gate, githubAnnotations, toSarif, type CiConfig } from './ci';
@@ -70,7 +71,7 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary'];
+const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -111,6 +112,13 @@ Report
   --runs <n>             judged runs, default 5
   --judge-audit          also check judged answers reworded, with padded evidence and with a second model
 
+Signed-in pages (every page the audit opens carries the session; nothing is stored by uxgauges)
+  --session <file>       cookies and local storage: a Playwright storageState file, or a JSON array of cookies
+  --login <script.mjs>   run once before measuring: its default export async (page, url) signs in, reading
+                         credentials from the environment; the cookies it leaves are then used throughout
+  --save-session <file>  with --login: write the session it made, to reuse with --session
+  --header 'Name: value' send with every request, for example an Authorization header (repeatable)
+
 Continuous integration (measured rules only; judged answers are never gated)
   --fail-on <mode>       fail (default when gating): exit 2 if a rule fails; warn: if a rule fails or warns;
                          new: if a rule is worse than in the baseline; none
@@ -135,9 +143,13 @@ try {
   if (cfg.failUnder !== undefined && !Number.isFinite(cfg.failUnder)) throw new Error('--fail-under needs a number from 0 to 100');
   const baseline = opt('--baseline') ? readJson<Report>(opt('--baseline')!, 'baseline report') : undefined;
 
+  const headers = parseHeaders(args.filter((_, i) => args[i - 1] === '--header'));
+  let session: Session | undefined = opt('--session') ? readSession(opt('--session')!) : undefined;
+  if (Object.keys(headers).length) session = { ...session, headers };
+  if (opt('--save-session') && !opt('--login')) throw new Error('--save-session needs --login.');
   const repeat = Math.max(1, Math.min(9, Number(opt('--repeat')) || 1));
   const fast = flag('--fast');
-  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
+  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, login: opt('--login'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
   // Repeats run one after another, so a site is not hit by several loads at once; judged questions are asked once.
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));

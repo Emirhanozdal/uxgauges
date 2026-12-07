@@ -1,0 +1,94 @@
+// Signed-in measurement: every browser context the audit opens (the measurement, the probes, the other pages) starts
+// with the same cookies, local storage and request headers, so pages behind a sign-in are measured as a signed-in
+// visitor sees them. The session comes from a Playwright storage-state file, from a login script run once, or from
+// headers. Credentials stay in the user's own files and environment; uxgauges never stores or prints them.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { Browser, BrowserContext, CookieData, Page } from 'puppeteer-core';
+
+export interface Session {
+  cookies?: CookieData[];
+  /** Local storage per origin, as Playwright's storageState writes it. */
+  origins?: { origin: string; localStorage: { name: string; value: string }[] }[];
+  /** Sent with every request, for example Authorization. */
+  headers?: Record<string, string>;
+}
+
+/** A login script's default export: sign in on `page` (already open at `url`), using credentials from the environment. */
+export type LoginScript = (page: Page, url: string) => Promise<void>;
+
+const sessions = new WeakMap<Browser, Session>();
+
+/** Use `session` for every context opened on `browser` through newContext. */
+export function useSession(browser: Browser, session: Session | undefined): void {
+  if (session) sessions.set(browser, session);
+}
+export const hasSession = (browser: Browser) => sessions.has(browser);
+
+/** A fresh browser context carrying the browser's session, if any. */
+export async function newContext(browser: Browser): Promise<BrowserContext> {
+  const context = await browser.createBrowserContext();
+  const s = sessions.get(browser);
+  if (!s) return context;
+  if (s.cookies?.length) await context.setCookie(...s.cookies);
+  const plain = context.newPage.bind(context);
+  context.newPage = async (...a: Parameters<BrowserContext['newPage']>) => {
+    const page = await plain(...a);
+    if (s.headers && Object.keys(s.headers).length) await page.setExtraHTTPHeaders(s.headers);
+    if (s.origins?.length) await page.evaluateOnNewDocument((origins: NonNullable<Session['origins']>) => {
+      const o = origins.find((x) => x.origin === location.origin);
+      if (o) try { for (const { name, value } of o.localStorage) if (localStorage.getItem(name) === null) localStorage.setItem(name, value); } catch { /* storage blocked */ }
+    }, s.origins);
+    return page;
+  };
+  return context;
+}
+
+/** Playwright's storageState format (also what `uxgauges --login ... --save-session` writes). Expiry -1 means a session cookie. */
+export function readSession(file: string): Session {
+  const raw = JSON.parse(readFileSync(file, 'utf8')) as { cookies?: (CookieData & { expires?: number })[]; origins?: Session['origins'] } | CookieData[];
+  const list = Array.isArray(raw) ? raw : raw.cookies ?? [];
+  const cookies = list.map((c) => {
+    const x: CookieData & { expires?: number } = { ...c };
+    if (x.expires === -1 || x.expires === undefined) delete x.expires;
+    return x;
+  });
+  return { cookies, origins: Array.isArray(raw) ? [] : raw.origins ?? [] };
+}
+
+/** `Name: value` pairs from the command line. */
+export function parseHeaders(lines: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of lines) {
+    const i = l.indexOf(':');
+    if (i < 1) throw new Error(`--header expects "Name: value", got "${l}"`);
+    out[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+  }
+  return out;
+}
+
+/** Run a login script once in a clean context and keep the cookies and local storage it leaves behind. */
+export async function login(browser: Browser, script: string, url: string, base: Session = {}): Promise<Session> {
+  const mod = (await import(pathToFileURL(resolve(script)).href)) as { default?: LoginScript };
+  if (typeof mod.default !== 'function') throw new Error(`${script} must export a default async function (page, url) that signs in.`);
+  const context = await browser.createBrowserContext();
+  try {
+    if (base.cookies?.length) await context.setCookie(...base.cookies);
+    const page = await context.newPage();
+    if (base.headers) await page.setExtraHTTPHeaders(base.headers);
+    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+    await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+    await mod.default(page, url);
+    await page.waitForNetworkIdle({ idleTime: 500, timeout: 15000 }).catch(() => {});
+    const cookies = (await context.cookies()) as CookieData[];
+    // Local storage of every origin the script ended on or passed through is only readable where the page is now.
+    const here = await page.evaluate(() => ({ origin: location.origin, localStorage: Object.keys(localStorage).map((name) => ({ name, value: localStorage.getItem(name) ?? '' })) })).catch(() => null);
+    return { ...base, cookies, origins: here && here.localStorage.length ? [here] : base.origins ?? [] };
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
+/** In the page: a sign-in form is showing (a visible password field), the sign that a session did not hold. */
+export const SIGN_IN_SHOWN = `(() => Array.from(document.querySelectorAll('input[type=password]')).some((i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; }))()`;

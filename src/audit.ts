@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
+import { hasSession, login, newContext, SIGN_IN_SHOWN, useSession, type Session } from './session';
 import type { Measurement } from './measure';
 import { buildReport, type Report } from './report';
 import { runProbes } from './probes';
@@ -59,6 +60,12 @@ export interface AuditOptions {
   pages?: boolean;
   /** Measure the screenshot clutter metrics (contour density, colourfulness, feature congestion, subband entropy). About 2.5 s at desktop size. Default true. */
   pixels?: boolean;
+  /** Measure signed in: cookies, local storage and headers given to every page the audit opens. */
+  session?: Session;
+  /** A script whose default export signs in (page, url); run once before measuring, its cookies then used throughout. */
+  login?: string;
+  /** Called with the session a login script made, for example to save it. */
+  onSession?: (session: Session) => void;
 }
 
 const VIEWPORTS = {
@@ -68,7 +75,7 @@ const VIEWPORTS = {
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
 async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number, pixels = true): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null }> {
-  const context = await browser.createBrowserContext();
+  const context = await newContext(browser);
   try {
     const page: Page = await context.newPage();
     await page.setViewport(VIEWPORTS[at]);
@@ -88,6 +95,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     await new Promise((r) => setTimeout(r, settle));
     if (cdp) { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); }
     if (/^(chrome-error:|about:blank)/.test(page.url())) throw new Error(`Could not load ${url}`);
+    if (hasSession(browser) && page.url().split('#')[0] !== url.split('#')[0] && (await page.evaluate(SIGN_IN_SHOWN))) throw new Error(`The session did not hold: ${url} went to ${page.url()}, which asks to sign in. Renew the session file or check the login script.`);
     const why = (await page.evaluate(BLOCKED)) as string;
     if (why || (res && [401, 403, 429, 503].includes(res.status()))) throw new BlockedError(url, why || `the site answered ${res!.status()}`);
     await page.evaluate(axeScript());
@@ -148,6 +156,9 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
   if (!opts.browser && !executablePath) throw new Error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.');
   const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: LAUNCH_ARGS }));
   try {
+    const session = opts.login ? await login(browser, opts.login, url, opts.session) : opts.session;
+    if (opts.login && session) opts.onSession?.(session);
+    useSession(browser, session);
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle, opts.pixels !== false)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
@@ -185,6 +196,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
       desk.ratings = j.ratings;
       desk.notes = [...(desk.notes ?? []), ...j.notes];
     }
+    if (session) desk.notes = [...(desk.notes ?? []), 'Measured signed in: every page the audit opened carried the given session.'];
     return buildReport(measured);
   } finally {
     if (!opts.browser) await browser.close();

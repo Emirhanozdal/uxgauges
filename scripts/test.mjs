@@ -1,7 +1,9 @@
 // Unit checks for scoring and pixel metrics, then fixture pages with known faults through the real browser path.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -253,7 +255,7 @@ try {
   // agents: init writes the skill and hook; check reports what an edit made worse
   {
     const { init, check: quickCheck } = await import('../dist/index.mjs');
-    const { mkdtempSync, rmSync } = await import('node:fs');
+
     const dir = mkdtempSync(`${process.env.TMPDIR || '/tmp/'}lbx-init-`);
     writeFileSync(`${dir}/AGENTS.md`, '# Project rules\n\nUse pnpm.\n');
     const r = init({ cwd: dir, url: 'http://localhost:5173' });
@@ -355,6 +357,39 @@ try {
     hostile.close();
     const leaked = seen.filter((x) => /mutate|WEBSOCKET/i.test(x));
     check('guard: nothing a hostile page tries reaches the server', () => assert.deepEqual(leaked, []));
+  }
+  {
+    // signed-in pages: a login script signs in once, every page the audit opens carries the session, a GET link that
+    // signs out is never followed, and a session that no longer holds is reported instead of measuring the sign-in page
+    const hits = { app: 0, appSigned: 0, logout: 0, api: 0 };
+    const page = (title, body) => `<!doctype html><html lang="en"><head><title>${title}</title></head><body><header><nav><a href="/app">Home</a> <a href="/app/reports">Reports</a> <a href="/app/team">Team</a> <a href="/logout">Log out</a></nav></header><main><h1>${title}</h1>${body}</main></body></html>`;
+    const app = createServer((req, res) => {
+      const signed = /(^|;\s*)sid=ok/.test(req.headers.cookie ?? '');
+      const u = new URL(req.url, 'http://x');
+      if (u.pathname === '/logout') { hits.logout++; res.writeHead(302, { location: '/login', 'set-cookie': 'sid=; Max-Age=0' }); return res.end(); }
+      if (u.pathname === '/login' && req.method === 'POST') { res.writeHead(302, { location: '/app', 'set-cookie': 'sid=ok; Path=/; HttpOnly' }); return res.end(); }
+      if (u.pathname === '/login') { res.setHeader('content-type', 'text/html'); return res.end('<!doctype html><html lang="en"><title>Sign in</title><form method="post" action="/login"><label>Email <input name="e" type="email"></label><label>Password <input name="p" type="password"></label><button>Sign in</button></form></html>'); }
+      if (u.pathname === '/api-app') { hits.api++; if (req.headers.authorization !== 'Bearer t0k') { res.writeHead(401); return res.end(); } res.setHeader('content-type', 'text/html'); return res.end(page('Token dashboard', '<p>Signed in by header.</p>')); }
+      if (u.pathname.startsWith('/app')) { hits.app++; if (!signed) { res.writeHead(302, { location: '/login' }); return res.end(); } hits.appSigned++; res.setHeader('content-type', 'text/html'); return res.end(page('Dashboard', '<p>Signed in.</p><form><label>Note <input name="n" required></label><button>Save</button></form>')); }
+      res.writeHead(404); res.end();
+    });
+    await new Promise((r) => app.listen(0, '127.0.0.1', r));
+    const root = `http://127.0.0.1:${app.address().port}`;
+    const dir = mkdtempSync(join(tmpdir(), 'uxg-login-'));
+    const script = join(dir, 'login.mjs');
+    writeFileSync(script, `export default async (page) => { await page.goto(new URL('/login', page.url()).href); await page.type('input[name=e]', 'a@b.c'); await page.type('input[name=p]', process.env.UXG_TEST_PW); await Promise.all([page.waitForNavigation(), page.click('button')]); };`);
+    process.env.UXG_TEST_PW = 'x';
+    let made = null;
+    const r = await audit(`${root}/app`, { settle: 200, mobile: true, login: script, onSession: (s) => { made = s; hits.app = hits.appSigned = 0; } });
+    check('session: the login script signs in and the app page is measured, not the sign-in page', () => { assert.ok(made?.cookies?.some((c) => c.name === 'sid'), JSON.stringify(made)); assert.ok(r.notes?.some((n) => /signed in/i.test(n)) || JSON.stringify(r).includes('Measured signed in')); });
+    check('session: every visit to the app carried the session', () => assert.equal(hits.app, hits.appSigned, JSON.stringify(hits)));
+    check('session: the "Log out" link in the navigation was never followed', () => assert.equal(hits.logout, 0));
+    const stale = await audit(`${root}/app`, { settle: 200, mobile: false, probes: false, pages: false, session: { cookies: [{ name: 'sid', value: 'old', domain: '127.0.0.1', path: '/' }] } }).then(() => '', (e) => e.message);
+    check('session: a session that no longer holds is reported, not measured', () => assert.match(stale, /did not hold/));
+    const byHeader = await audit(`${root}/api-app`, { settle: 200, mobile: false, probes: false, pages: false, session: { headers: { Authorization: 'Bearer t0k' } } }).then(() => 'ok', (e) => e.message);
+    check('session: a header session reaches a page that needs it', () => assert.equal(byHeader, 'ok'));
+    app.close();
+    rmSync(dir, { recursive: true, force: true });
   }
   check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
 } finally { server.close(); }

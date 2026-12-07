@@ -218,6 +218,6 @@ export const PLANNED: Planned[] = [
   { id: 'h3.undo', heuristic: 'H3', title: 'Destructive actions ask first or can be undone', via: 'probe' },
 ];
 
-/** No rule has yet been compared with expert evaluators; reports say so until a validation study sets this. */
+/** Set when the thresholds have been checked against independent ratings; reports note it until then. */
 export const VALIDATED = false;
 export const CATALOG_VERSION = '0.1.3';

@@ -46,6 +46,24 @@ Measure the main branch, keep its JSON report, and compare pull requests against
 With `fail-on: new` only rules that got worse fail the job; a page that was already imperfect does not block every
 pull request. The summary lists what got worse and what got better.
 
+### Pages behind a sign-in
+
+Give the login script its credentials from repository secrets, as environment variables on the step:
+
+```yaml
+      - uses: Emirhanozdal/uxgauges@v0
+        env:
+          APP_EMAIL: ${{ secrets.UX_TEST_EMAIL }}
+          APP_PASSWORD: ${{ secrets.UX_TEST_PASSWORD }}
+        with:
+          url: https://preview-${{ github.event.number }}.example.com/dashboard
+          login: .github/ux-login.mjs
+```
+
+Or pass a token: `header: "Authorization: Bearer ${{ secrets.UX_TEST_TOKEN }}"`. Use a test account: the probes press
+keys and submit forms with invalid input on its pages, with every write blocked, and the audit visits pages linked
+from the navigation, never ones that sign out.
+
 ## Source scan on pull requests
 
 `uxgauges scan` reads HTML, JSX/TSX, Vue, Svelte, Astro and CSS files without a browser and reports the rules that
@@ -73,6 +91,9 @@ at run time. Use it next to the measurement, not instead of it.
 | `--fail-on new` | `fail-on: new` | Only rules worse than in `--baseline` |
 | `--fail-under 80` | `fail-under: 80` | When a heuristic scores below 80, ignored rules left out |
 | `--baseline file` | `baseline:` | Show changes against an earlier report |
+| `--login script.mjs` | `login:` | Sign in once with the script, then measure signed in |
+| `--session file` | `session:` | Measure with saved cookies and local storage |
+| `--header 'Name: value'` | `header:` | Send a header with every request |
 | `--sarif file` | (always written) | SARIF 2.1.0; locations are the page address and the elements behind each finding |
 | `--github` | (always on) | Annotations, and the job summary |
 | `--summary file` | (always written) | The summary as Markdown, for a pull request comment |

@@ -19,6 +19,15 @@ inputs:
   config:
     description: Path to the config with ignore entries. .uxgauges.json is read when present.
     default: ''
+  login:
+    description: Path to a login script (default export async (page, url) that signs in, reading credentials from env) for pages behind a sign-in. Pass the credentials as env on this step from secrets.
+    default: ''
+  session:
+    description: Path to a session file (Playwright storageState or a JSON array of cookies) for pages behind a sign-in.
+    default: ''
+  header:
+    description: "One request header sent with every request, as 'Name: value', for example 'Authorization: Bearer ...' from a secret."
+    default: ''
   args:
     description: Further CLI options, for example --desktop-only or --no-probes.
     default: ''
@@ -43,6 +52,9 @@ runs:
         LBX_FAIL_UNDER: ${{ inputs.fail-under }}
         LBX_BASELINE: ${{ inputs.baseline }}
         LBX_CONFIG: ${{ inputs.config }}
+        LBX_LOGIN: ${{ inputs.login }}
+        LBX_SESSION: ${{ inputs.session }}
+        LBX_HEADER: ${{ inputs.header }}
         LBX_ARGS: ${{ inputs.args }}
         LBX_VERSION: ${{ inputs.version }}
       run: |
@@ -53,6 +65,9 @@ runs:
         [ -n "$LBX_FAIL_UNDER" ] && opts+=(--fail-under "$LBX_FAIL_UNDER")
         [ -n "$LBX_BASELINE" ] && opts+=(--baseline "$LBX_BASELINE")
         [ -n "$LBX_CONFIG" ] && opts+=(--config "$LBX_CONFIG")
+        [ -n "$LBX_LOGIN" ] && opts+=(--login "$LBX_LOGIN")
+        [ -n "$LBX_SESSION" ] && opts+=(--session "$LBX_SESSION")
+        [ -n "$LBX_HEADER" ] && opts+=(--header "$LBX_HEADER")
         # shellcheck disable=SC2086
         npx -y "uxgauges@$LBX_VERSION" "$LBX_URL" "${opts[@]}" $LBX_ARGS
         code=$?

@@ -2,6 +2,7 @@
 // repeats in the same relative order and the logo stays in place (WCAG 2.2 SC 3.2.3 Consistent Navigation). These are
 // ordinary visits, like the measurement itself: GET requests, nothing clicked or typed.
 import type { Browser } from 'puppeteer-core';
+import { newContext } from './session';
 import type { Raw } from './measure';
 import { dangerous } from './probes';
 
@@ -42,7 +43,7 @@ export async function crossPages(browser: Browser, home: NavSignature, settle: n
   }
   if (!targets.length) return null;
   const visit = async (u: string): Promise<NavSignature | string> => {
-    const context = await browser.createBrowserContext();
+    const context = await newContext(browser);
     try {
       const page = await context.newPage();
       await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });

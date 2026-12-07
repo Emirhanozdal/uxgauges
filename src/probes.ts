@@ -9,11 +9,12 @@
 //   - controls whose name suggests deleting, paying, ordering, subscribing, signing out and similar are not clicked;
 //   - each probe runs in a fresh browser context, closed afterwards; alerts and prompts are dismissed.
 import type { Browser, ElementHandle, Page } from 'puppeteer-core';
+import { newContext } from './session';
 import type { Measured, Raw } from './measure';
 
 /** A second layer only: the network guard is what keeps a probe harmless. Matched against lower-cased text with
  * Turkish casing folded (İ → i, I → ı → i). */
-export const DANGER = /delete|remove|erase|\bsil\b|silin|kaldır|\bpay\b|payment|paypal|stripe|klarna|ödeme|öde\b|\bbuy\b|satın|\border\b|sipariş|checkout|purchase|transfer|withdraw|donate|bağış|subscribe|abone|unsubscribe|cancel|iptal|vazgeç|log ?out|sign ?out|sign ?up|register|kayıt ol|üye ol|çıkış|oturumu kapat|deactivate|close account|hesab|reset|sıfırla|publish|yayınla|send|gönder|submit|confirm|onayla|approve|accept|kabul|book|rezerv|add to (cart|bag|basket)|sepete ekle|apply|başvur|follow|takip et|vote|oy ver|\blike\b|beğen|bid\b|teklif|revoke|disconnect|bağlantıyı kes/;
+export const DANGER = /delete|remove|erase|\bsil\b|silin|kaldır|\bpay\b|payment|paypal|stripe|klarna|ödeme|öde\b|\bbuy\b|satın|\border\b|sipariş|checkout|purchase|transfer|withdraw|donate|bağış|subscribe|abone|unsubscribe|cancel|iptal|vazgeç|log[ _-]?out|log[ _-]?off|sign[ _-]?out|cikis|sign ?up|register|kayıt ol|üye ol|çıkış|oturumu kapat|deactivate|close account|hesab|reset|sıfırla|publish|yayınla|send|gönder|submit|confirm|onayla|approve|accept|kabul|book|rezerv|add to (cart|bag|basket)|sepete ekle|apply|başvur|follow|takip et|vote|oy ver|\blike\b|beğen|bid\b|teklif|revoke|disconnect|bağlantıyı kes/;
 /** For forms the bar is lower: submitting is the point, and the network is already cut off. Only forms that delete,
  * pay, order, transfer or close something are left alone. */
 export const FORM_DANGER = /delete|remove|erase|\bsil\b|silin|kaldır|\bpay\b|payment|paypal|stripe|klarna|ödeme|öde\b|\bbuy\b|satın|\border\b|sipariş|checkout|purchase|transfer|withdraw|donate|bağış|unsubscribe|deactivate|close account|hesab(ı|i) kapat|reset|sıfırla|publish|yayınla|revoke|bid\b|teklif/;
@@ -69,7 +70,7 @@ interface Guarded { page: Page; close: () => Promise<void>; blocked: string[]; l
 
 /** Open the page in a throwaway context, guarded from the first request and cut off from the network once loaded. */
 async function guarded(browser: Browser, url: string, settle: number, sink: string[], hold = 0): Promise<Guarded> {
-  const context = await browser.createBrowserContext();
+  const context = await newContext(browser);
   const blocked: string[] = [];
   const tried: Guarded['tried'] = [];
   const close = () => context.close().catch(() => {});

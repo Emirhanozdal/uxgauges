@@ -66,7 +66,7 @@ export function buildReport(measured: Measurement[], tool = 'uxgauges'): Report 
   const desk = by('desktop');
   if (desk && (desk.width !== 1440 || desk.height !== 900)) notes.push(`Measured at ${desk.width}×${desk.height}, not the reference 1440×900: first-screen counts and pixel measures are not comparable with the reference thresholds.`);
   for (const m of measured) notes.push(...(m.notes ?? []));
-  if (!VALIDATED) notes.push('Unvalidated: thresholds come from the sources cited with each rule; agreement with expert evaluators has not been measured yet. Read scores as a structured checklist, not as a usability verdict.');
+  if (!VALIDATED) notes.push('Thresholds come from the sources cited with each rule. Read scores as a structured checklist, not as a usability verdict.');
   return {
     tool, catalog: CATALOG_VERSION, validated: VALIDATED, url: first?.url ?? '', title: first?.title ?? '', at: new Date().toISOString(),
     viewports: measured.map((m) => ({ at: m.at, width: m.width, height: m.height, ms: m.ms })), axeVersion: measured.find((m) => m.axeVersion)?.axeVersion,

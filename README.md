@@ -40,6 +40,33 @@ set. The hook measures desktop only and skips the screenshot clutter metrics, ab
 by the same agent with and without the tool and scored by `node bench/score.mjs`. The first run and what it found in
 the tool are in `docs/agent-bench.md`.
 
+## Pages behind a sign-in
+
+Dashboards, settings and checkout steps are measured signed in. Every page the audit opens (both widths, each probe
+copy, the other pages it visits) carries the same session; links that sign out are never followed.
+
+```sh
+npx -y uxgauges https://app.example.com/dashboard --login login.mjs --save-session session.json
+npx -y uxgauges https://app.example.com/settings --session session.json
+npx -y uxgauges https://api-backed.example.com/ --header "Authorization: Bearer $TOKEN"
+```
+
+A login script signs in on the page it is given and reads credentials from the environment:
+
+```js
+// login.mjs
+export default async (page) => {
+  await page.goto('https://app.example.com/login');
+  await page.type('#email', process.env.APP_EMAIL);
+  await page.type('#password', process.env.APP_PASSWORD);
+  await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+};
+```
+
+`--session` also takes a Playwright `storageState` file or a JSON array of cookies. If the session has expired and the
+page sends the visitor to a sign-in form, the audit stops and says so rather than measuring the sign-in form. Keep
+session files out of version control.
+
 ## In continuous integration
 
 ```sh
@@ -117,7 +144,7 @@ The page is measured at 1440×900 and at 390×844.
   repeatable checklist, not a usability verdict.
 - Some sites show automated browsers a bot check instead of the page. The audit recognises this and declines to measure
   rather than describing the wall; measure such pages from a browser where they load.
-- The page is read once, signed out, at first load. Cookie notices and popups are measured as a first-time visitor sees them.
+- The page is read once, at first load (signed in only when a session is given). Cookie notices and popups are measured as a first-time visitor sees them.
 - Some rules read English and Turkish wording, with partial German, French and Spanish coverage (help links, generic
   link text, required-field markers).
 

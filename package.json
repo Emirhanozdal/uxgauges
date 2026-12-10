@@ -13,7 +13,17 @@
     "design-review",
     "mcp",
     "ci",
-    "sarif"
+    "sarif",
+    "ux-audit",
+    "usability-testing",
+    "a11y",
+    "web-accessibility",
+    "claude-code",
+    "coding-agent",
+    "dark-patterns",
+    "github-action",
+    "cli",
+    "puppeteer"
   ],
   "homepage": "https://github.com/Emirhanozdal/uxgauges#readme",
   "repository": {

@@ -18,6 +18,9 @@ The page above is one of the eight in `bench/`; the agent's edited copy and how 
 
 Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not found).
 
+The same measurements run in the browser, on the tab you have open, in the
+[Layerbench extension](https://chromewebstore.google.com/detail/hniehiihcddbbeiehahcedmpbmhcfaan) (UX tab).
+
 Options: `--json`, `--out file`, `--fast` (desktop only, no probes or other pages: a few seconds), `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
 other pages of the site), `--judge` (answer the
 judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API

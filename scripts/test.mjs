@@ -393,5 +393,10 @@ try {
   }
   check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
 } finally { server.close(); }
+check('plugin: its skill is the published one, and its hook passes the exit code through', () => {
+  assert.equal(readFileSync('plugin/skills/ux-heuristics/SKILL.md', 'utf8'), readFileSync('skill/SKILL.md', 'utf8'));
+  const cmd = JSON.parse(readFileSync('plugin/hooks/hooks.json', 'utf8')).hooks.PostToolUse[0].hooks[0].command;
+  assert.ok(/uxgauges check --hook/.test(cmd) && !/\|\|\s*true/.test(cmd), cmd);
+});
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

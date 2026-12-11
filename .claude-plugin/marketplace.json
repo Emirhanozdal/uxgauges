@@ -1,0 +1,14 @@
+{
+  "name": "uxgauges",
+  "owner": {
+    "name": "Emirhan Özdal"
+  },
+  "description": "uxgauges: usability measurement for coding agents.",
+  "plugins": [
+    {
+      "name": "uxgauges",
+      "source": "./plugin",
+      "description": "Measures the page you are building against Nielsen's usability heuristics after each UI edit and tells Claude which rules got worse, with the fix."
+    }
+  ]
+}

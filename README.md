@@ -40,6 +40,16 @@ agents that read `AGENTS.md`; registers the MCP server (`uxgauges mcp`: `ux_audi
 of a UI file and tells the agent which measured rules the edit made worse, with fixes. `--plan file` writes the failing
 rules as ordered tasks for an agent to work through and verify with `uxgauges check`.
 
+In Claude Code the same skill, MCP server and hook also come as a plugin:
+
+```
+/plugin marketplace add Emirhanozdal/uxgauges
+/plugin install uxgauges@uxgauges
+```
+
+The plugin's hook measures only in projects with a `.uxgauges.json` naming the dev server, for example
+`{"url": "http://localhost:3000"}`.
+
 Where the right value can be computed, a finding carries it: the nearest text colour in the same hue that meets the
 contrast ratio (`#999999 on #ffffff is 2.84:1, needs 4.5:1. Use color: #767676`), the autofill token a field's name
 and label point to (`Use autocomplete="given-name"`), the input type, and the font size, line height or measure to

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && { [ ! -f .uxgauges.json ] || npx -y uxgauges check --hook; }",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}

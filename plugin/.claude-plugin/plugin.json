@@ -1,0 +1,17 @@
+{
+  "name": "uxgauges",
+  "description": "Usability measurement for the page you are building: a skill, an MCP server (ux_audit, ux_check, ux_fix_plan, ux_rules) and a post-edit hook that reports rules an edit made worse.",
+  "author": {
+    "name": "Emirhan Özdal"
+  },
+  "homepage": "https://github.com/Emirhanozdal/uxgauges",
+  "repository": "https://github.com/Emirhanozdal/uxgauges",
+  "license": "MIT",
+  "keywords": [
+    "ux",
+    "usability",
+    "accessibility",
+    "wcag",
+    "heuristics"
+  ]
+}

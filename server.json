@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Emirhanozdal/uxgauges",
+  "title": "uxgauges",
+  "description": "Measures a web page against Nielsen's usability heuristics, with cited thresholds and fixes.",
+  "repository": {
+    "url": "https://github.com/Emirhanozdal/uxgauges",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Emirhanozdal/uxgauges",
+  "version": "0.1.6",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "uxgauges",
+      "version": "0.1.6",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "CHROME_PATH",
+          "description": "Path to Chrome or Chromium, if it is not found on its own",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

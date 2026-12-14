@@ -1,0 +1,9 @@
+{
+  "government": ["https://www.gov.uk/", "https://www.usa.gov/", "https://www.canada.ca/en.html", "https://www.nhs.uk/", "https://www.irs.gov/", "https://european-union.europa.eu/index_en", "https://www.australia.gov.au/", "https://www.gov.ie/en/"],
+  "news": ["https://www.bbc.com/news", "https://www.theguardian.com/international", "https://www.npr.org/", "https://apnews.com/", "https://www.aljazeera.com/", "https://www.lemonde.fr/", "https://edition.cnn.com/", "https://www.reuters.com/"],
+  "ecommerce": ["https://www.ikea.com/us/en/", "https://www.allbirds.com/", "https://www.patagonia.com/home/", "https://www.uniqlo.com/us/en/", "https://www.lego.com/en-us", "https://www.warbyparker.com/", "https://www.decathlon.com/", "https://www.etsy.com/"],
+  "saas": ["https://stripe.com/", "https://www.notion.com/", "https://linear.app/", "https://slack.com/", "https://www.figma.com/", "https://vercel.com/", "https://www.atlassian.com/", "https://www.dropbox.com/"],
+  "docs": ["https://developer.mozilla.org/en-US/docs/Web/HTML", "https://docs.python.org/3/tutorial/index.html", "https://react.dev/learn", "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs", "https://kubernetes.io/docs/home/", "https://go.dev/doc/", "https://docs.github.com/en", "https://tailwindcss.com/docs/installation"],
+  "blog": ["https://overreacted.io/", "https://jvns.ca/", "https://paulgraham.com/articles.html", "https://blog.cloudflare.com/", "https://martinfowler.com/", "https://danluu.com/", "https://www.smashingmagazine.com/articles/", "https://simonwillison.net/"],
+  "form": ["https://github.com/signup", "https://gitlab.com/users/sign_up", "https://www.dropbox.com/register", "https://airtable.com/signup", "https://zoom.us/signup", "https://discord.com/register", "https://stripe.com/contact/sales", "https://wordpress.com/start/"]
+}

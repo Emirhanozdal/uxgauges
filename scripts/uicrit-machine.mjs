@@ -31,15 +31,16 @@ function nodes(json) {
 }
 
 const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-// Runs in the page. For each text box: background is the most common colour (5 bits per channel). The text colour is,
-// among colours covering at least 3% of the box, the one with the highest contrast against the background: glyph
-// cores are the extreme colour and anti-aliased edges sit between, so taking the most common non-background colour
-// would read edges as text and under-state contrast. When the two most common colours cover less than 60% of the box
-// the text is taken to sit on an image and is left out, as l.contrast leaves out what axe-core cannot decide.
-// Both rules were fixed before the full data was read; neither was tuned on the human labels. Returns [bg, fg] or null.
-const PAGE_COLOURS = async (src, boxes) => {
+// Runs in the page. For each text box: background is the most common colour (5 bits per channel). Text colour: of the
+// pixels that differ from the background, the 10% farthest from it in luminance, averaged; glyph cores are the extreme
+// pixels and anti-aliased edges sit between, and in a wide box the cores can cover under 1% of it, so a coverage bar
+// would pick edge shades. When pixels near the background colour cover under half the box the text is taken to sit on an image
+// and left out, as l.contrast leaves out what axe-core cannot decide. Version 1 (a 3% coverage bar for the text colour,
+// a 60% two-colour rule for images) read 31 of 32 passing synthetic boxes as failing and was replaced after the check in
+// scripts/contrast-reader-check.mjs; neither version was tuned on the human labels. Returns [bg, fg], 'image' or null.
+export const PAGE_COLOURS = async (src, boxes) => {
   const im = new Image(); im.src = src; await im.decode();
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0);
@@ -53,14 +54,24 @@ const PAGE_COLOURS = async (src, boxes) => {
       bins.set(key, (bins.get(key) ?? 0) + 1);
     }
     if (bins.size < 2) return null;
-    const sorted = [...bins].sort((a, b) => b[1] - a[1]);
-    const total = sorted.reduce((t, [, n]) => t + n, 0), bg = rgb(sorted[0][0]);
-    if ((sorted[0][1] + sorted[1][1]) / total < 0.6) return 'image';
-    const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    let best = null;
-    for (const [k, n] of sorted.slice(1)) { if (n / total < 0.03) continue; const c = rgb(k); if (!best || con(bg, c) > con(bg, best)) best = c; }
-    return best ? [bg, best] : null;
+    const sorted = [...bins].sort((p, q) => q[1] - p[1]);
+    const total = sorted.reduce((t, [, n]) => t + n, 0), bgKey = sorted[0][0], bg = rgb(bgKey);
+    const L = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const lb = L(...bg);
+    const px = [];
+    let near = 0;
+    for (let y = Math.max(0, Math.round(y1)); y < Math.min(H, Math.round(y2)); y++) for (let x = Math.max(0, Math.round(x1)); x < Math.min(W, Math.round(x2)); x++) {
+      const i = (y * W + x) * 4; const dl = Math.abs(L(d[i], d[i + 1], d[i + 2]) - lb);
+      if (dl > 12) px.push([dl, d[i], d[i + 1], d[i + 2]]); else near++;
+    }
+    // Background share counts every pixel within 12 luminance levels of the background colour, since JPEG noise splits
+    // one flat colour over neighbouring bins.
+    if (near / total < 0.5) return 'image';
+    if (px.length < 4) return null;
+    px.sort((p, q) => q[0] - p[0]);
+    const top = px.slice(0, Math.max(2, Math.floor(px.length * 0.1)));
+    const fg = [1, 2, 3].map((k) => Math.round(top.reduce((t, p) => t + p[k], 0) / top.length));
+    return [bg, fg];
   });
   return { w: W, h: H, out };
 };

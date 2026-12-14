@@ -1133,6 +1133,21 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       if (el.matches(ROLE_CONTROL)) { ok++; continue; }
       if (css(el).cursor !== 'pointer' || (el.parentElement && css(el.parentElement).cursor === 'pointer')) continue;
       if (el.closest(ROLE_CONTROL) || el.querySelector(ROLE_CONTROL) || el.matches('label, iframe, video, audio')) continue;
+      // Only what receives the click counts: when a real control lies on top at the element's centre (a card's link
+      // stretched over its picture), the click reaches that control and the agent sees it.
+      // Off screen, elementFromPoint cannot tell, so look for a control within six levels up whose box covers the centre.
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight) {
+        const hit = document.elementFromPoint(cx, cy);
+        if (hit && !el.contains(hit) && hit !== el && hit.closest(ROLE_CONTROL)) continue;
+      } else {
+        let covered = false;
+        for (let up = el.parentElement, i = 0; up && i < 6 && !covered; up = up.parentElement, i++) {
+          covered = Array.from(up.querySelectorAll(ROLE_CONTROL)).some((c) => { if (el.contains(c)) return false; const q = c.getBoundingClientRect(); return q.left <= cx && q.right >= cx && q.top <= cy && q.bottom >= cy && q.width * q.height >= r.width * r.height * 0.5; });
+        }
+        if (covered) continue;
+      }
       bad.push(el);
     }
     if (ok + bad.length < 5) return null;

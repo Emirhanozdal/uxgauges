@@ -20,6 +20,16 @@
   <form onsubmit="return false"><input type="submit"></form>
   <!-- A clickable image outside any link: no control role. -->
   <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40" alt="Zoom" style="cursor:pointer" onclick="void 0">
+  <!-- A card whose link is stretched over its picture: the decorative overlay has a pointer, but the click reaches the link. -->
+  <article style="position:relative;width:200px;height:120px">
+    <div class="overlay" style="position:absolute;inset:0;cursor:pointer;background:#eee"></div>
+    <a href="#story" style="position:absolute;inset:0;z-index:1">Story headline</a>
+  </article>
+  <!-- The same card far below the first screen: the check cannot use elementFromPoint there. -->
+  <article style="position:relative;width:200px;height:120px;margin-top:2400px">
+    <div class="overlay-far" style="position:absolute;inset:0;cursor:pointer;background:#eee"></div>
+    <a href="#story2" style="position:absolute;inset:0;z-index:1">Second story</a>
+  </article>
   <div itemscope itemtype="https://schema.org/Event https://schema.org/Thing"><span itemprop="name">Launch</span></div>
 </main>
 </body>

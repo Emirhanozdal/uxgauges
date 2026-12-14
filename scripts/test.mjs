@@ -374,6 +374,8 @@ try {
   const ag = byId(await audit(base + 'agents.html', { settle: 200, mobile: false, probes: false, pages: false }));
   check('agents: the icon-only button has no accessible name', () => { assert.ok(ag['a.control-names'].value > 0, JSON.stringify(ag['a.control-names'])); assert.ok(ag['a.control-names'].evidence.some((e) => /^button.*no accessible name/.test(e)), JSON.stringify(ag['a.control-names'])); });
   check('agents: an unlabelled select and textarea are unnamed whatever they contain; a bare submit is named', () => { const ev = ag['a.control-names'].evidence.join(' | '); assert.ok(/select#qty/.test(ev) && /textarea#note/.test(ev), ev); assert.ok(!/input/.test(ev), ev); });
+  check('agents: a pointer overlay under a stretched card link is not counted', () => assert.ok(!ag['a.semantic-controls'].evidence.some((e) => /overlay/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
+  check('agents: the same card below the first screen is not counted either', () => assert.ok(!ag['a.semantic-controls'].evidence.some((e) => /overlay-far/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
   check('agents: a clickable image outside a link has no control role', () => assert.ok(ag['a.semantic-controls'].evidence.some((e) => /^img/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
   check('agents: the clickable div has no control role', () => assert.ok(ag['a.semantic-controls'].evidence.some((e) => /Save for later/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
   check('agents: JSON-LD and every microdata type are read', () => { const e = ag['a.structured-data'].evidence[0]; assert.ok(/Product/.test(e) && /Offer/.test(e) && /Event/.test(e) && /Thing/.test(e), e); assert.equal(ag['a.structured-data'].value, 4, e); });

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
-import { hasSession, login, newContext, SIGN_IN_SHOWN, useSession, type Session } from './session';
+import { hasSession, login, newContext, SIGN_IN_SHOWN, useColorScheme, useSession, type ColorScheme, type Session } from './session';
 import type { Measurement, Raw } from './measure';
 import { siteFiles } from './robots';
 export { robotsDisallows } from './robots';
@@ -78,6 +78,8 @@ export interface AuditOptions {
   login?: string;
   /** Called with the session a login script made, for example to save it. */
   onSession?: (session: Session) => void;
+  /** The colour scheme pages are told the visitor prefers. Default light, whatever the operating system is set to. */
+  colorScheme?: ColorScheme;
 }
 
 const VIEWPORTS = {
@@ -180,6 +182,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
   if (!opts.browser && !executablePath) throw new Error('Chrome not found. Set CHROME_PATH to a Chrome or Chromium binary.');
   const browser = opts.browser ?? (await puppeteer.launch({ executablePath, headless: true, args: LAUNCH_ARGS }));
   try {
+    useColorScheme(browser, opts.colorScheme ?? 'light');
     const session = opts.login ? await login(browser, opts.login, url, opts.session) : opts.session;
     if (opts.login && session) opts.onSession?.(session);
     useSession(browser, session);

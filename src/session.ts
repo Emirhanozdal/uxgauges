@@ -26,15 +26,27 @@ export function useSession(browser: Browser, session: Session | undefined): void
 }
 export const hasSession = (browser: Browser) => sessions.has(browser);
 
-/** A fresh browser context carrying the browser's session, if any. */
+export type ColorScheme = 'light' | 'dark';
+const schemes = new WeakMap<Browser, ColorScheme>();
+/**
+ * The colour scheme every page opened through newContext reports. Chrome otherwise takes it from the operating system,
+ * so a page with a dark theme would measure differently when the machine switches to dark mode in the evening.
+ */
+export function useColorScheme(browser: Browser, scheme: ColorScheme = 'light'): void {
+  schemes.set(browser, scheme);
+}
+
+/** A fresh browser context carrying the browser's session, if any, and its colour scheme (light unless set). */
 export async function newContext(browser: Browser): Promise<BrowserContext> {
   const context = await browser.createBrowserContext();
   const s = sessions.get(browser);
-  if (!s) return context;
-  if (s.cookies?.length) await context.setCookie(...s.cookies);
+  const scheme = schemes.get(browser) ?? 'light';
+  if (s?.cookies?.length) await context.setCookie(...s.cookies);
   const plain = context.newPage.bind(context);
   context.newPage = async (...a: Parameters<BrowserContext['newPage']>) => {
     const page = await plain(...a);
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+    if (!s) return page;
     if (s.headers && Object.keys(s.headers).length) await page.setExtraHTTPHeaders(s.headers);
     if (s.origins?.length) await page.evaluateOnNewDocument((origins: NonNullable<Session['origins']>) => {
       const o = origins.find((x) => x.origin === location.origin);

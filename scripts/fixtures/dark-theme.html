@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dark theme fixture</title>
+<style>
+  body { background: #fff; color: #111; font: 16px/1.5 system-ui, sans-serif; }
+  /* The dark theme has text that fails contrast: only measured when the page is told the visitor prefers dark. */
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #333; } }
+</style></head>
+<body><main><h1>Theme</h1><p>Paragraph text long enough to be read as body text by the contrast rule, in either theme.</p></main></body>
+</html>

@@ -71,7 +71,7 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session'];
+const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session', '--color-scheme'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -102,6 +102,7 @@ Report
   --json                 JSON instead of Markdown
   --out <file>           write the report to a file instead of stdout
   --desktop-only         skip the phone-width measurement
+  --color-scheme <s>     light (default) or dark: the colour scheme pages are told the visitor prefers
   --brief                only what to fix: failing and warning rules as ordered tasks with their elements and fixes
   --fast                 desktop only, no probes, no other pages, no screenshot clutter metrics: about 3 s
   --no-probes            skip the interaction probes
@@ -144,12 +145,13 @@ try {
   const baseline = opt('--baseline') ? readJson<Report>(opt('--baseline')!, 'baseline report') : undefined;
 
   const headers = parseHeaders(args.filter((_, i) => args[i - 1] === '--header'));
+  if (opt('--color-scheme') && !/^(light|dark)$/.test(opt('--color-scheme')!)) { console.error(`--color-scheme takes light or dark, not ${opt('--color-scheme')}`); process.exit(1); }
   let session: Session | undefined = opt('--session') ? readSession(opt('--session')!) : undefined;
   if (Object.keys(headers).length) session = { ...session, headers };
   if (opt('--save-session') && !opt('--login')) throw new Error('--save-session needs --login.');
   const repeat = Math.max(1, Math.min(9, Number(opt('--repeat')) || 1));
   const fast = flag('--fast');
-  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, login: opt('--login'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
+  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, colorScheme: opt('--color-scheme') === 'dark' ? 'dark' : 'light', login: opt('--login'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
   // Repeats run one after another, so a site is not hit by several loads at once; judged questions are asked once.
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));

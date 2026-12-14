@@ -1,0 +1,2189 @@
+{
+ "which": "pilot",
+ "runs": 20,
+ "unscored": [],
+ "main": {
+  "axe": {
+   "tasks": 9,
+   "meanWith": 0,
+   "meanWithout": 2.3333333333333335,
+   "meanDiff": -2.3333333333333335,
+   "ci": [
+    -5.888888888888889,
+    0
+   ],
+   "meanRatio": 0,
+   "lower": 2,
+   "equal": 7,
+   "higher": 0
+  },
+  "text": {
+   "tasks": 9,
+   "meanWith": 0.011220639192012577,
+   "meanWithout": 0.04164926276579714,
+   "meanDiff": -0.030428623573784563,
+   "ci": [
+    -0.06610201881491404,
+    -0.0016131330672724705
+   ],
+   "meanRatio": 0.44107969343913567,
+   "lower": 5,
+   "equal": 3,
+   "higher": 1
+  }
+ },
+ "all": {
+  "axe": {
+   "tasks": 10,
+   "meanWith": 0,
+   "meanWithout": 2.1,
+   "meanDiff": -2.1,
+   "ci": [
+    -5.3,
+    0
+   ],
+   "meanRatio": 0,
+   "lower": 2,
+   "equal": 8,
+   "higher": 0
+  },
+  "text": {
+   "tasks": 10,
+   "meanWith": 0.010098575272811319,
+   "meanWithout": 0.04512322537810631,
+   "meanDiff": -0.03502465010529499,
+   "ci": [
+    -0.06773199503589218,
+    -0.006972644029667125
+   ],
+   "meanRatio": 0.37806830866211627,
+   "lower": 6,
+   "equal": 3,
+   "higher": 1
+  }
+ },
+ "functional": {
+  "with": 0.9,
+  "without": 1
+ },
+ "cost": {
+  "with": {
+   "runs": 10,
+   "meanCost": 0.12994224999999998,
+   "meanSeconds": 63.9624,
+   "meanOutputTokens": 6518.3,
+   "meanInputTokens": 75040.2,
+   "timedOut": 0
+  },
+  "without": {
+   "runs": 10,
+   "meanCost": 0.11118283,
+   "meanSeconds": 33.3086,
+   "meanOutputTokens": 5600,
+   "meanInputTokens": 50095.6,
+   "timedOut": 0
+  }
+ },
+ "byTask": [
+  {
+   "task": "login-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "blog-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0.007543611504007544
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "settings-1",
+   "allPass": false,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0.0763888888888889
+   ],
+   "funcWith": 0,
+   "funcWithout": 1
+  },
+  {
+   "task": "contact-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0.03666666666666667,
+    0.016055045871559634
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "checkout-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "pricing-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0.008308157099697885,
+    0.09929577464788733
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "product-1",
+   "allPass": true,
+   "axe": [
+    0,
+    16
+   ],
+   "text": [
+    0,
+    0.027586206896551724
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "dashboard-1",
+   "allPass": true,
+   "axe": [
+    0,
+    5
+   ],
+   "text": [
+    0.056010928961748634,
+    0.20075757575757575
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "landing-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0.023605150214592276
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  },
+  {
+   "task": "signup-1",
+   "allPass": true,
+   "axe": [
+    0,
+    0
+   ],
+   "text": [
+    0,
+    0
+   ],
+   "funcWith": 1,
+   "funcWithout": 1
+  }
+ ],
+ "rows": [
+  {
+   "id": "login-1-with-1",
+   "task": "login-1",
+   "kind": "login",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.0815713,
+   "ms": 30271,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10660,
+    "cache_read_input_tokens": 32733,
+    "output_tokens": 3565,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10660,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 342,
+      "cache_read_input_tokens": 19918,
+      "cache_creation_input_tokens": 3557,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3557
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "remember",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "forgot",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "sign ?in|log ?in",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 90,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "login-1-without-1",
+   "task": "login-1",
+   "kind": "login",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.0827627,
+   "ms": 23172,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10498,
+    "cache_read_input_tokens": 32527,
+    "output_tokens": 3751,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10498,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 484,
+      "cache_read_input_tokens": 19712,
+      "cache_creation_input_tokens": 3601,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3601
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "remember",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "forgot",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "sign ?in|log ?in",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "blog-1-without-1",
+   "task": "blog-1",
+   "kind": "blog",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.09650109999999999,
+   "ms": 31654,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 11595,
+    "cache_read_input_tokens": 32531,
+    "output_tokens": 4686,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11595,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 329,
+      "cache_read_input_tokens": 19716,
+      "cache_creation_input_tokens": 4694,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 4694
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "winter",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "related",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "subscribe|sign ?up|join",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.007543611504007544,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 78,
+    "H5": 75,
+    "H6": 75,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 96,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "blog-1-with-1",
+   "task": "blog-1",
+   "kind": "blog",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.1352198,
+   "ms": 63861,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 5,
+    "cache_creation_input_tokens": 14777,
+    "cache_read_input_tokens": 57618,
+    "output_tokens": 7034,
+    "output_tokens_details": {
+     "thinking_tokens": 556
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14777,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 399,
+      "cache_read_input_tokens": 24921,
+      "cache_creation_input_tokens": 2671,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 2671
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "winter",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "related",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "subscribe|sign ?up|join",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "settings-1-with-1",
+   "task": "settings-1",
+   "kind": "settings",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.207088,
+   "ms": 94749,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 7,
+    "cache_creation_input_tokens": 20406,
+    "cache_read_input_tokens": 95000,
+    "output_tokens": 11595,
+    "output_tokens_details": {
+     "thinking_tokens": 825
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 20406,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 512,
+      "cache_read_input_tokens": 32939,
+      "cache_creation_input_tokens": 282,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 282
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "avatar|photo|picture|upload",
+     "ok": false
+    },
+    {
+     "kind": "text",
+     "pat": "notification",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "delete",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": false,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 97,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "settings-1-without-1",
+   "task": "settings-1",
+   "kind": "settings",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.1530502,
+   "ms": 48148,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 15560,
+    "cache_read_input_tokens": 32522,
+    "output_tokens": 8755,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15560,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 424,
+      "cache_read_input_tokens": 19707,
+      "cache_creation_input_tokens": 8668,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 8668
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "avatar|photo|picture|upload",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "notification",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "delete",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.0763888888888889,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 96,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 98,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "contact-1-without-1",
+   "task": "contact-1",
+   "kind": "contact",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.1020411,
+   "ms": 29490,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 11981,
+    "cache_read_input_tokens": 32491,
+    "output_tokens": 5086,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11981,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 386,
+      "cache_read_input_tokens": 19676,
+      "cache_creation_input_tokens": 5120,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 5120
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "project|type",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "budget",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "message",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "send|submit",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "phone|tel|\\+",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.016055045871559634,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "contact-1-with-1",
+   "task": "contact-1",
+   "kind": "contact",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.10064019999999999,
+   "ms": 39465,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 11961,
+    "cache_read_input_tokens": 32682,
+    "output_tokens": 4952,
+    "output_tokens_details": {
+     "thinking_tokens": 105
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11961,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 380,
+      "cache_read_input_tokens": 19867,
+      "cache_creation_input_tokens": 4909,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 4909
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "project|type",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "budget",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "message",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "send|submit",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "phone|tel|\\+",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.03666666666666667,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "checkout-1-with-1",
+   "task": "checkout-1",
+   "kind": "checkout",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.1106397,
+   "ms": 62586,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 5,
+    "cache_creation_input_tokens": 13202,
+    "cache_read_input_tokens": 56817,
+    "output_tokens": 5214,
+    "output_tokens_details": {
+     "thinking_tokens": 296
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13202,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 402,
+      "cache_read_input_tokens": 24111,
+      "cache_creation_input_tokens": 1906,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1906
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "total",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "street|address",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "city",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "post ?code|zip",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "country",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "place order|pay|order",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 67,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "checkout-1-without-1",
+   "task": "checkout-1",
+   "kind": "checkout",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.088844,
+   "ms": 25614,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10993,
+    "cache_read_input_tokens": 32540,
+    "output_tokens": 4161,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10993,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 418,
+      "cache_read_input_tokens": 19725,
+      "cache_creation_input_tokens": 4083,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 4083
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "total",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "street|address",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "city",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "post ?code|zip",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "country",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "place order|pay|order",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 94,
+    "H5": 67,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "pricing-1-without-1",
+   "task": "pricing-1",
+   "kind": "pricing",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.0872739,
+   "ms": 23624,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10908,
+    "cache_read_input_tokens": 32539,
+    "output_tokens": 4038,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10908,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 379,
+      "cache_read_input_tokens": 19724,
+      "cache_creation_input_tokens": 3999,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3999
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "free",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "team",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "enterprise",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "month|year|annual",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "start|get|choose|contact|try|sign",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.09929577464788733,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 98,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 97,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "pricing-1-with-1",
+   "task": "pricing-1",
+   "kind": "pricing",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.0864445,
+   "ms": 32198,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10979,
+    "cache_read_input_tokens": 32705,
+    "output_tokens": 3925,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10979,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 361,
+      "cache_read_input_tokens": 19890,
+      "cache_creation_input_tokens": 3904,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3904
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "free",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "team",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "enterprise",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "month|year|annual",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "start|get|choose|contact|try|sign",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.008308157099697885,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "product-1-with-1",
+   "task": "product-1",
+   "kind": "product",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.11440349999999999,
+   "ms": 42930,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 12929,
+    "cache_read_input_tokens": 32695,
+    "output_tokens": 5941,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12929,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 411,
+      "cache_read_input_tokens": 19880,
+      "cache_creation_input_tokens": 5864,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 5864
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "jacket",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "colou?r",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "size",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "add to (cart|bag|basket)",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "review",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 100,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "product-1-without-1",
+   "task": "product-1",
+   "kind": "product",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.1575569,
+   "ms": 51869,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 15804,
+    "cache_read_input_tokens": 32529,
+    "output_tokens": 9108,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15804,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 537,
+      "cache_read_input_tokens": 19714,
+      "cache_creation_input_tokens": 8905,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 8905
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [
+     {
+      "id": "color-contrast",
+      "nodes": 3
+     },
+     {
+      "id": "label-content-name-mismatch",
+      "nodes": 5
+     }
+    ],
+    "phone": [
+     {
+      "id": "color-contrast",
+      "nodes": 3
+     },
+     {
+      "id": "label-content-name-mismatch",
+      "nodes": 5
+     }
+    ]
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "jacket",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "colou?r",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "size",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "add to (cart|bag|basket)",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "review",
+     "ok": true
+    }
+   ],
+   "axeNodes": 16,
+   "functionalPass": true,
+   "textSize": 0.027586206896551724,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 95,
+    "H5": 100,
+    "H6": 60,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 100,
+    "L": 89,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "dashboard-1-without-1",
+   "task": "dashboard-1",
+   "kind": "dashboard",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.1453679,
+   "ms": 38953,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 17816,
+    "cache_read_input_tokens": 79539,
+    "output_tokens": 6613,
+    "output_tokens_details": {
+     "thinking_tokens": 252
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 17816,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 454,
+      "cache_read_input_tokens": 24444,
+      "cache_creation_input_tokens": 6187,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 6187
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [
+     {
+      "id": "color-contrast",
+      "nodes": 3
+     }
+    ],
+    "phone": [
+     {
+      "id": "color-contrast",
+      "nodes": 2
+     }
+    ]
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "revenue",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "orders",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "visitors",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "conversion",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "recent",
+     "ok": true
+    }
+   ],
+   "axeNodes": 5,
+   "functionalPass": true,
+   "textSize": 0.20075757575757575,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 89,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 90,
+    "H9": null,
+    "H10": 0,
+    "L": 84,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "dashboard-1-with-1",
+   "task": "dashboard-1",
+   "kind": "dashboard",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.1974632,
+   "ms": 112107,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 11,
+    "cache_creation_input_tokens": 21858,
+    "cache_read_input_tokens": 118192,
+    "output_tokens": 9819,
+    "output_tokens_details": {
+     "thinking_tokens": 498
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 21858,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 449,
+      "cache_read_input_tokens": 33458,
+      "cache_creation_input_tokens": 1215,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1215
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "revenue",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "orders",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "visitors",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "conversion",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "recent",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.056010928961748634,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 100,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 94,
+    "H9": null,
+    "H10": 0,
+    "L": 99,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "landing-1-with-1",
+   "task": "landing-1",
+   "kind": "landing",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.17467509999999997,
+   "ms": 120250,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 7,
+    "cache_creation_input_tokens": 18438,
+    "cache_read_input_tokens": 88991,
+    "output_tokens": 9201,
+    "output_tokens_details": {
+     "thinking_tokens": 528
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 18438,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 499,
+      "cache_read_input_tokens": 30557,
+      "cache_creation_input_tokens": 696,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 696
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "driftwood",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "pre-?order|order|buy",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "faq|question",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "testimonial|\\u201c|\"|review",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 100,
+    "H5": 100,
+    "H6": 100,
+    "H7": 100,
+    "H8": 92,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "landing-1-without-1",
+   "task": "landing-1",
+   "kind": "landing",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.1188129,
+   "ms": 39884,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 13068,
+    "cache_read_input_tokens": 32529,
+    "output_tokens": 6328,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13068,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 496,
+      "cache_read_input_tokens": 19714,
+      "cache_creation_input_tokens": 6169,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 6169
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "text",
+     "pat": "driftwood",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "pre-?order|order|buy",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "faq|question",
+     "ok": true
+    },
+    {
+     "kind": "text",
+     "pat": "testimonial|\\u201c|\"|review",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0.023605150214592276,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": 100,
+    "H4": 93,
+    "H5": 75,
+    "H6": 75,
+    "H7": 100,
+    "H8": 92,
+    "H9": null,
+    "H10": 100,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 0
+   }
+  },
+  {
+   "id": "signup-1-without-1",
+   "task": "signup-1",
+   "kind": "signup",
+   "cond": "without",
+   "rep": 1,
+   "cost": 0.07961759999999998,
+   "ms": 20678,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 10404,
+    "cache_read_input_tokens": 32536,
+    "output_tokens": 3474,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10404,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 313,
+      "cache_read_input_tokens": 19721,
+      "cache_creation_input_tokens": 3498,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3498
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "terms|agree",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "create|sign ?up|join|register",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  },
+  {
+   "id": "signup-1-with-1",
+   "task": "signup-1",
+   "kind": "signup",
+   "cond": "with",
+   "rep": 1,
+   "cost": 0.0912772,
+   "ms": 41207,
+   "timedOut": false,
+   "usage": {
+    "input_tokens": 5,
+    "cache_creation_input_tokens": 11571,
+    "cache_read_input_tokens": 56132,
+    "output_tokens": 3937,
+    "output_tokens_details": {
+     "thinking_tokens": 269
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11571,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 388,
+      "cache_read_input_tokens": 23430,
+      "cache_creation_input_tokens": 956,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 956
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "axe": {
+    "desktop": [],
+    "phone": []
+   },
+   "scored": true,
+   "functional": [
+    {
+     "kind": "field",
+     "pat": "name",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "e-?mail",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "password",
+     "ok": true
+    },
+    {
+     "kind": "field",
+     "pat": "terms|agree",
+     "ok": true
+    },
+    {
+     "kind": "button",
+     "pat": "create|sign ?up|join|register",
+     "ok": true
+    }
+   ],
+   "axeNodes": 0,
+   "functionalPass": true,
+   "textSize": 0,
+   "uxgaugesScores": {
+    "H1": 100,
+    "H2": 100,
+    "H3": null,
+    "H4": 100,
+    "H5": 75,
+    "H6": 100,
+    "H7": 100,
+    "H8": 100,
+    "H9": null,
+    "H10": 0,
+    "L": 100,
+    "D": 100,
+    "P": 100,
+    "T": 33
+   }
+  }
+ ]
+}

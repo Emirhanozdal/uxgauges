@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – Margins</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Margins home">Margins</a>
+    <span class="secure">Secure checkout</span>
+  </header>
+
+  <main>
+    <h1>Checkout</h1>
+    <div class="layout">
+      <section class="card" aria-labelledby="summary-h">
+        <h2 id="summary-h">Order summary</h2>
+        <ul class="items">
+          <li>
+            <div class="cover" aria-hidden="true" style="--c:#2f5d62"></div>
+            <div class="info">
+              <p class="title">The Quiet Orchard</p>
+              <p class="meta">Elena Marsh · Paperback · Qty 1</p>
+            </div>
+            <p class="price">$14.99</p>
+          </li>
+          <li>
+            <div class="cover" aria-hidden="true" style="--c:#8a4b38"></div>
+            <div class="info">
+              <p class="title">A Brief Atlas of Rivers</p>
+              <p class="meta">Tomas Veil · Hardcover · Qty 1</p>
+            </div>
+            <p class="price">$24.50</p>
+          </li>
+        </ul>
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd>$39.49</dd></div>
+          <div><dt>Shipping</dt><dd>$4.99</dd></div>
+          <div class="total"><dt>Total</dt><dd>$44.48</dd></div>
+        </dl>
+      </section>
+
+      <form class="card" id="checkout" novalidate aria-labelledby="ship-h">
+        <h2 id="ship-h">Shipping address</h2>
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required>
+          <p class="error" id="name-err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="street">Street address</label>
+          <input id="street" name="street" autocomplete="street-address" required>
+          <p class="error" id="street-err" hidden></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" autocomplete="address-level2" required>
+            <p class="error" id="city-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="postcode">Postcode</label>
+            <input id="postcode" name="postcode" autocomplete="postal-code" required>
+            <p class="error" id="postcode-err" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <select id="country" name="country" autocomplete="country" required>
+            <option value="">Select a country</option>
+            <option>United Kingdom</option>
+            <option>United States</option>
+            <option>Canada</option>
+            <option>Ireland</option>
+            <option>Germany</option>
+            <option>France</option>
+            <option>Türkiye</option>
+            <option>Australia</option>
+          </select>
+          <p class="error" id="country-err" hidden></p>
+        </div>
+
+        <button type="submit" class="primary">Place order · $44.48</button>
+        <p class="status" id="status" role="status" tabindex="-1"></p>
+      </form>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

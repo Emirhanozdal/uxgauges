@@ -103,4 +103,9 @@ uxgauges' own heuristic scores are recorded but are not a measure of this benchm
 
 ## Departures
 
-(none)
+1. 2026-12-14, after the pilot and before the full run: the functional check did not recognise a file upload built
+   the usual way, a hidden `<input type=file>` behind a visible button ("Upload new photo" in settings-1, with
+   condition). A hidden file field now counts when a visible button or label in the same container matches the
+   field's pattern. The pilot is reported with the check as it was registered and again with this change.
+2. 2026-12-14: pilot and full-run outputs are kept apart (`bench2/runs/pilot/`, `bench2/runs/full/`), since the full
+   run reuses the pilot's run names.

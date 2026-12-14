@@ -8,7 +8,7 @@ import { audit } from '../dist/index.mjs';
 
 const which = process.argv[2] ?? 'pilot';
 const { tasks } = JSON.parse(readFileSync('bench2/tasks.json', 'utf8'));
-const index = JSON.parse(readFileSync(`bench2/runs/${which}-index.json`, 'utf8'));
+const index = JSON.parse(readFileSync(`bench2/runs/${which}/index.json`, 'utf8'));
 const AXE = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
@@ -28,7 +28,10 @@ const CHECK = (needs) => {
   return needs.map(([kind, pat]) => {
     const re = new RegExp(pat, 'i');
     let ok = false;
-    if (kind === 'field') ok = [...document.querySelectorAll('input, select, textarea, [role=switch], [role=checkbox], [role=combobox], [role=radiogroup], [role=slider], [contenteditable=true]')].some((e) => (shown(e) || (e.type === 'checkbox' || e.type === 'radio' || e.type === 'file') && e.labels?.length && shown(e.labels[0])) && re.test(fieldText(e)));
+    if (kind === 'field') ok = [...document.querySelectorAll('input, select, textarea, [role=switch], [role=checkbox], [role=combobox], [role=radiogroup], [role=slider], [contenteditable=true]')].some((e) => (shown(e) || (e.type === 'checkbox' || e.type === 'radio' || e.type === 'file') && e.labels?.length && shown(e.labels[0])) && re.test(fieldText(e)))
+      // Departure 1 (bench2/PREREG.md): a file field kept hidden behind a visible button in the same container counts,
+      // matched by the button's text, as it is the usual way to style an upload.
+      || [...document.querySelectorAll('input[type=file]')].some((e) => { const box = e.parentElement?.closest('div, section, fieldset, form, li') ?? e.parentElement; return !!box && [...box.querySelectorAll('button, label, [role=button]')].some((b) => shown(b) && re.test([b.innerText, b.getAttribute('aria-label')].join(' '))); });
     else if (kind === 'button') ok = [...document.querySelectorAll('button, a, input[type=submit], input[type=button], [role=button], [role=tab], [role=switch]')].some((e) => shown(e) && re.test([e.innerText, e.value, e.getAttribute('aria-label'), e.title].join(' ')));
     else ok = re.test(document.body.innerText);
     return { kind, pat, ok };
@@ -38,7 +41,7 @@ const CHECK = (needs) => {
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const rows = [];
 for (const meta of index) {
-  const dir = resolve('bench2/runs', meta.id);
+  const dir = resolve('bench2/runs', which, meta.id);
   if (meta.failed || !existsSync(join(dir, 'index.html'))) { rows.push({ ...meta, scored: false }); continue; }
   const task = tasks.find((t) => t.id === meta.task);
   const server = await serve(dir); const url = `http://127.0.0.1:${server.address().port}/`;

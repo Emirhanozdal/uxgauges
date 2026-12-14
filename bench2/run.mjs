@@ -56,13 +56,13 @@ async function one({ task, cond, rep }) {
   const meta = { id, task: task.id, kind: task.kind, cond, rep, model: MODEL, ms: Date.now() - t0, timedOut: res.signal === 'SIGTERM', exit: res.code,
     cost: json?.total_cost_usd ?? null, usage: json?.usage ?? null, turns: json?.num_turns ?? null, isError: json?.is_error ?? null, result: json?.result?.slice(0, 2000) ?? null, stderr: res.err.slice(-2000) };
   writeFileSync(join(dir, 'run.json'), JSON.stringify(meta, null, 1));
-  const keep = join('bench2/runs', id); rmSync(keep, { recursive: true, force: true }); mkdirSync(keep, { recursive: true });
+  const keep = join('bench2/runs', pilot ? 'pilot' : 'full', id); rmSync(keep, { recursive: true, force: true }); mkdirSync(keep, { recursive: true });
   for (const f of ['index.html', 'styles.css', 'app.js', 'run.json']) if (existsSync(join(dir, f))) cpSync(join(dir, f), join(keep, f));
   console.log(`${id}: ${(meta.ms / 1000).toFixed(0)} s, $${meta.cost ?? '?'}${meta.timedOut ? ', timed out' : ''}${meta.isError ? ', error: ' + meta.result : ''}`);
   return meta;
 }
 
-mkdirSync(WORK, { recursive: true }); mkdirSync('bench2/runs', { recursive: true });
+mkdirSync(WORK, { recursive: true }); mkdirSync(join('bench2/runs', pilot ? 'pilot' : 'full'), { recursive: true });
 const metas = [];
 for (const p of plan) metas.push(await one(p).catch((e) => { console.log(`${p.task.id}-${p.cond}-${p.rep}: failed: ${e.message}`); return { id: `${p.task.id}-${p.cond}-${p.rep}`, failed: e.message }; }));
-writeFileSync(`bench2/runs/${pilot ? 'pilot' : 'full'}-index.json`, JSON.stringify(metas, null, 1));
+writeFileSync(join('bench2/runs', pilot ? 'pilot' : 'full', 'index.json'), JSON.stringify(metas, null, 1));

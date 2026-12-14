@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing – Tidewater</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Tidewater home">Tidewater</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Simple pricing for every team</h1>
+      <p>Start free. Upgrade when your team needs more history, control and support.</p>
+
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" class="toggle-btn" id="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="toggle-btn" id="yearly" aria-pressed="false">Yearly <span class="badge">Save 20%</span></button>
+      </div>
+    </section>
+
+    <section class="plans" aria-label="Plans">
+      <article class="plan" aria-labelledby="free-name">
+        <h2 id="free-name">Free</h2>
+        <p class="desc">For small groups trying out Tidewater.</p>
+        <p class="price"><span class="amount" data-monthly="0" data-yearly="0">$0</span><span class="per"> forever</span></p>
+        <p class="billing-note">&nbsp;</p>
+        <ul>
+          <li>Up to 10 members</li>
+          <li>90 days of message history</li>
+          <li>5 GB file storage</li>
+          <li>1:1 voice calls</li>
+          <li>Community support</li>
+        </ul>
+        <a class="btn btn-secondary" href="#signup-free">Get started free</a>
+      </article>
+
+      <article class="plan featured" aria-labelledby="team-name">
+        <p class="flag">Most popular</p>
+        <h2 id="team-name">Team</h2>
+        <p class="desc">For growing teams that need everything searchable.</p>
+        <p class="price"><span class="amount" data-monthly="8" data-yearly="6.40">$8</span><span class="per"> / user / month</span></p>
+        <p class="billing-note" data-monthly="Billed monthly" data-yearly="Billed yearly ($76.80 per user)">Billed monthly</p>
+        <ul>
+          <li>Unlimited members</li>
+          <li>Unlimited message history</li>
+          <li>100 GB storage per user</li>
+          <li>Group video calls up to 50 people</li>
+          <li>Integrations and workflows</li>
+          <li>Priority email support</li>
+        </ul>
+        <a class="btn btn-primary" href="#signup-team">Start Team trial</a>
+      </article>
+
+      <article class="plan" aria-labelledby="ent-name">
+        <h2 id="ent-name">Enterprise</h2>
+        <p class="desc">For organizations with security and compliance needs.</p>
+        <p class="price"><span class="amount custom">Custom</span></p>
+        <p class="billing-note">Volume pricing, billed yearly</p>
+        <ul>
+          <li>Everything in Team</li>
+          <li>SSO (SAML) and SCIM provisioning</li>
+          <li>Audit logs and data retention controls</li>
+          <li>Unlimited storage</li>
+          <li>99.99% uptime SLA</li>
+          <li>Dedicated success manager</li>
+        </ul>
+        <a class="btn btn-secondary" href="#contact-sales">Contact sales</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Prices in USD. Yearly billing shown as the per-month equivalent.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

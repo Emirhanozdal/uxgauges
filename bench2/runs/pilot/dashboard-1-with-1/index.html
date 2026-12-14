@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Shopwise</span>
+      </div>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#" aria-current="page">Dashboard</a></li>
+          <li><a href="#">Orders</a></li>
+          <li><a href="#">Products</a></li>
+          <li><a href="#">Customers</a></li>
+          <li><a href="#">Marketing</a></li>
+          <li><a href="#">Reports</a></li>
+          <li><a href="#">Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Menu</button>
+        <h1>Dashboard</h1>
+        <label class="range">
+          <span>Period (changes vs previous period)</span>
+          <select id="range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+      </header>
+
+      <main id="main">
+        <section aria-label="Key metrics" class="cards">
+          <article class="card">
+            <h2>Revenue</h2>
+            <p class="value" data-metric="revenue">$48,230</p>
+            <p class="delta up" data-delta="revenue"><span aria-hidden="true">▲</span> 12.4%</p>
+          </article>
+          <article class="card">
+            <h2>Orders</h2>
+            <p class="value" data-metric="orders">1,284</p>
+            <p class="delta up" data-delta="orders"><span aria-hidden="true">▲</span> 8.1%</p>
+          </article>
+          <article class="card">
+            <h2>Visitors</h2>
+            <p class="value" data-metric="visitors">36,920</p>
+            <p class="delta down" data-delta="visitors"><span aria-hidden="true">▼</span> 2.3%</p>
+          </article>
+          <article class="card">
+            <h2>Conversion rate</h2>
+            <p class="value" data-metric="conversion">3.48%</p>
+            <p class="delta up" data-delta="conversion"><span aria-hidden="true">▲</span> 0.4 pts</p>
+          </article>
+        </section>
+
+        <section class="panel" aria-labelledby="sales-h">
+          <h2 id="sales-h">Sales over time</h2>
+          <div class="chart-placeholder" role="img" aria-label="Sales chart placeholder. Chart not yet connected to data.">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+              <g class="grid">
+                <line x1="0" y1="20" x2="600" y2="20"/>
+                <line x1="0" y1="80" x2="600" y2="80"/>
+                <line x1="0" y1="140" x2="600" y2="140"/>
+              </g>
+              <line class="base" x1="0" y1="200" x2="600" y2="200"/>
+              <path class="ghost" d="M0 170 C80 150 120 120 200 130 S320 70 400 90 S520 40 600 50"/>
+            </svg>
+            <p class="chart-note">Chart coming soon. Connect a data source to see sales trends.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="orders-h">
+          <h2 id="orders-h">Recent orders</h2>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="orders-h">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Order</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Date</th>
+                  <th scope="col" class="num">Total</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

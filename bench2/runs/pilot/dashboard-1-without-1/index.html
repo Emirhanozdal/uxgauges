@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northwind Store – Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">N</span> Northwind</div>
+      <nav>
+        <a href="#" class="nav-item active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg>Dashboard</a>
+        <a href="#" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM4 6h16M16 10a4 4 0 0 1-8 0"/></svg>Orders</a>
+        <a href="#" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 8-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Products</a>
+        <a href="#" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Customers</a>
+        <a href="#" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Analytics</a>
+        <a href="#" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <h1>Dashboard</h1>
+        <div class="range" role="group" aria-label="Date range">
+          <button data-range="7d">7D</button>
+          <button data-range="30d" class="active" aria-pressed="true">30D</button>
+          <button data-range="90d">90D</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="cards" aria-label="Key metrics">
+          <article class="card">
+            <h2>Revenue</h2>
+            <p class="value">$48,290</p>
+            <p class="delta up"><span aria-hidden="true">▲</span> 12.4% <span class="muted">vs previous period</span></p>
+          </article>
+          <article class="card">
+            <h2>Orders</h2>
+            <p class="value">1,284</p>
+            <p class="delta up"><span aria-hidden="true">▲</span> 8.1% <span class="muted">vs previous period</span></p>
+          </article>
+          <article class="card">
+            <h2>Visitors</h2>
+            <p class="value">36,920</p>
+            <p class="delta down"><span aria-hidden="true">▼</span> 2.3% <span class="muted">vs previous period</span></p>
+          </article>
+          <article class="card">
+            <h2>Conversion</h2>
+            <p class="value">3.48%</p>
+            <p class="delta up"><span aria-hidden="true">▲</span> 0.4 pts <span class="muted">vs previous period</span></p>
+          </article>
+        </section>
+
+        <section class="panel" aria-labelledby="salesTitle">
+          <h2 id="salesTitle">Sales over time</h2>
+          <div class="chart-placeholder" role="img" aria-label="Sales chart placeholder">
+            <div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p>Sales chart goes here</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="ordersTitle">
+          <h2 id="ordersTitle">Recent orders</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th></tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

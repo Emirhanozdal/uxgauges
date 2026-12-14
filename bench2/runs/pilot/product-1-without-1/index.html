@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ridgeline Storm Shell – Waterproof Hiking Jacket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#" class="brand">TRAILWORKS</a>
+    <button class="cart-link" type="button" aria-label="Cart">
+      Cart <span id="cart-count" class="cart-count" aria-live="polite">0</span>
+    </button>
+  </header>
+
+  <main class="product">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#">Men</a> / <a href="#">Jackets</a> / <span>Ridgeline Storm Shell</span>
+    </nav>
+
+    <div class="layout">
+      <!-- Gallery -->
+      <section class="gallery" aria-label="Product photos">
+        <div class="gallery-main" id="gallery-main" role="img" aria-label="Product photo placeholder">
+          <span id="gallery-label">Photo 1 of 4</span>
+        </div>
+        <div class="gallery-thumbs" role="tablist" aria-label="Choose photo">
+          <button class="thumb active" role="tab" aria-selected="true" data-index="0" aria-label="Photo 1">Front</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="1" aria-label="Photo 2">Back</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="2" aria-label="Photo 3">Hood</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="3" aria-label="Photo 4">Detail</button>
+        </div>
+      </section>
+
+      <!-- Buy box -->
+      <section class="info">
+        <p class="eyebrow">Waterproof · Breathable · Packable</p>
+        <h1>Ridgeline Storm Shell</h1>
+        <a class="rating-summary" href="#reviews">
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <span>4.7 (128 reviews)</span>
+        </a>
+        <p class="price">$189.00</p>
+
+        <form id="buy-form" novalidate>
+          <fieldset>
+            <legend>Colour: <strong id="colour-name">Forest Green</strong></legend>
+            <div class="swatches">
+              <label class="swatch">
+                <input type="radio" name="colour" value="Forest Green" checked>
+                <span style="--c:#2f5d46" title="Forest Green"></span>
+                <span class="sr-only">Forest Green</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Midnight Navy">
+                <span style="--c:#1d2b4a" title="Midnight Navy"></span>
+                <span class="sr-only">Midnight Navy</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Signal Orange">
+                <span style="--c:#e0592a" title="Signal Orange"></span>
+                <span class="sr-only">Signal Orange</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Stone Grey">
+                <span style="--c:#8c8f93" title="Stone Grey"></span>
+                <span class="sr-only">Stone Grey</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Size <a href="#size-guide" class="size-link">Size guide</a></legend>
+            <div class="sizes">
+              <label class="size"><input type="radio" name="size" value="XS"><span>XS</span></label>
+              <label class="size"><input type="radio" name="size" value="S"><span>S</span></label>
+              <label class="size"><input type="radio" name="size" value="M"><span>M</span></label>
+              <label class="size"><input type="radio" name="size" value="L"><span>L</span></label>
+              <label class="size"><input type="radio" name="size" value="XL"><span>XL</span></label>
+              <label class="size unavailable"><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+            </div>
+            <p class="error" id="size-error" role="alert" hidden>Please select a size.</p>
+          </fieldset>
+
+          <div class="buy-row">
+            <div class="qty">
+              <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+              <input type="number" id="qty" name="qty" value="1" min="1" max="10" aria-label="Quantity">
+              <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="submit" class="add-to-cart">Add to cart</button>
+          </div>
+          <p class="confirm" id="confirm" role="status" aria-live="polite"></p>
+        </form>
+
+        <ul class="perks">
+          <li>Free shipping over $100</li>
+          <li>30-day returns</li>
+          <li>Lifetime repair guarantee</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Description -->
+    <section class="details" aria-labelledby="desc-h">
+      <h2 id="desc-h">Description</h2>
+      <p>The Ridgeline Storm Shell is a 3-layer waterproof jacket built for long days in unpredictable mountain weather. Fully seam-sealed construction keeps you dry in sustained rain, while pit zips and a breathable membrane let heat and moisture escape on the climb.</p>
+      <div class="spec-grid">
+        <ul>
+          <li><strong>Waterproofing:</strong> 20,000 mm, fully taped seams</li>
+          <li><strong>Breathability:</strong> 15,000 g/m²/24h</li>
+          <li><strong>Fabric:</strong> 100% recycled nylon face, PFC-free DWR</li>
+          <li><strong>Weight:</strong> 380 g (size M)</li>
+        </ul>
+        <ul>
+          <li>Helmet-compatible, 3-way adjustable hood</li>
+          <li>Two hand pockets and one chest pocket, waterproof zips</li>
+          <li>Underarm ventilation zips</li>
+          <li>Packs into its own chest pocket</li>
+        </ul>
+      </div>
+      <h3 id="size-guide">Size guide</h3>
+      <table>
+        <thead><tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th></tr></thead>
+        <tbody>
+          <tr><td>XS</td><td>86–91</td><td>67</td></tr>
+          <tr><td>S</td><td>92–97</td><td>69</td></tr>
+          <tr><td>M</td><td>98–103</td><td>71</td></tr>
+          <tr><td>L</td><td>104–109</td><td>73</td></tr>
+          <tr><td>XL</td><td>110–117</td><td>75</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Reviews -->
+    <section class="reviews" id="reviews" aria-labelledby="rev-h">
+      <h2 id="rev-h">Reviews</h2>
+      <div class="rev-summary">
+        <div class="rev-score">
+          <span class="big">4.7</span>
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <span>128 reviews</span>
+        </div>
+        <ul class="bars" aria-label="Rating breakdown">
+          <li><span>5★</span><div><i style="width:78%"></i></div><span>100</span></li>
+          <li><span>4★</span><div><i style="width:15%"></i></div><span>19</span></li>
+          <li><span>3★</span><div><i style="width:5%"></i></div><span>6</span></li>
+          <li><span>2★</span><div><i style="width:1%"></i></div><span>1</span></li>
+          <li><span>1★</span><div><i style="width:2%"></i></div><span>2</span></li>
+        </ul>
+      </div>
+
+      <div id="review-list">
+        <article class="review">
+          <header><span class="stars" aria-label="5 out of 5">★★★★★</span> <strong>Survived a full day of Scottish rain</strong></header>
+          <p>Zero leaks after eight hours in a downpour on the Cairngorms. Breathes well too, pit zips make a real difference.</p>
+          <footer>Hannah R. · Verified buyer · Size M</footer>
+        </article>
+        <article class="review">
+          <header><span class="stars" aria-label="4 out of 5">★★★★☆</span> <strong>Great jacket, runs slightly large</strong></header>
+          <p>Quality is excellent and it packs down tiny. I'd size down if you prefer a trim fit.</p>
+          <footer>Marcus T. · Verified buyer · Size L</footer>
+        </article>
+        <article class="review">
+          <header><span class="stars" aria-label="5 out of 5">★★★★★</span> <strong>Best hood I've owned</strong></header>
+          <p>Adjusts properly and doesn't block peripheral vision. The orange is very visible in fog.</p>
+          <footer>Priya S. · Verified buyer · Size S</footer>
+        </article>
+      </div>
+
+      <details class="write-review">
+        <summary>Write a review</summary>
+        <form id="review-form">
+          <label>Rating
+            <select name="rating" required>
+              <option value="5">5 – Excellent</option>
+              <option value="4">4 – Good</option>
+              <option value="3">3 – Okay</option>
+              <option value="2">2 – Poor</option>
+              <option value="1">1 – Terrible</option>
+            </select>
+          </label>
+          <label>Name <input type="text" name="name" required maxlength="40"></label>
+          <label>Title <input type="text" name="title" required maxlength="80"></label>
+          <label>Review <textarea name="body" rows="4" required maxlength="1000"></textarea></label>
+          <button type="submit">Submit review</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 Trailworks. Demo page.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

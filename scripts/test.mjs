@@ -143,6 +143,24 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
   check('robots: a named group wins over *', () => { assert.equal(rd(txt, 'GPTBot', '/'), true); assert.equal(rd(txt, 'CCBot', '/a'), true); assert.equal(rd(txt, 'PerplexityBot', '/'), false); });
   check('robots: the longest rule wins, allow wins a tie', () => { assert.equal(rd(txt, 'Claude-User', '/private/x'), true); assert.equal(rd(txt, 'Claude-User', '/private/open/x'), false); });
   check('robots: wildcards and end anchors', () => { assert.equal(rd(txt, 'ClaudeBot', '/doc.pdf'), true); assert.equal(rd(txt, 'ClaudeBot', '/doc.pdf?x'), false); assert.equal(rd(txt, 'ClaudeBot', '/private'), false); });
+  const t2 = 'User-agent: GPTBot\nDisallow: /a\n\nSitemap: https://x/s.xml\n\nUser-agent: GPTBot\nDisallow: /b\n\nUser-agent: *\nUser-agent: CCBot\nSitemap: https://x/t.xml\nDisallow: /search?q=\nDisallow: /pay$ment\n\nUser-agent: ClaudeBot\nDisallow:\n';
+  check('robots: every group naming the agent applies', () => { assert.equal(rd(t2, 'GPTBot', '/a'), true); assert.equal(rd(t2, 'GPTBot', '/b'), true); assert.equal(rd(t2, 'GPTBot', '/c'), false); });
+  check('robots: a Sitemap line between user-agent lines keeps the group', () => assert.equal(rd(t2, 'CCBot', '/search?q=x'), true));
+  check('robots: the query counts, a $ inside a pattern is literal, an empty Disallow allows', () => { assert.equal(rd(t2, 'PerplexityBot', '/search?q=x'), true); assert.equal(rd(t2, 'PerplexityBot', '/search'), false); assert.equal(rd(t2, 'PerplexityBot', '/pay$ment'), true); assert.equal(rd(t2, 'PerplexityBot', '/payment'), false); assert.equal(rd(t2, 'ClaudeBot', '/anything'), false); });
+  // Site files: not found and could not be read are told apart; a robots.txt sent as text/html is still read.
+  const { siteFiles: sf } = await import('../dist/robots.mjs');
+  const files = createServer((req, res) => {
+    const host = req.headers.host ?? '';
+    if (req.url === '/llms.txt') { res.statusCode = host.startsWith('127.') ? 403 : 404; res.end('no'); return; }
+    if (req.url === '/robots.txt') { res.setHeader('content-type', 'text/html'); res.end('User-agent: ClaudeBot\nDisallow: /\n'); return; }
+    res.end('');
+  }).listen(0);
+  const port = files.address().port;
+  const viaIp = await sf(`http://127.0.0.1:${port}/page`), viaName = await sf(`http://localhost:${port}/page`);
+  files.close();
+  check('site files: a 403 is "could not be read", an error, not "not found"', () => { assert.ok(/could not be read \(HTTP 403\)/.test(viaIp.errors['a.llms-txt'] ?? ''), JSON.stringify(viaIp)); assert.equal(viaIp.values['a.llms-txt'], undefined); });
+  check('site files: a 404 is "not found"', () => { assert.equal(viaName.values['a.llms-txt'].value, 0); assert.ok(/not found/.test(viaName.values['a.llms-txt'].evidence[0])); });
+  check('site files: a robots.txt sent as text/html is read', () => { assert.equal(viaIp.values['a.robots-agents'].value, 1, JSON.stringify(viaIp.values['a.robots-agents'])); assert.ok(/ClaudeBot/.test(viaIp.values['a.robots-agents'].evidence[0])); });
 }
 
 // fixtures through Chrome
@@ -354,9 +372,11 @@ try {
   check('pixels: a full-screen fixed layer stops the clutter metrics, with the reason', () => { const r = ist.heuristics.flatMap((h) => h.rules).find((x) => x.rule.id === 'h8.contour-density'); assert.equal(r.status, 'error', JSON.stringify(r)); assert.ok(/fixed layer covered 100%/.test(r.error), r.error); });
   // Agent experience: names, roles, structured data, llms.txt and robots.txt (served at the fixture server's root).
   const ag = byId(await audit(base + 'agents.html', { settle: 200, mobile: false, probes: false, pages: false }));
-  check('agents: the icon-only button has no accessible name', () => { assert.ok(ag['a.control-names'].value > 0, JSON.stringify(ag['a.control-names'])); assert.ok(ag['a.control-names'].evidence.some((e) => /button.*no accessible name/.test(e)), JSON.stringify(ag['a.control-names'])); });
+  check('agents: the icon-only button has no accessible name', () => { assert.ok(ag['a.control-names'].value > 0, JSON.stringify(ag['a.control-names'])); assert.ok(ag['a.control-names'].evidence.some((e) => /^button.*no accessible name/.test(e)), JSON.stringify(ag['a.control-names'])); });
+  check('agents: an unlabelled select and textarea are unnamed whatever they contain; a bare submit is named', () => { const ev = ag['a.control-names'].evidence.join(' | '); assert.ok(/select#qty/.test(ev) && /textarea#note/.test(ev), ev); assert.ok(!/input/.test(ev), ev); });
+  check('agents: a clickable image outside a link has no control role', () => assert.ok(ag['a.semantic-controls'].evidence.some((e) => /^img/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
   check('agents: the clickable div has no control role', () => assert.ok(ag['a.semantic-controls'].evidence.some((e) => /Save for later/.test(e)), JSON.stringify(ag['a.semantic-controls'])));
-  check('agents: JSON-LD types are read', () => assert.ok(/Product/.test(ag['a.structured-data'].evidence[0]) && ag['a.structured-data'].value === 2, JSON.stringify(ag['a.structured-data'])));
+  check('agents: JSON-LD and every microdata type are read', () => { const e = ag['a.structured-data'].evidence[0]; assert.ok(/Product/.test(e) && /Offer/.test(e) && /Event/.test(e) && /Thing/.test(e), e); assert.equal(ag['a.structured-data'].value, 4, e); });
   check('agents: llms.txt is found', () => assert.equal(ag['a.llms-txt'].value, 1, JSON.stringify(ag['a.llms-txt'])));
   check('agents: robots.txt disallows GPTBot only', () => { assert.equal(ag['a.robots-agents'].value, 1, JSON.stringify(ag['a.robots-agents'])); assert.ok(/GPTBot/.test(ag['a.robots-agents'].evidence[0])); });
   // A carousel slide drawn long after load is not the page's largest contentful paint.

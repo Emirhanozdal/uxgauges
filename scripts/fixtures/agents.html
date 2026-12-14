@@ -13,6 +13,14 @@
   <button><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></button>
   <!-- Clickable-looking, but no control role: the accessibility tree shows text. -->
   <div style="cursor:pointer" onclick="void 0">Save for later</div>
+  <!-- Fields take their name from labels, not from what they contain: both are unnamed. -->
+  <select id="qty"><option>1</option><option>2</option></select>
+  <textarea id="note">Gift wrap please</textarea>
+  <!-- A submit button with no value is named "Submit" by the browser: named. -->
+  <form onsubmit="return false"><input type="submit"></form>
+  <!-- A clickable image outside any link: no control role. -->
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40" alt="Zoom" style="cursor:pointer" onclick="void 0">
+  <div itemscope itemtype="https://schema.org/Event https://schema.org/Thing"><span itemprop="name">Launch</span></div>
 </main>
 </body>
 </html>

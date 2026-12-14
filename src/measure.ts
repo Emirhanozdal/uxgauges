@@ -1092,20 +1092,30 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
 
   // ── Agent experience: what a browser agent reads (the accessibility tree) and what it can act on.
   const ROLE_CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=combobox], [role=textbox], [role=searchbox], [role=slider], [role=spinbutton], [contenteditable=true]';
-  /** Accessible name, simplified from Accessible Name and Description Computation 1.2: labelledby, label, labels, alt, text, value, title, placeholder. */
+  /**
+   * Accessible name, simplified from Accessible Name and Description Computation 1.2: aria-labelledby, aria-label, then
+   * by kind. Fields (input, select, textarea and the textbox-like roles) take their name from labels, never from what
+   * they contain; buttons, links and the other roles that allow it take it from their content.
+   */
+  const NO_NAME_FROM_CONTENT = /^(textbox|searchbox|combobox|listbox|slider|spinbutton)$/;
   const accName = (el: Element): string => {
     const by = el.getAttribute('aria-labelledby');
     if (by) { const t = clean(by.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ')); if (t) return t; }
     const lab = el.getAttribute('aria-label'); if (lab && clean(lab)) return clean(lab);
+    const role = el.getAttribute('role') ?? '';
+    const field = el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(submit|button|reset|image)$/.test(el.type)) || NO_NAME_FROM_CONTENT.test(role) || (el as HTMLElement).isContentEditable;
     if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
       const ls = Array.from(el.labels ?? []).map((l) => clean(l.textContent ?? '')).join(' ').trim(); if (ls) return ls;
-      if (el instanceof HTMLInputElement && /^(submit|button|reset)$/.test(el.type) && el.value) return clean(el.value);
-      if (el instanceof HTMLInputElement && el.type === 'image' && el.alt) return clean(el.alt);
+      if (el instanceof HTMLInputElement) {
+        if (/^(submit|button|reset)$/.test(el.type)) return clean(el.value) || (el.type === 'submit' ? 'Submit' : el.type === 'reset' ? 'Reset' : clean(el.title));
+        if (el.type === 'image') return clean(el.alt || el.value || el.title);
+      }
     }
+    if (field) return clean(el.getAttribute('title') || el.getAttribute('placeholder') || '');
     const text = clean((el as HTMLElement).innerText ?? el.textContent ?? ''); if (text) return text;
     const img = el.querySelector('img[alt]:not([alt=""]), svg[aria-label], [role=img][aria-label]'); if (img) return clean(img.getAttribute('alt') || img.getAttribute('aria-label') || '');
     const svgTitle = el.querySelector('svg title'); if (svgTitle && clean(svgTitle.textContent ?? '')) return clean(svgTitle.textContent ?? '');
-    return clean(el.getAttribute('title') || el.getAttribute('placeholder') || '');
+    return clean(el.getAttribute('title') || '');
   };
   rule('a.control-names', () => {
     const ctrls = all.filter((el) => el.matches(ROLE_CONTROL) && shown(el) && !(el as HTMLElement).closest('[aria-hidden=true], [inert]'));
@@ -1122,7 +1132,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       if (!shown(el)) continue;
       if (el.matches(ROLE_CONTROL)) { ok++; continue; }
       if (css(el).cursor !== 'pointer' || (el.parentElement && css(el.parentElement).cursor === 'pointer')) continue;
-      if (el.closest(ROLE_CONTROL) || el.querySelector(ROLE_CONTROL) || el.matches('label, iframe, video, audio, img')) continue;
+      if (el.closest(ROLE_CONTROL) || el.querySelector(ROLE_CONTROL) || el.matches('label, iframe, video, audio')) continue;
       bad.push(el);
     }
     if (ok + bad.length < 5) return null;
@@ -1133,11 +1143,11 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     let broken = 0;
     for (const sc of Array.from(document.querySelectorAll('script[type="application/ld+json"]'))) {
       try {
-        const walk = (v: unknown): void => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { const o = v as Record<string, unknown>; if (o['@type']) types.push(...([] as unknown[]).concat(o['@type']).map(String)); for (const k of Object.keys(o)) if (k !== '@type' && k !== '@context') walk(o[k]); } };
+        const walk = (v: unknown): void => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { const o = v as Record<string, unknown>; if (o['@type']) types.push(...([] as unknown[]).concat(o['@type']).map((t) => String(t).replace(/\/+$/, '').split(/[/#:]/).pop() ?? '')); for (const k of Object.keys(o)) if (k !== '@type' && k !== '@context') walk(o[k]); } };
         walk(JSON.parse(sc.textContent ?? ''));
       } catch { broken++; }
     }
-    for (const el of Array.from(document.querySelectorAll('[itemscope][itemtype]'))) types.push((el.getAttribute('itemtype') ?? '').split('/').pop() ?? '');
+    for (const el of Array.from(document.querySelectorAll('[itemscope][itemtype]'))) types.push(...(el.getAttribute('itemtype') ?? '').trim().split(/\s+/).map((t) => t.replace(/\/+$/, '').split(/[/#]/).pop() ?? ''));
     const uniq = [...new Set(types.filter(Boolean))];
     return { value: uniq.length, evidence: [uniq.length ? `schema.org types: ${uniq.slice(0, 8).join(', ')}` : 'no JSON-LD or microdata', ...(broken ? [`${broken} JSON-LD block${broken === 1 ? '' : 's'} could not be parsed`] : [])] };
   });

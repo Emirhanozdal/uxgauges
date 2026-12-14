@@ -119,7 +119,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure(a), at)) as Measurement;
-    if (at === 'desktop') Object.assign(m.values, await siteFiles(page.url()));
+    if (at === 'desktop') { const f = await siteFiles(page.url()); Object.assign(m.values, f.values); Object.assign(m.errors, f.errors); }
     if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
       // Text over images and gradients: screenshot with that text made transparent, then the text colour against the
       // 10th, 50th and 90th percentile of what is behind it; the worst of the three decides.

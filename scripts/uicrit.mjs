@@ -130,6 +130,52 @@ out.boxes = { humanBoxes: areas.length, perRater: { mean: areas.length / rows.le
   small: { pairs: sameSmall.length, matchRate: mean(sameSmall), chanceMatchRate: mean(chanceSmall) },
   raterPairsWithACommonBox: mean(anyCommon), raterPairsCompared: anyCommon.length };
 
+
+// Named problems: does a rater name the same kind of problem as the other raters of a screen? Each human comment is
+// put in categories by keywords of its "expected standard" sentence (a crude, documented coder); per category and
+// screen, each rater counts 1 if they wrote at least one comment in it. Alpha (nominal) over 3-rater screens.
+const CATEGORIES = {
+  hierarchy: /important information|visually dominant|visual prominence|hierarch|importance of content/,
+  legibility: /easy to read|easy to understand|typograph|font size|text size|too small|readab|legib/,
+  contrast: /contrast|complement|background colou?r/,
+  alignment: /connection to another element|arbitrar|align|well organi[sz]ed|grid/,
+  consistency: /similar treatment|similar positions|consistent|consistency/,
+  clutter: /few elements|minimum elements|space utili[sz]ation|blank space|clutter|breathing|white ?space|comfortable amount of space/,
+  navigation: /back (button|icon|arrow)|next button|search bar|home page|ellipsis|three-dot|hamburger|navigation/,
+  affordance: /clickable|tappable|affordance|looks? like a button/,
+  brief: /design brief|clear message/,
+};
+const categoriesOf = (text) => { const t = text.toLowerCase(); return Object.keys(CATEGORIES).filter((k) => CATEGORIES[k].test(t)); };
+const humanComments = (r) => { const c = pyList(r.comments), s = pyList(r.comments_source); return c.filter((_, i) => s[i] === 'human'); };
+const cat3 = three.map((sc) => sc.map((r) => { const set = new Set(); for (const c of humanComments(r)) for (const k of categoriesOf(c)) set.add(k); return set; }));
+const allHuman = rows.flatMap(humanComments);
+out.named = { comments: allHuman.length, uncategorised: allHuman.filter((c) => !categoriesOf(c).length).length, categories: {} };
+for (const k of Object.keys(CATEGORIES)) {
+  const units = cat3.map((sc) => sc.map((set) => (set.has(k) ? 1 : 0)));
+  const prevalence = units.flat().reduce((a, b) => a + b, 0) / units.flat().length;
+  const a = krippendorffAlpha(units, 'nominal').alpha;
+  const ci = bootstrap(units.length, (idx) => krippendorffAlpha(idx.map((i) => units[i]), 'nominal').alpha, { reps: REPS });
+  out.named.categories[k] = { prevalence, alpha: a, ci: [ci[0], ci[1]] };
+}
+const counts = three.map((sc) => sc.map((r) => humanComments(r).length));
+out.named.countAlphaInterval = krippendorffAlpha(counts, 'interval').alpha;
+
+// Whose judgement is a rating? A rater's rating against the number of problems that same rater wrote, and against
+// the other raters' mean rating of the same screen.
+const { spearman } = await import('./stats.mjs');
+out.raterSpecific = {};
+for (const c of ['usability_rating', 'design_quality_rating', 'aesthetics_rating']) {
+  const own = [], ownN = [], othersMean = [], othersN = [];
+  for (const sc of three) for (let i = 0; i < 3; i++) {
+    const v = num(sc[i], c); if (v === null) continue;
+    const others = sc.filter((_, j) => j !== i).map((r) => num(r, c)).filter((x) => x !== null);
+    own.push(v); ownN.push(humanComments(sc[i]).length);
+    othersMean.push(others.reduce((a, b) => a + b, 0) / others.length);
+    othersN.push(sc.filter((_, j) => j !== i).reduce((t, r) => t + humanComments(r).length, 0) / 2);
+  }
+  out.raterSpecific[c] = { n: own.length, ownRatingVsOwnCount: spearman(own, ownN), othersRatingVsOwnCount: spearman(othersMean, ownN), ownRatingVsOthersCount: spearman(own, othersN), ownRatingVsOthersRating: spearman(own, othersMean) };
+}
+
 writeFileSync('.internal/uicrit/results.json', JSON.stringify(out, null, 1));
 const f = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toFixed(d));
 console.log([
@@ -141,5 +187,11 @@ console.log([
   `Human-only boxes: ${out.boxes.humanBoxes}; median area ${f(out.boxes.medianArea * 100, 1)}% of the screen; ${f(out.boxes.shareOverHalfScreen * 100, 1)}% cover more than half.`,
   `Directed rater pairs: ${out.boxes.pairs}. Share of a rater's boxes matched (IoU > ${IOU}) by another rater of the same screen: ${f(out.boxes.matchRate, 3)} (95% CI ${f(out.boxes.matchRateCI[0], 3)} to ${f(out.boxes.matchRateCI[1], 3)}); against a rater of a random other screen: ${f(out.boxes.chanceMatchRate, 3)}.`,
   `Boxes up to half the screen only: ${f(out.boxes.small.matchRate, 3)} same screen vs ${f(out.boxes.small.chanceMatchRate, 3)} chance (${out.boxes.small.pairs} pairs).`,
-  `Rater pairs sharing at least one matched box: ${f(out.boxes.raterPairsWithACommonBox * 100, 1)}% of ${out.boxes.raterPairsCompared}.`,
+  `Rater pairs sharing at least one matched box: ${f(out.boxes.raterPairsWithACommonBox * 100, 1)}% of ${out.boxes.raterPairsCompared}.`, '',
+  `Named problems: ${out.named.comments} human comments, ${out.named.uncategorised} in no category. Alpha (nominal) on whether each rater named the category on a 3-rater screen:`, '',
+  '| Category | Share of rater-screens naming it | alpha (95% CI) |', '|---|---|---|',
+  ...Object.entries(out.named.categories).map(([k, x]) => `| ${k} | ${f(x.prevalence * 100, 1)}% | ${f(x.alpha, 3)} (${f(x.ci[0], 3)} to ${f(x.ci[1], 3)}) |`), '',
+  `Number of human comments per rater, alpha interval: ${f(out.named.countAlphaInterval, 3)}`, '',
+  '| Rating | Own rating vs own comment count | Others\' rating vs own count | Own rating vs others\' count | Own vs others\' rating |', '|---|---|---|---|---|',
+  ...Object.entries(out.raterSpecific).map(([c, x]) => `| ${c} | ${f(x.ownRatingVsOwnCount, 3)} | ${f(x.othersRatingVsOwnCount, 3)} | ${f(x.ownRatingVsOthersCount, 3)} | ${f(x.ownRatingVsOthersRating, 3)} |`),
 ].join('\n'));

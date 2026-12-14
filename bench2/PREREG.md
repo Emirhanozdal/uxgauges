@@ -109,3 +109,9 @@ uxgauges' own heuristic scores are recorded but are not a measure of this benchm
    field's pattern. The pilot is reported with the check as it was registered and again with this change.
 2. 2026-12-14: pilot and full-run outputs are kept apart (`bench2/runs/pilot/`, `bench2/runs/full/`), since the full
    run reuses the pilot's run names.
+3. 2026-12-14, after the full run was first scored and before it was written up: the scorer's Chrome took
+   `prefers-color-scheme` from the operating system, which switches to dark automatically in the evening. Twelve of the
+   pages define a dark theme, so the same page could score differently depending on the time it was scored (found when
+   a pilot page re-scored with 8 colour-contrast failures instead of 0). Scoring now tells every page the visitor
+   prefers light. The full run is reported scored this way; the first scoring is kept
+   (`bench2/results-full-unpinned.json`) and reported next to it.

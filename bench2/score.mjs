@@ -50,6 +50,8 @@ for (const meta of index) {
     const ctx = await browser.createBrowserContext(); const page = await ctx.newPage();
     if (at === 'phone') await page.setUserAgent(PHONE_UA);
     await page.setViewport(vp);
+    // Departure 3 (bench2/PREREG.md): light, whatever the operating system is set to.
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});
     await new Promise((res) => setTimeout(res, 1000));
     await page.evaluate(AXE);

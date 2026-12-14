@@ -1,0 +1,83 @@
+:root {
+  --green: #2f6b3f;
+  --green-dark: #24542f;
+  --ink: #1d2b22;
+  --muted: #4f5f55;
+  --line: #8a9a8f;
+  --bg: #eef4ec;
+  --err: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  padding: 32px 28px;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(30, 60, 40, .12);
+}
+.brand { margin: 0 0 8px; font-weight: 700; color: var(--green); }
+h1 { margin: 0 0 4px; font-size: 1.6rem; line-height: 1.2; }
+.lead { margin: 0 0 24px; color: var(--muted); }
+.field { margin-bottom: 18px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+input[type="text"], input[type="email"], input[type="password"] {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+.pw { position: relative; }
+.pw input { padding-right: 70px; }
+.toggle {
+  position: absolute; right: 4px; top: 4px; bottom: 4px;
+  padding: 0 12px;
+  border: 0; border-radius: 6px;
+  background: transparent; color: var(--green);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.hint { margin: 6px 0 0; font-size: .875rem; color: var(--muted); }
+.error { margin: 6px 0 0; font-size: .875rem; color: var(--err); }
+.error:empty { display: none; }
+.field.invalid input[type="text"],
+.field.invalid input[type="email"],
+.field.invalid input[type="password"] { border-color: var(--err); }
+.check {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 10px;
+  align-items: start;
+}
+.check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); }
+.check label { margin: 0; font-weight: 400; }
+.check .error { grid-column: 2; }
+a { color: var(--green); }
+.submit {
+  width: 100%;
+  padding: 13px;
+  border: 0; border-radius: 8px;
+  background: var(--green); color: #fff;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.submit:hover { background: var(--green-dark); }
+.submit:disabled { opacity: .7; cursor: progress; }
+.status { margin: 12px 0 0; text-align: center; color: var(--green); font-weight: 600; }
+.status:empty { display: none; }
+.alt { margin: 20px 0 0; text-align: center; color: var(--muted); }

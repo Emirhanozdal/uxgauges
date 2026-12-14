@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wanderlog — Travel Stories & Guides</title>
+  <meta name="description" content="Travel stories, guides and tips from around the world.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#posts">Skip to posts</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Wander<span>log</span></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Blog</a></li>
+          <li><a href="#">Destinations</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container intro">
+      <h1>Stories from the road</h1>
+      <p>Guides, itineraries and honest notes from places worth the journey.</p>
+    </section>
+
+    <section class="container" aria-labelledby="featured-title">
+      <h2 class="visually-hidden" id="featured-title">Featured post</h2>
+      <article class="featured">
+        <a class="featured-img" href="#" tabindex="-1" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1200&q=70" alt="" width="1200" height="800">
+        </a>
+        <div class="featured-body">
+          <span class="badge">Featured · Asia</span>
+          <h3><a href="#">Ten days in Japan: Tokyo to Kyoto on a slow-travel budget</a></h3>
+          <p>Bullet trains are great, but the real magic is in the in-between: village inns, sleepy rail lines and the noodle shops locals actually queue for. Here is our day-by-day route.</p>
+          <p class="meta">By Maya Lindqvist · Nov 28, 2026 · 12 min read</p>
+          <a class="btn" href="#">Read the story</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="container controls" aria-label="Filter posts">
+      <div class="filters" role="group" aria-label="Categories" id="filters">
+        <button type="button" class="chip active" data-category="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-category="Asia" aria-pressed="false">Asia</button>
+        <button type="button" class="chip" data-category="Europe" aria-pressed="false">Europe</button>
+        <button type="button" class="chip" data-category="Americas" aria-pressed="false">Americas</button>
+        <button type="button" class="chip" data-category="Africa" aria-pressed="false">Africa</button>
+        <button type="button" class="chip" data-category="Tips" aria-pressed="false">Tips &amp; Gear</button>
+      </div>
+      <form class="search" role="search" onsubmit="return false">
+        <label for="search" class="visually-hidden">Search posts</label>
+        <input type="search" id="search" placeholder="Search posts…" autocomplete="off">
+      </form>
+    </section>
+
+    <section class="container" id="posts" aria-labelledby="recent-title">
+      <h2 id="recent-title">Recent posts</h2>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="grid" id="grid">
+        <!-- Rendered by app.js; static fallback below for no-JS -->
+        <noscript><p>Please enable JavaScript to browse and filter posts.</p></noscript>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <p>No posts match your search.</p>
+        <button type="button" class="btn" id="reset">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Wanderlog. Travel far, tread lightly.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

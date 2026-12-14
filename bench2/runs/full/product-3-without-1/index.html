@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge75 Mechanical Keyboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <span class="logo">FORGE</span>
+  <button class="cart-btn" id="cartBtn" aria-label="Cart">Cart <span id="cartCount">0</span></button>
+</header>
+
+<main class="product">
+  <section class="gallery" aria-label="Product preview">
+    <div class="board" id="board" data-layout="75">
+      <div class="keys" id="keys" aria-hidden="true"></div>
+    </div>
+    <p class="caption" id="caption"></p>
+  </section>
+
+  <section class="info">
+    <p class="eyebrow">Hot-swap · Gasket mount · Aluminum</p>
+    <h1>Forge75 Mechanical Keyboard</h1>
+    <p class="lead">A CNC-milled aluminum keyboard with a tuned gasket mount, PBT keycaps and per-key RGB. Pick your switch and layout.</p>
+
+    <form id="form">
+      <fieldset>
+        <legend>Switch type</legend>
+        <div class="options" id="switches"></div>
+        <p class="hint" id="switchHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="options" id="layouts"></div>
+      </fieldset>
+
+      <div class="buy">
+        <div class="price-block">
+          <span class="price" id="price" aria-live="polite">$0</span>
+          <span class="breakdown" id="breakdown"></span>
+        </div>
+        <label class="qty">Qty
+          <input type="number" id="qty" min="1" max="10" value="1">
+        </label>
+        <button type="submit" class="add" id="add">Add to cart</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <section class="specs">
+      <h2>Specifications</h2>
+      <dl id="specs"></dl>
+    </section>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

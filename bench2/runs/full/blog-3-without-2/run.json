@@ -1,0 +1,50 @@
+{
+ "id": "blog-3-without-2",
+ "task": "blog-3",
+ "kind": "blog",
+ "cond": "without",
+ "rep": 2,
+ "model": "claude-sonnet-5-5",
+ "ms": 43987,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.1274698,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 13720,
+  "cache_read_input_tokens": 32518,
+  "output_tokens": 6933,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13720,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 438,
+    "cache_read_input_tokens": 19703,
+    "cache_creation_input_tokens": 6832,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 6832
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I've written the blog index as `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser or tested it.\n\n- **Featured post:** a large card with an image, category badge, headline, teaser, byline and a \"Read the story\" button. It stacks into one column on mobile.\n- **Recent posts:** a responsive grid of 9 cards, newest first. Each has an image, category, title, excerpt, author, date and read time. The whole card is clickable.\n- **Category filters:** All, Asia, Europe, Americas, Africa and Tips & Gear. The active button is highlighted.\n- **Search:** filters as you type across title, excerpt, category and author, and highlights the matches. Search and category filters combine.\n- **Feedback:** a \"Showing X of Y posts\" line appears above the grid. When nothing matches you get an empty state with a \"Clear filters\" button.\n- **Extras:** keyboard focus styles, a skip link, aria labels, reduced-motion support, and lazy-loaded images.\n\nThe posts are placeholder data in the `posts` array at the top of `app.js`. The images are Unsplash URLs I wrote from memory and didn't check, so some may not load. Post links point to `#`, and you'll need to swap in your real posts and image paths. The \"Wanderlog\" name is also a placeholder.",
+ "stderr": ""
+}

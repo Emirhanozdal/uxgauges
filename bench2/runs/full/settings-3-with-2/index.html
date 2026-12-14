@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing – Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Billing</h1>
+      <p class="muted">Manage your plan, payment method and invoices.</p>
+    </header>
+
+    <div id="status" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Current plan -->
+    <section class="card" aria-labelledby="plan-h">
+      <div class="card-head">
+        <h2 id="plan-h">Current plan</h2>
+        <span id="plan-badge" class="badge badge-ok">Active</span>
+      </div>
+      <div class="plan-row">
+        <div>
+          <p class="plan-name" id="plan-name">Pro</p>
+          <p class="muted" id="plan-desc">$29 per seat / month · 5 seats</p>
+        </div>
+        <p class="plan-price"><span id="plan-total">$145.00</span><span class="muted"> / month</span></p>
+      </div>
+      <p id="plan-renewal" class="muted">Renews on <time datetime="2027-01-03">January 3, 2027</time>.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="change-plan">Change plan</button>
+      </div>
+    </section>
+
+    <!-- Payment method -->
+    <section class="card" aria-labelledby="pm-h">
+      <h2 id="pm-h">Payment method</h2>
+      <div class="pm-row">
+        <div class="card-icon" aria-hidden="true">VISA</div>
+        <div>
+          <p class="pm-main"><span id="pm-brand">Visa</span> ending in <strong id="pm-last4">4242</strong></p>
+          <p class="muted">Expires <span id="pm-exp">08/2028</span></p>
+        </div>
+        <button type="button" class="btn" id="update-pm">Update payment method</button>
+      </div>
+    </section>
+
+    <!-- Invoice history -->
+    <section class="card" aria-labelledby="inv-h">
+      <h2 id="inv-h">Invoice history</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Past invoices</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Invoice</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Download</span></th>
+            </tr>
+          </thead>
+          <tbody id="invoice-body"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="toggle-invoices" aria-expanded="false">Show all invoices</button>
+      </div>
+    </section>
+
+    <!-- Cancel -->
+    <section class="card danger-zone" aria-labelledby="cancel-h">
+      <h2 id="cancel-h">Cancel subscription</h2>
+      <p id="cancel-text" class="muted">You'll keep access to Pro until the end of your current billing period. You can resume any time before then.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-danger" id="cancel-btn">Cancel subscription</button>
+        <button type="button" class="btn btn-primary" id="resume-btn" hidden>Resume subscription</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Update payment dialog -->
+  <dialog id="pm-dialog" aria-labelledby="pm-dialog-h">
+    <form id="pm-form" method="dialog" novalidate>
+      <h2 id="pm-dialog-h">Update payment method</h2>
+      <p class="muted">Demo form. In production, use your payment provider's hosted fields so card data never touches your server.</p>
+
+      <div class="field">
+        <label for="cc-name">Name on card</label>
+        <input id="cc-name" name="name" autocomplete="cc-name" required>
+        <p class="error" id="cc-name-err" hidden>Enter the name on the card.</p>
+      </div>
+      <div class="field">
+        <label for="cc-number">Card number</label>
+        <input id="cc-number" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required>
+        <p class="error" id="cc-number-err" hidden>Enter a valid card number.</p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cc-exp">Expiry (MM/YY)</label>
+          <input id="cc-exp" name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" required>
+          <p class="error" id="cc-exp-err" hidden>Enter a future date.</p>
+        </div>
+        <div class="field">
+          <label for="cc-cvc">CVC</label>
+          <input id="cc-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required>
+          <p class="error" id="cc-cvc-err" hidden>Enter 3–4 digits.</p>
+        </div>
+      </div>
+
+      <div class="actions end">
+        <button type="button" class="btn" id="pm-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save card</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cancel confirm dialog -->
+  <dialog id="cancel-dialog" aria-labelledby="cancel-dialog-h">
+    <form method="dialog">
+      <h2 id="cancel-dialog-h">Cancel your subscription?</h2>
+      <p>Your Pro plan stays active until <strong id="cancel-date">January 3, 2027</strong>. After that, your workspace becomes read-only and you won't be charged again.</p>
+      <div class="actions end">
+        <button type="button" class="btn" id="cancel-keep">Keep subscription</button>
+        <button type="button" class="btn btn-danger" id="cancel-confirm">Yes, cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

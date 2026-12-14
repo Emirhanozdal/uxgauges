@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your account · Fernleaf</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15M16 15C16 8 11 4 4 4c0 7 4 11 12 11zM16 20c0-5 3-8 9-8 0 5-3 8-9 8z" fill="none" stroke="#2f6b4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Fernleaf</span>
+    </div>
+    <h1>Create your account</h1>
+    <p class="sub">Start your plant-care subscription.</p>
+
+    <form id="signup" novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+        <p class="error" id="name-err" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+        <p class="error" id="email-err" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint password-err">
+          <button type="button" id="toggle" class="link" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+        <p class="error" id="password-err" role="alert"></p>
+      </div>
+      <div class="field check">
+        <input id="terms" name="terms" type="checkbox" required aria-describedby="terms-err">
+        <label for="terms">I accept the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a></label>
+        <p class="error" id="terms-err" role="alert"></p>
+      </div>
+      <button type="submit" class="primary">Create account</button>
+      <p class="success" id="success" role="status" hidden></p>
+    </form>
+    <p class="alt">Already have an account? <a href="#login">Log in</a></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem;
+  font: 16px/1.4 system-ui, sans-serif; background: #f2f3f7; color: #1c1e26;
+}
+.card {
+  width: 100%; max-width: 420px; background: #fff; padding: 1.75rem;
+  border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+}
+h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+.sub { margin: 0 0 1.5rem; color: #666b7a; font-size: .9rem; }
+.field { margin-bottom: 1.1rem; }
+label { display: block; margin-bottom: .3rem; font-weight: 600; font-size: .9rem; }
+input {
+  width: 100%; padding: .65rem .75rem; font: inherit;
+  border: 1px solid #c5c9d6; border-radius: 8px; background: #fff;
+}
+input:focus-visible, button:focus-visible { outline: 3px solid #9db7ff; outline-offset: 1px; }
+input[aria-invalid="true"] { border-color: #c62828; }
+.row { display: flex; gap: .5rem; }
+.stepper { display: flex; gap: .5rem; }
+.stepper input { text-align: center; width: 5rem; }
+.stepper button, .secondary {
+  padding: .65rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
+  border: 1px solid #c5c9d6; border-radius: 8px; background: #f7f8fb; color: inherit;
+}
+.stepper button:hover, .secondary:hover { background: #eceef5; }
+.error { display: block; min-height: 0; color: #c62828; font-size: .82rem; margin-top: .25rem; }
+#promo-msg { display: block; margin-top: .3rem; font-size: .85rem; }
+#promo-msg.ok { color: #1b7a3a; }
+#promo-msg.bad { color: #c62828; }
+.summary { margin: 1.5rem 0 1rem; padding-top: 1rem; border-top: 1px solid #e3e5ec; }
+.summary div { display: flex; justify-content: space-between; margin-bottom: .35rem; }
+.summary dt, .summary dd { margin: 0; }
+.summary .total { font-size: 1.25rem; font-weight: 700; margin-top: .5rem; }
+.primary {
+  width: 100%; padding: .85rem; font: inherit; font-weight: 700; cursor: pointer;
+  border: 0; border-radius: 8px; background: #3b5bdb; color: #fff;
+}
+.primary:hover:not(:disabled) { background: #2f4ac0; }
+.primary:disabled { opacity: .6; cursor: not-allowed; }
+#status { margin: .75rem 0 0; text-align: center; font-weight: 600; color: #1b7a3a; }

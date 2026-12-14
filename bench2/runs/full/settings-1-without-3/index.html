@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Settings</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">▲ Taskboard</span>
+  <nav aria-label="Primary"><a href="#">Projects</a><a href="#">Team</a><a href="#" aria-current="page">Settings</a></nav>
+</header>
+
+<main class="container">
+  <h1>Account settings</h1>
+  <p class="sub">Manage your profile, notifications and security.</p>
+
+  <div class="layout">
+    <nav class="side" aria-label="Settings sections">
+      <a href="#profile">Profile</a>
+      <a href="#notifications">Notifications</a>
+      <a href="#password">Password</a>
+      <a href="#danger" class="danger-link">Delete account</a>
+    </nav>
+
+    <div class="sections">
+      <!-- Profile -->
+      <section class="card" id="profile" aria-labelledby="h-profile">
+        <h2 id="h-profile">Profile</h2>
+        <form id="profile-form" novalidate>
+          <div class="avatar-row">
+            <div class="avatar" id="avatar" aria-hidden="true">AJ</div>
+            <div>
+              <div class="btn-row">
+                <label class="btn secondary" for="avatar-input">Upload photo</label>
+                <button type="button" class="btn ghost" id="avatar-remove" hidden>Remove</button>
+              </div>
+              <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only">
+              <p class="hint" id="avatar-hint">PNG, JPG, WebP or GIF. Max 2 MB.</p>
+              <p class="error" id="avatar-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" value="Alex Johnson" required>
+            <p class="error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" value="alex@example.com" required>
+            <p class="error" id="email-error"></p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="submit">Save profile</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notifications -->
+      <section class="card" id="notifications" aria-labelledby="h-notif">
+        <h2 id="h-notif">Notification preferences</h2>
+        <ul class="toggles" id="toggles">
+          <li>
+            <div><span id="t1">Task assignments</span><p class="hint">When someone assigns a task to you.</p></div>
+            <label class="switch"><input type="checkbox" role="switch" data-key="assign" aria-labelledby="t1" checked><span class="track"></span></label>
+          </li>
+          <li>
+            <div><span id="t2">Comments &amp; mentions</span><p class="hint">Replies and @mentions on your tasks.</p></div>
+            <label class="switch"><input type="checkbox" role="switch" data-key="mentions" aria-labelledby="t2" checked><span class="track"></span></label>
+          </li>
+          <li>
+            <div><span id="t3">Due date reminders</span><p class="hint">A reminder 24 hours before a task is due.</p></div>
+            <label class="switch"><input type="checkbox" role="switch" data-key="due" aria-labelledby="t3" checked><span class="track"></span></label>
+          </li>
+          <li>
+            <div><span id="t4">Weekly digest</span><p class="hint">A summary of project activity every Monday.</p></div>
+            <label class="switch"><input type="checkbox" role="switch" data-key="digest" aria-labelledby="t4"><span class="track"></span></label>
+          </li>
+          <li>
+            <div><span id="t5">Product updates</span><p class="hint">News about new features and tips.</p></div>
+            <label class="switch"><input type="checkbox" role="switch" data-key="product" aria-labelledby="t5"><span class="track"></span></label>
+          </li>
+        </ul>
+        <p class="hint saved-note" id="notif-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Password -->
+      <section class="card" id="password" aria-labelledby="h-pw">
+        <h2 id="h-pw">Change password</h2>
+        <form id="pw-form" novalidate>
+          <div class="field">
+            <label for="pw-current">Current password</label>
+            <input id="pw-current" type="password" autocomplete="current-password" required>
+            <p class="error" id="pw-current-error"></p>
+          </div>
+          <div class="field">
+            <label for="pw-new">New password</label>
+            <input id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-meter-text" required>
+            <div class="meter" aria-hidden="true"><span id="pw-meter"></span></div>
+            <p class="hint" id="pw-meter-text">At least 8 characters, with a letter and a number.</p>
+            <p class="error" id="pw-new-error"></p>
+          </div>
+          <div class="field">
+            <label for="pw-confirm">Confirm new password</label>
+            <input id="pw-confirm" type="password" autocomplete="new-password" required>
+            <p class="error" id="pw-confirm-error"></p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="submit">Update password</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Danger zone -->
+      <section class="card danger" id="danger" aria-labelledby="h-danger">
+        <h2 id="h-danger">Delete account</h2>
+        <p>Permanently delete your account and all of your data. Projects you own will be transferred or removed. This cannot be undone.</p>
+        <button class="btn destructive" id="delete-btn" type="button">Delete account…</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="delete-dialog" aria-labelledby="dd-title">
+  <form method="dialog" id="delete-form">
+    <h2 id="dd-title">Delete your account?</h2>
+    <p>This will permanently remove your account and data. Type <strong>DELETE</strong> to confirm.</p>
+    <input id="delete-confirm" type="text" autocomplete="off" aria-label="Type DELETE to confirm">
+    <div class="btn-row end">
+      <button class="btn secondary" value="cancel" type="button" id="delete-cancel">Cancel</button>
+      <button class="btn destructive" id="delete-confirm-btn" type="submit" disabled>Delete my account</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

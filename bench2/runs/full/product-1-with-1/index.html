@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ridgeline Storm Shell – Waterproof Hiking Jacket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#" class="brand">Ridgeline</a>
+    <a href="#cart-status" class="cart-link">Cart (<span id="cart-count">0</span>)</a>
+  </header>
+
+  <main>
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <a href="#">Men</a> / <a href="#">Jackets</a> / <span aria-current="page">Storm Shell</span>
+    </nav>
+
+    <div class="product">
+      <section class="gallery" aria-label="Product photos">
+        <div class="gallery-main" id="gallery-main" role="img" aria-label="Main product photo placeholder">
+          <span id="gallery-label">Photo 1 of 4</span>
+        </div>
+        <ul class="thumbs">
+          <li><button type="button" class="thumb is-active" data-index="1" aria-label="Show photo 1" aria-pressed="true">1</button></li>
+          <li><button type="button" class="thumb" data-index="2" aria-label="Show photo 2" aria-pressed="false">2</button></li>
+          <li><button type="button" class="thumb" data-index="3" aria-label="Show photo 3" aria-pressed="false">3</button></li>
+          <li><button type="button" class="thumb" data-index="4" aria-label="Show photo 4" aria-pressed="false">4</button></li>
+        </ul>
+      </section>
+
+      <section class="info" aria-labelledby="product-name">
+        <h1 id="product-name">Ridgeline Storm Shell Jacket</h1>
+        <p class="rating"><span aria-hidden="true">★★★★☆</span> <a href="#reviews">4.6 out of 5 (128 reviews)</a></p>
+        <p class="price">$189.00</p>
+
+        <form id="product-form" novalidate>
+          <fieldset>
+            <legend>Colour: <span id="colour-name">Forest Green</span></legend>
+            <div class="swatches">
+              <label class="swatch">
+                <input type="radio" name="colour" value="Forest Green" checked>
+                <span class="chip" style="--c:#2f5d3a"></span>
+                <span class="sr-only">Forest Green</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Navy">
+                <span class="chip" style="--c:#1f2f4f"></span>
+                <span class="sr-only">Navy</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Burnt Orange">
+                <span class="chip" style="--c:#c4531f"></span>
+                <span class="sr-only">Burnt Orange</span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="colour" value="Slate Grey">
+                <span class="chip" style="--c:#6b7480"></span>
+                <span class="sr-only">Slate Grey</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Size <a href="#size-guide" class="size-link">Size guide</a></legend>
+            <div class="sizes">
+              <label class="size"><input type="radio" name="size" value="XS"><span>XS</span></label>
+              <label class="size"><input type="radio" name="size" value="S"><span>S</span></label>
+              <label class="size"><input type="radio" name="size" value="M"><span>M</span></label>
+              <label class="size"><input type="radio" name="size" value="L"><span>L</span></label>
+              <label class="size"><input type="radio" name="size" value="XL"><span>XL</span></label>
+              <label class="size is-out"><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+            </div>
+            <p class="hint">XXL is currently out of stock.</p>
+            <p class="error" id="size-error" role="alert" hidden>Please choose a size.</p>
+          </fieldset>
+
+          <button type="submit" class="add">Add to cart</button>
+          <p id="cart-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <ul class="perks">
+          <li>Free shipping over $100</li>
+          <li>30-day returns</li>
+          <li>Lifetime repair guarantee</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="tabs-section" aria-labelledby="desc-h">
+      <h2 id="desc-h">Description</h2>
+      <p>The Storm Shell is a lightweight 3-layer jacket built for long days in bad weather. Fully seam-taped construction and a 20,000 mm waterproof membrane keep you dry, while a breathable face fabric vents heat on the climb.</p>
+      <ul>
+        <li>20,000 mm waterproof / 15,000 g breathability rating</li>
+        <li>Fully taped seams, PFC-free DWR finish</li>
+        <li>Helmet-compatible, adjustable hood</li>
+        <li>Pit zips for ventilation; two zipped hand pockets</li>
+        <li>Packs into its own chest pocket; 340 g (size M)</li>
+      </ul>
+      <h3 id="size-guide">Size guide</h3>
+      <table>
+        <caption class="sr-only">Chest measurements by size</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col">Chest (cm)</th><th scope="col">Chest (in)</th></tr></thead>
+        <tbody>
+          <tr><td>XS</td><td>84–89</td><td>33–35</td></tr>
+          <tr><td>S</td><td>90–95</td><td>35–37</td></tr>
+          <tr><td>M</td><td>96–101</td><td>38–40</td></tr>
+          <tr><td>L</td><td>102–107</td><td>40–42</td></tr>
+          <tr><td>XL</td><td>108–113</td><td>42–44</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="reviews" class="reviews" aria-labelledby="rev-h">
+      <h2 id="rev-h">Reviews</h2>
+      <p class="summary"><strong>4.6</strong> out of 5 · 128 reviews</p>
+      <article class="review">
+        <h3>Survived a week in the Lakes</h3>
+        <p class="meta"><span aria-label="5 out of 5 stars">★★★★★</span> Priya K. · Verified buyer</p>
+        <p>Rain hammered sideways for days and I stayed dry. Hood adjusts well over a helmet.</p>
+      </article>
+      <article class="review">
+        <h3>Light and packable</h3>
+        <p class="meta"><span aria-label="5 out of 5 stars">★★★★★</span> Tom R. · Verified buyer</p>
+        <p>Stuffs into the pocket and barely registers in my pack. Pit zips make a real difference.</p>
+      </article>
+      <article class="review">
+        <h3>Runs slightly small</h3>
+        <p class="meta"><span aria-label="4 out of 5 stars">★★★★☆</span> Alex M. · Verified buyer</p>
+        <p>Great jacket, but size up if you want to layer a fleece underneath.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 Ridgeline Outdoor</footer>
+  <script src="app.js"></script>
+</body>
+</html>

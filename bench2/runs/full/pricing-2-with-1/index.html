@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumia – Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="#">Lumia</a>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>Simple pricing for every photographer</h1>
+      <p>Start with Basic, or unlock the full toolkit with Pro. Cancel anytime.</p>
+
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" id="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" id="yearly" aria-pressed="false">Yearly <span class="badge">Save 20%</span></button>
+      </div>
+    </section>
+
+    <section class="plans" aria-label="Plans">
+      <article class="card">
+        <h2>Basic</h2>
+        <p class="desc">Essential editing for everyday photos.</p>
+        <p class="price"><span class="amount" data-monthly="4.99" data-yearly="3.99">$4.99</span><span class="per"> / month</span></p>
+        <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $47.88 yearly">Billed monthly</p>
+        <a class="btn" href="#">Choose Basic</a>
+        <ul>
+          <li>Crop, rotate &amp; straighten</li>
+          <li>20 filters &amp; presets</li>
+          <li>10 GB cloud storage</li>
+        </ul>
+      </article>
+
+      <article class="card featured">
+        <p class="tag">Most popular</p>
+        <h2>Pro</h2>
+        <p class="desc">Advanced tools for serious creators.</p>
+        <p class="price"><span class="amount" data-monthly="12.99" data-yearly="9.99">$12.99</span><span class="per"> / month</span></p>
+        <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $119.88 yearly">Billed monthly</p>
+        <a class="btn primary" href="#">Choose Pro</a>
+        <ul>
+          <li>Everything in Basic</li>
+          <li>RAW editing &amp; batch export</li>
+          <li>AI retouch &amp; background removal</li>
+          <li>1 TB cloud storage</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="compare" aria-labelledby="compare-h">
+      <h2 id="compare-h">Compare plans</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Feature comparison between Basic and Pro</caption>
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Basic</th><th scope="col">Pro</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Crop, rotate &amp; straighten</th><td><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Filters &amp; presets</th><td>20</td><td>200+</td></tr>
+            <tr><th scope="row">Cloud storage</th><td>10 GB</td><td>1 TB</td></tr>
+            <tr><th scope="row">RAW file editing</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Batch export</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">AI retouch &amp; background removal</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Export without watermark</th><td><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Support</th><td>Email</td><td>Priority</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Frequently asked questions</h2>
+      <details>
+        <summary>Can I switch plans later?</summary>
+        <p>Yes. Upgrade or downgrade at any time; changes apply at your next billing date, and upgrades are prorated.</p>
+      </details>
+      <details>
+        <summary>Is there a free trial?</summary>
+        <p>Both plans include a 14-day free trial. No charge until it ends, and you can cancel before then.</p>
+      </details>
+      <details>
+        <summary>What happens to my photos if I cancel?</summary>
+        <p>Your photos stay available to download for 60 days after cancellation.</p>
+      </details>
+      <details>
+        <summary>Which payment methods do you accept?</summary>
+        <p>All major credit and debit cards, plus Apple Pay and Google Pay.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 Lumia. All rights reserved.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

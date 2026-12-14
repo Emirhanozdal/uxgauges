@@ -1,0 +1,50 @@
+{
+ "id": "signup-2-with-2",
+ "task": "signup-2",
+ "kind": "signup",
+ "cond": "with",
+ "rep": 2,
+ "model": "claude-sonnet-5-5",
+ "ms": 34654,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.1003081,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11955,
+  "cache_read_input_tokens": 32701,
+  "output_tokens": 4921,
+  "output_tokens_details": {
+   "thinking_tokens": 77
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11955,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 374,
+    "cache_read_input_tokens": 19886,
+    "cache_creation_input_tokens": 4884,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4884
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I built the Shipyard registration page as `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser or run it, so it's untested.\n\n- **Fields:**\n  - Full name, email and phone number.\n  - Track as three selectable cards: Frontend, Backend and Data. Each has a one-line description.\n  - Password with a Show/Hide toggle and an 8-character minimum.\n- **Validation:**\n  - Fields are checked when you leave them and again on submit.\n  - Errors appear under each field, and focus jumps to the first invalid one.\n  - Error text, labels and the focus order are set up for screen readers and keyboard use.\n- **Layout:** It's a single centered card, and the track cards stack on narrow screens.\n- **On submit:** The form is replaced by a confirmation message with the person's first name, track and email. There is no backend yet, so nothing is sent or saved. To store registrations, replace the comment in `app.js` that marks the spot with a `fetch()` POST to your endpoint. Hash the password on the server and send it over HTTPS.\n\nTo preview it, open `index.html` in a browser.",
+ "stderr": ""
+}

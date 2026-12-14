@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dog Walking Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section class="pricing" aria-labelledby="pricing-title">
+      <header class="pricing-header">
+        <h1 id="pricing-title">Simple, fair dog-walking prices</h1>
+        <p>Insured, reliable walkers. Pick a single walk or save with a weekly package.</p>
+      </header>
+
+      <ul class="plans">
+        <li class="plan">
+          <h2>30-minute walk</h2>
+          <p class="price"><span class="amount">$20</span> <span class="unit">per walk</span></p>
+          <p class="desc">A quick stroll for potty breaks and a burst of energy.</p>
+          <button type="button" class="book" data-plan="30-minute walk">Book 30-minute walk</button>
+        </li>
+
+        <li class="plan">
+          <h2>60-minute walk</h2>
+          <p class="price"><span class="amount">$35</span> <span class="unit">per walk</span></p>
+          <p class="desc">A longer adventure, ideal for high-energy dogs.</p>
+          <button type="button" class="book" data-plan="60-minute walk">Book 60-minute walk</button>
+        </li>
+
+        <li class="plan featured">
+          <p class="badge">Best value</p>
+          <h2>Weekly package</h2>
+          <p class="price"><span class="amount">$90</span> <span class="unit">per week</span></p>
+          <p class="desc">5 thirty-minute walks, Monday to Friday. Save $10 versus single walks.</p>
+          <button type="button" class="book primary" data-plan="Weekly package">Book weekly package</button>
+        </li>
+      </ul>
+
+      <p id="booking-status" class="status" role="status" aria-live="polite"></p>
+
+      <aside class="policy" aria-labelledby="policy-title">
+        <h2 id="policy-title">Cancellation policy</h2>
+        <p>Cancel or reschedule free of charge up to 24 hours before your walk. Within 24 hours, a 50% fee applies. No-shows are charged in full. Weekly packages can be paused with 48 hours' notice.</p>
+      </aside>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

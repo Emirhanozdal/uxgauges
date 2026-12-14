@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Support – NetHaven Routers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <span class="logo" aria-hidden="true">◉</span> <strong>NetHaven</strong> Support
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h1>Contact Support</h1>
+    <p class="lead">Tell us what's going wrong and we'll get back to you by email.</p>
+
+    <p class="eta" id="eta" role="status">
+      <strong>Expected response time:</strong> <span id="etaText">within 1 business day</span>
+    </p>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic" required>
+          <option value="">Select a topic…</option>
+          <option value="connection">No internet / connection drops</option>
+          <option value="wifi">Wi-Fi speed or coverage</option>
+          <option value="setup">Setup &amp; installation</option>
+          <option value="firmware">Firmware update</option>
+          <option value="security">Security / suspicious activity</option>
+          <option value="warranty">Warranty &amp; returns</option>
+          <option value="other">Other</option>
+        </select>
+        <p class="error" id="topicErr" hidden>Please choose a topic.</p>
+      </div>
+
+      <div class="field">
+        <label for="message">Describe the problem</label>
+        <textarea id="message" name="message" rows="6" maxlength="2000" required
+          placeholder="Router model, what you expected, what happened, and anything you've already tried."></textarea>
+        <div class="row"><p class="error" id="messageErr" hidden>Please describe the problem (at least 20 characters).</p><span class="count" id="count">0 / 2000</span></div>
+      </div>
+
+      <div class="field">
+        <label for="file">Screenshot <span class="opt">(optional, PNG/JPG, max 5 MB)</span></label>
+        <input id="file" name="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        <p class="error" id="fileErr" hidden></p>
+        <div class="preview" id="preview" hidden>
+          <img id="previewImg" alt="Screenshot preview">
+          <button type="button" id="remove" class="link">Remove</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <p class="error" id="emailErr" hidden>Please enter a valid email address.</p>
+      </div>
+
+      <button type="submit" id="submit" class="primary">Submit request</button>
+    </form>
+
+    <div id="success" class="success" role="status" tabindex="-1" hidden>
+      <h2>Request received ✓</h2>
+      <p>Reference <strong id="ref"></strong>. We'll reply to <strong id="sentTo"></strong> <span id="etaDone"></span>.</p>
+      <button type="button" id="again" class="link">Send another request</button>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ridgeline Waterproof Hiking Jacket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#" class="logo">Northpeak</a>
+    <button class="cart-link" id="cart-button" aria-label="Cart">
+      Cart <span id="cart-count" aria-live="polite">0</span>
+    </button>
+  </header>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#">Men</a> / <a href="#">Jackets</a> / <span>Ridgeline Jacket</span>
+    </nav>
+
+    <section class="product">
+      <div class="gallery">
+        <div class="gallery-main" id="gallery-main" role="img" aria-label="Product photo placeholder">
+          <span id="gallery-label">Photo 1 of 4</span>
+        </div>
+        <div class="gallery-thumbs" role="tablist" aria-label="Product photos">
+          <button class="thumb active" role="tab" aria-selected="true" data-index="1">1</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="2">2</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="3">3</button>
+          <button class="thumb" role="tab" aria-selected="false" data-index="4">4</button>
+        </div>
+      </div>
+
+      <form class="details" id="product-form">
+        <p class="rating-summary"><span class="stars" aria-hidden="true">★★★★☆</span> 4.6 · <a href="#reviews">128 reviews</a></p>
+        <h1>Ridgeline Waterproof Hiking Jacket</h1>
+        <p class="price">$189.00</p>
+        <p class="tagline">3-layer, fully seam-sealed shell that keeps you dry from drizzle to downpour.</p>
+
+        <fieldset>
+          <legend>Colour: <span id="colour-name">Forest Green</span></legend>
+          <div class="swatches">
+            <label><input type="radio" name="colour" value="Forest Green" checked><span class="swatch" style="--c:#2f5d3a"></span><span class="sr-only">Forest Green</span></label>
+            <label><input type="radio" name="colour" value="Midnight Navy"><span class="swatch" style="--c:#1d2b4a"></span><span class="sr-only">Midnight Navy</span></label>
+            <label><input type="radio" name="colour" value="Burnt Orange"><span class="swatch" style="--c:#c2561f"></span><span class="sr-only">Burnt Orange</span></label>
+            <label><input type="radio" name="colour" value="Slate Grey"><span class="swatch" style="--c:#6b7480"></span><span class="sr-only">Slate Grey</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Size: <span id="size-name">Select a size</span></legend>
+          <div class="sizes">
+            <label><input type="radio" name="size" value="XS"><span>XS</span></label>
+            <label><input type="radio" name="size" value="S"><span>S</span></label>
+            <label><input type="radio" name="size" value="M"><span>M</span></label>
+            <label><input type="radio" name="size" value="L"><span>L</span></label>
+            <label><input type="radio" name="size" value="XL"><span>XL</span></label>
+            <label class="out"><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+          </div>
+          <p class="error" id="size-error" role="alert" hidden>Please choose a size.</p>
+        </fieldset>
+
+        <button type="submit" class="add-to-cart">Add to cart</button>
+        <p class="status" id="status" role="status"></p>
+
+        <ul class="perks">
+          <li>Free shipping over $75</li>
+          <li>30-day free returns</li>
+        </ul>
+      </form>
+    </section>
+
+    <section class="info">
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" aria-selected="true" aria-controls="panel-description" id="tab-description">Description</button>
+        <button role="tab" class="tab" aria-selected="false" aria-controls="panel-reviews" id="tab-reviews">Reviews (3)</button>
+      </div>
+
+      <div id="panel-description" class="panel" role="tabpanel" aria-labelledby="tab-description">
+        <h2>About this jacket</h2>
+        <p>The Ridgeline is built for long days on wet trails. A 3-layer 20,000 mm waterproof membrane with fully taped seams blocks rain, while the breathable lining lets sweat escape when the climb gets steep.</p>
+        <ul>
+          <li>20,000 mm waterproof / 15,000 g breathability rating</li>
+          <li>Fully seam-sealed, PFC-free DWR finish</li>
+          <li>Helmet-compatible, adjustable storm hood</li>
+          <li>Pit zips for ventilation</li>
+          <li>Two hand pockets and one chest pocket, all water-resistant zips</li>
+          <li>Packs into its own pocket (approx. 0.5 L)</li>
+          <li>Weight: 380 g (size M)</li>
+        </ul>
+        <h3>Care</h3>
+        <p>Machine wash at 30 °C with a technical wash. Tumble dry low to reactivate the DWR finish.</p>
+      </div>
+
+      <div id="panel-reviews" class="panel" role="tabpanel" aria-labelledby="tab-reviews" hidden>
+        <h2 id="reviews">Customer reviews</h2>
+        <article class="review">
+          <header><span class="stars" aria-label="5 out of 5">★★★★★</span> <strong>Survived a Scottish week</strong></header>
+          <p>Seven days of rain in the Highlands and I stayed dry. The hood is excellent in wind.</p>
+          <small>Hamish R. · Verified buyer</small>
+        </article>
+        <article class="review">
+          <header><span class="stars" aria-label="4 out of 5">★★★★☆</span> <strong>Great, runs slightly large</strong></header>
+          <p>Light and packable with lots of room for layers. I'd size down if you prefer a trim fit.</p>
+          <small>Priya K. · Verified buyer</small>
+        </article>
+        <article class="review">
+          <header><span class="stars" aria-label="4 out of 5">★★★★☆</span> <strong>Good value</strong></header>
+          <p>Breathes better than my old jacket. Pit zips make a real difference on climbs.</p>
+          <small>Tom L. · Verified buyer</small>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

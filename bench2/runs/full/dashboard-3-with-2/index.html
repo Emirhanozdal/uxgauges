@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Users</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <h1>Users</h1>
+    <p class="muted" id="summary" aria-live="polite"></p>
+  </header>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="search">Search</label>
+      <input id="search" type="search" placeholder="Name or email" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role">
+        <option value="">All roles</option>
+        <option>Admin</option>
+        <option>Editor</option>
+        <option>Viewer</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pageSize">Rows per page</label>
+      <select id="pageSize">
+        <option selected>5</option><option>10</option><option>20</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>No users match your filters.</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <button id="prev" type="button">Previous</button>
+    <span id="pageInfo" aria-live="polite"></span>
+    <button id="next" type="button">Next</button>
+  </nav>
+</main>
+
+<dialog id="editDialog">
+  <form id="editForm" method="dialog">
+    <h2>Edit user</h2>
+    <div class="field">
+      <label for="eName">Name</label>
+      <input id="eName" required>
+    </div>
+    <div class="field">
+      <label for="eEmail">Email</label>
+      <input id="eEmail" type="email" required>
+    </div>
+    <div class="field">
+      <label for="eRole">Role</label>
+      <select id="eRole">
+        <option>Admin</option><option>Editor</option><option>Viewer</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="eStatus">Status</label>
+      <select id="eStatus">
+        <option>Active</option><option>Suspended</option>
+      </select>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="editCancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="deleteDialog">
+  <form method="dialog">
+    <h2>Remove user</h2>
+    <p id="deleteText"></p>
+    <div class="dialog-actions">
+      <button type="button" id="deleteCancel">Cancel</button>
+      <button type="button" id="deleteConfirm" class="danger">Remove</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

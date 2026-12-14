@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumio Pricing – Basic and Pro plans</title>
+  <meta name="description" content="Simple pricing for Lumio, the photo editor. Compare Basic and Pro.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Lumio home">Lumio</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Simple pricing for every photographer</h1>
+      <p class="lede">Start with Basic, upgrade to Pro when you need more power. Cancel any time.</p>
+
+      <div class="billing" role="group" aria-label="Billing period">
+        <button type="button" class="billing-btn" data-period="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="billing-btn" data-period="yearly" aria-pressed="false">
+          Yearly <span class="badge">Save 20%</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="plans" aria-label="Plans">
+      <article class="plan" aria-labelledby="basic-title">
+        <h2 id="basic-title">Basic</h2>
+        <p class="plan-desc">Everything you need to edit and share great photos.</p>
+        <p class="price">
+          <span class="amount" data-monthly="8" data-yearly="6.40">$8</span>
+          <span class="per">/ month</span>
+        </p>
+        <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $76.80 yearly">Billed monthly</p>
+        <a class="btn btn-secondary" href="#signup-basic">Choose Basic</a>
+        <ul class="features">
+          <li>Essential editing tools</li>
+          <li>20 filters and presets</li>
+          <li>10 GB cloud storage</li>
+          <li>Export up to 12 MP</li>
+        </ul>
+      </article>
+
+      <article class="plan plan-featured" aria-labelledby="pro-title">
+        <p class="ribbon">Most popular</p>
+        <h2 id="pro-title">Pro</h2>
+        <p class="plan-desc">Advanced tools for serious editing and professional work.</p>
+        <p class="price">
+          <span class="amount" data-monthly="16" data-yearly="12.80">$16</span>
+          <span class="per">/ month</span>
+        </p>
+        <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $153.60 yearly">Billed monthly</p>
+        <a class="btn btn-primary" href="#signup-pro">Choose Pro</a>
+        <ul class="features">
+          <li>Everything in Basic</li>
+          <li>RAW editing and batch processing</li>
+          <li>AI retouching and background removal</li>
+          <li>1 TB cloud storage</li>
+          <li>Full-resolution export</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare plans</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Feature comparison between the Basic and Pro plans</caption>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Basic</th>
+              <th scope="col">Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Essential editing tools</th><td><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Filters and presets</th><td>20</td><td>200+</td></tr>
+            <tr><th scope="row">Cloud storage</th><td>10 GB</td><td>1 TB</td></tr>
+            <tr><th scope="row">Maximum export size</th><td>12 MP</td><td>Full resolution</td></tr>
+            <tr><th scope="row">RAW editing</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Batch processing</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">AI retouching</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Background removal</th><td><span class="no" aria-label="Not included">–</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+            <tr><th scope="row">Support</th><td>Email</td><td>Priority email and chat</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details>
+        <summary>Can I switch plans later?</summary>
+        <p>Yes. Upgrade or downgrade at any time from your account settings. Changes apply at your next billing date, and upgrades are prorated.</p>
+      </details>
+      <details>
+        <summary>Is there a free trial?</summary>
+        <p>Both plans include a 14-day free trial. You won't be charged until the trial ends, and you can cancel before then.</p>
+      </details>
+      <details>
+        <summary>What happens to my photos if I cancel?</summary>
+        <p>Your photos stay available to download for 60 days after cancellation. Nothing is deleted without notice.</p>
+      </details>
+      <details>
+        <summary>Do you offer refunds?</summary>
+        <p>If you're not happy, contact us within 30 days of your first payment for a full refund.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>© 2026 Lumio. Prices in USD.</p></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

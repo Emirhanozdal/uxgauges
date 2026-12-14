@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storefront Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand"><span class="logo" aria-hidden="true">S</span> Storefront</div>
+      <nav>
+        <ul>
+          <li><a href="#" aria-current="page"><span aria-hidden="true">▦</span> Dashboard</a></li>
+          <li><a href="#"><span aria-hidden="true">🛒</span> Orders</a></li>
+          <li><a href="#"><span aria-hidden="true">📦</span> Products</a></li>
+          <li><a href="#"><span aria-hidden="true">👥</span> Customers</a></li>
+          <li><a href="#"><span aria-hidden="true">📈</span> Analytics</a></li>
+          <li><a href="#"><span aria-hidden="true">⚙</span> Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main id="main">
+      <header class="topbar">
+        <div><h1>Dashboard</h1><p class="sub">Changes compare with the previous period</p></div>
+        <label class="range">
+          <span>Period</span>
+          <select id="range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+      </header>
+
+      <section class="cards" aria-label="Key metrics">
+        <article class="card"><h2>Revenue</h2><p class="value" id="m-revenue">$48,290</p><p class="delta up"></p></article>
+        <article class="card"><h2>Orders</h2><p class="value" id="m-orders">1,284</p><p class="delta up"></p></article>
+        <article class="card"><h2>Visitors</h2><p class="value" id="m-visitors">36,420</p><p class="delta down"></p></article>
+        <article class="card"><h2>Conversion</h2><p class="value" id="m-conv">3.53%</p><p class="delta up"></p></article>
+      </section>
+
+      <section class="panel" aria-labelledby="sales-h">
+        <div class="panel-head">
+          <h2 id="sales-h">Sales over time</h2>
+          <button type="button" id="toggle" aria-pressed="false">View as table</button>
+        </div>
+        <div id="chart" class="chart" role="img" aria-label="Line chart of daily sales (sample data)"></div>
+        <div id="chart-table" class="table-wrap" hidden></div>
+        <p class="note">Placeholder chart with sample data. Connect your store's API to replace it.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="orders-h">
+        <div class="panel-head"><h2 id="orders-h">Recent orders</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Status</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

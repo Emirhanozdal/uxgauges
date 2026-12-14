@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account settings · Taskly</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <span class="brand">Taskly</span>
+    <nav aria-label="Settings sections">
+      <a href="#profile">Profile</a>
+      <a href="#notifications">Notifications</a>
+      <a href="#password">Password</a>
+      <a href="#danger">Delete account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Account settings</h1>
+    <p class="lead">Manage your profile, notifications and security.</p>
+
+    <section class="card" id="profile" aria-labelledby="profile-h">
+      <h2 id="profile-h">Profile</h2>
+      <form id="profile-form" novalidate>
+        <div class="avatar-row">
+          <img id="avatar-preview" class="avatar" alt="Your avatar" width="80" height="80">
+          <div>
+            <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" hidden>
+            <button type="button" class="btn" id="avatar-btn">Upload new photo</button>
+            <button type="button" class="btn btn-link" id="avatar-remove">Remove</button>
+            <p class="hint" id="avatar-hint">PNG, JPG or WebP, up to 2 MB.</p>
+            <p class="error" id="avatar-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required>
+          <p class="error" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <p class="error" id="email-error"></p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save profile</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="notifications" aria-labelledby="notif-h">
+      <h2 id="notif-h">Notification preferences</h2>
+      <p class="hint">Changes are saved automatically.</p>
+      <ul class="toggles" id="toggle-list"></ul>
+    </section>
+
+    <section class="card" id="password" aria-labelledby="pw-h">
+      <h2 id="pw-h">Change password</h2>
+      <form id="password-form" novalidate>
+        <div class="field">
+          <label for="pw-current">Current password</label>
+          <input id="pw-current" type="password" autocomplete="current-password" required>
+          <p class="error" id="pw-current-error"></p>
+        </div>
+        <div class="field">
+          <label for="pw-new">New password</label>
+          <input id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-new-hint pw-new-error" required>
+          <p class="hint" id="pw-new-hint">At least 8 characters, including a letter and a number.</p>
+          <p class="error" id="pw-new-error"></p>
+        </div>
+        <div class="field">
+          <label for="pw-confirm">Confirm new password</label>
+          <input id="pw-confirm" type="password" autocomplete="new-password" required>
+          <p class="error" id="pw-confirm-error"></p>
+        </div>
+        <label class="inline"><input type="checkbox" id="pw-show"> Show passwords</label>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Update password</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card danger" id="danger" aria-labelledby="danger-h">
+      <h2 id="danger-h">Delete account</h2>
+      <p>Permanently delete your account, projects and tasks. This can’t be undone.</p>
+      <button type="button" class="btn btn-danger" id="delete-btn">Delete account…</button>
+    </section>
+  </main>
+
+  <dialog id="delete-dialog" aria-labelledby="dlg-h">
+    <form method="dialog" id="delete-form">
+      <h2 id="dlg-h">Delete your account?</h2>
+      <p>All your data will be permanently removed. Type <strong>DELETE</strong> to confirm.</p>
+      <label for="delete-confirm" class="sr-only">Type DELETE to confirm</label>
+      <input id="delete-confirm" type="text" autocomplete="off" placeholder="DELETE">
+      <div class="actions">
+        <button type="button" class="btn" id="delete-cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" id="delete-confirm-btn" disabled>Delete permanently</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

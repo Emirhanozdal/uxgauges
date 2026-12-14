@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftwood — The sleep ring that lets you rest</title>
+<meta name="description" content="Driftwood is a sleep tracking ring. Wear it, forget it, wake up understanding your night.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Driftwood home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+    Driftwood
+  </a>
+  <nav aria-label="Primary">
+    <a href="#features">Features</a>
+    <a href="#stories">Stories</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn btn-small" href="#preorder">Pre-order</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Sleep tracking ring · Ships spring 2027</p>
+      <h1>Sleep deeper.<br>Wake up <em>knowing why.</em></h1>
+      <p class="lead">Driftwood is a featherlight titanium ring that tracks your sleep stages, heart rate, and recovery — without a screen, a buzz, or a charger on your nightstand.</p>
+      <div class="cta-row">
+        <a id="preorder" class="btn" href="#preorder-form" data-preorder>Pre-order for $249</a>
+        <span class="note">Fully refundable until it ships.</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="ring"><div class="ring-inner"></div></div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <h2 class="section-title">Built for the hours you're not awake for</h2>
+
+    <article class="feature">
+      <div class="feature-copy">
+        <p class="eyebrow">01 · Accuracy</p>
+        <h3>Clinical-grade sensing, on one finger</h3>
+        <p>Medical-grade infrared sensors read your pulse, blood oxygen, and skin temperature every few seconds, then map your night into light, deep, and REM sleep.</p>
+      </div>
+      <div class="feature-art art-a" aria-hidden="true">
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" points="0,80 30,80 30,40 80,40 80,100 140,100 140,60 190,60 190,20 230,20 230,70 300,70"/></svg>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-copy">
+        <p class="eyebrow">02 · Comfort</p>
+        <h3>So light you'll forget it's there</h3>
+        <p>3 grams of recycled titanium with a smooth, seamless inner shell. No screen to glow, no strap to pinch. Water resistant to 100 m, in sizes 5–14.</p>
+      </div>
+      <div class="feature-art art-b" aria-hidden="true"><div class="ring small"><div class="ring-inner"></div></div></div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-copy">
+        <p class="eyebrow">03 · Battery</p>
+        <h3>Eight days between charges</h3>
+        <p>Top it up in its pocket-sized dock while you shower. Your data stays on-device by default, and you decide what, if anything, gets synced.</p>
+      </div>
+      <div class="feature-art art-c" aria-hidden="true"><div class="battery"><span></span></div></div>
+    </article>
+  </section>
+
+  <section id="stories" class="testimonials">
+    <h2 class="section-title">Early testers are sleeping differently</h2>
+    <div class="cards">
+      <figure class="card">
+        <blockquote>“I stopped checking the app every morning because the ring just made me go to bed earlier. Two weeks in, I'm 40 minutes ahead.”</blockquote>
+        <figcaption><strong>Maya R.</strong> · Nurse, night-shift rotation</figcaption>
+      </figure>
+      <figure class="card">
+        <blockquote>“Finally a tracker I can wear to bed without it digging in. I honestly forget it's on until the morning summary.”</blockquote>
+        <figcaption><strong>Daniel K.</strong> · Marathon runner</figcaption>
+      </figure>
+      <figure class="card">
+        <blockquote>“The temperature trend caught a cold two days before I felt it. Quietly impressive.”</blockquote>
+        <figcaption><strong>Priya S.</strong> · Product designer</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2 class="section-title">Questions, answered</h2>
+    <div class="faq-list">
+      <details>
+        <summary>When will my ring ship?</summary>
+        <p>Pre-orders ship in spring 2027, in the order they were placed. We'll email you to confirm your size and shipping date.</p>
+      </details>
+      <details>
+        <summary>Is there a subscription?</summary>
+        <p>No. Core sleep tracking, trends, and insights are included with the ring. Optional extended coaching may be offered later, but never required.</p>
+      </details>
+      <details>
+        <summary>Does it work with iPhone and Android?</summary>
+        <p>Yes. The Driftwood app supports iOS 16+ and Android 11+, and can export to Apple Health and Health Connect.</p>
+      </details>
+      <details>
+        <summary>How do I find my size?</summary>
+        <p>We'll send a free plastic sizing kit before you confirm your size, so you can try sizes for a few days.</p>
+      </details>
+      <details>
+        <summary>Can I get a refund?</summary>
+        <p>Pre-orders are fully refundable until your ring ships, and returnable within 30 days after it arrives.</p>
+      </details>
+      <details>
+        <summary>Is Driftwood a medical device?</summary>
+        <p>No. Driftwood is a wellness product and is not intended to diagnose, treat, or prevent any condition.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="preorder-form" class="final">
+    <h2>Your best night is on its way.</h2>
+    <p>Reserve your Driftwood today. Fully refundable until it ships.</p>
+    <form id="reserve" novalidate>
+      <label for="email" class="sr">Email address</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <button class="btn" type="submit">Reserve my ring</button>
+    </form>
+    <p id="form-msg" class="form-msg" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Driftwood Labs. Not a medical device.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

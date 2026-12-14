@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiln &amp; Kettle Ceramic Pour-Over Coffee Set</title>
+  <meta name="description" content="Hand-glazed stoneware pour-over set: dripper, 600 ml server and two mugs.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#">Kiln &amp; Kettle</a>
+    <button class="basket-btn" id="basket-open" type="button" aria-haspopup="dialog">
+      Basket <span class="badge" id="basket-count" aria-label="0 items">0</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="#">Home</a> / <a href="#">Coffee</a> / <span aria-current="page">Pour-over sets</span>
+    </nav>
+
+    <section class="product" aria-labelledby="title">
+      <div class="gallery">
+        <div class="stage" id="stage" role="img" aria-label="Product image"></div>
+        <div class="thumbs" id="thumbs" role="group" aria-label="Product images"></div>
+      </div>
+
+      <div class="info">
+        <p class="eyebrow">Stoneware · Hand-glazed</p>
+        <h1 id="title">Ceramic Pour-Over Coffee Set</h1>
+        <p class="rating"><span aria-hidden="true">★★★★★</span> <span>4.8 out of 5 · <a href="#reviews">214 reviews</a></span></p>
+
+        <p class="price" id="price" data-price="68">£68.00</p>
+        <p class="stock" id="stock">In stock – ships within 1 working day</p>
+
+        <p class="lead">Dripper, 600&nbsp;ml server and two 250&nbsp;ml mugs, fired together so the glaze matches. Brews 1–4 cups with any size&nbsp;02 paper filter.</p>
+
+        <form id="buy" novalidate>
+          <fieldset class="finish">
+            <legend>Glaze: <span id="finish-name">Oat</span></legend>
+            <label><input type="radio" name="finish" value="Oat" checked><span class="swatch" style="--c:#d9c7a8"></span><span class="sr">Oat</span></label>
+            <label><input type="radio" name="finish" value="Slate"><span class="swatch" style="--c:#4b5560"></span><span class="sr">Slate</span></label>
+            <label><input type="radio" name="finish" value="Sage"><span class="swatch" style="--c:#97a78b"></span><span class="sr">Sage</span></label>
+          </fieldset>
+
+          <div class="buy-row">
+            <div class="qty">
+              <label for="qty">Quantity</label>
+              <div class="qty-ctl">
+                <button type="button" id="dec" aria-label="Decrease quantity">−</button>
+                <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1">
+                <button type="button" id="inc" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button class="add" type="submit">Add to basket · <span id="line-total">£68.00</span></button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="shipping" aria-labelledby="ship-h">
+          <h2 id="ship-h">Shipping &amp; returns</h2>
+          <ul>
+            <li><strong>Free standard delivery</strong> on orders over £50 (otherwise £4.95)</li>
+            <li><strong>Standard:</strong> <span id="eta-std">3–5 working days</span></li>
+            <li><strong>Express:</strong> <span id="eta-exp">next working day</span> for £8.95</li>
+            <li><strong>Packed plastic-free</strong> in recycled moulded pulp, breakage replaced at no cost</li>
+            <li><strong>30-day returns</strong> on unused items</li>
+          </ul>
+        </section>
+
+        <details class="specs">
+          <summary>Details &amp; care</summary>
+          <ul>
+            <li>Stoneware, lead-free glaze, fired at 1260&nbsp;°C</li>
+            <li>Server 600&nbsp;ml · mugs 250&nbsp;ml each</li>
+            <li>Dishwasher, microwave and oven safe to 200&nbsp;°C</li>
+            <li>Each piece is handmade, so small variations are expected</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="also" aria-labelledby="also-h">
+      <h2 id="also-h">Customers also bought</h2>
+      <ul class="row" id="also-row"></ul>
+    </section>
+
+    <section id="reviews" class="reviews" aria-labelledby="rev-h">
+      <h2 id="rev-h">What customers say</h2>
+      <blockquote>“Sturdy, beautiful, and my morning cup tastes noticeably cleaner.” <cite>— Maya R.</cite></blockquote>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>© 2026 Kiln &amp; Kettle. Demo page.</p></footer>
+
+  <dialog id="basket" aria-labelledby="basket-h">
+    <form method="dialog" class="dlg-head">
+      <h2 id="basket-h">Your basket</h2>
+      <button aria-label="Close basket">✕</button>
+    </form>
+    <ul id="basket-items" class="basket-items"></ul>
+    <p class="empty" id="basket-empty">Your basket is empty.</p>
+    <div class="basket-foot" id="basket-foot">
+      <p class="sum"><span>Subtotal</span> <strong id="subtotal">£0.00</strong></p>
+      <p class="note" id="ship-note"></p>
+      <button class="add" type="button" id="checkout">Checkout</button>
+    </div>
+  </dialog>
+
+  <!-- SVG illustrations (shared palette via CSS variable --g) -->
+  <template id="art-set">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="400" height="400" class="bg"/>
+      <ellipse cx="200" cy="350" rx="170" ry="16" fill="#0001"/>
+      <g class="glaze">
+        <path d="M120 120h120l-20 60h-80z"/>
+        <path d="M110 200h140l-10 140q-2 10-12 10h-96q-10 0-12-10z"/>
+        <path d="M250 225q40 5 40 40t-42 40" fill="none" stroke="var(--g)" stroke-width="12"/>
+        <path d="M290 270h70l-6 55q-1 8-9 8h-40q-8 0-9-8z" transform="translate(-10 12)"/>
+      </g>
+      <rect x="110" y="195" width="140" height="10" class="rim"/>
+    </svg>
+  </template>
+  <template id="art-dripper">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="400" height="400" class="bg"/>
+      <ellipse cx="200" cy="330" rx="120" ry="12" fill="#0001"/>
+      <g class="glaze">
+        <path d="M90 130h220l-70 150h-80z"/>
+        <rect x="150" y="280" width="100" height="36" rx="6"/>
+      </g>
+      <ellipse cx="200" cy="130" rx="110" ry="14" class="rim"/>
+      <g stroke="#0003" stroke-width="3"><path d="M150 150l35 120M200 150v125M250 150l-35 120"/></g>
+    </svg>
+  </template>
+  <template id="art-server">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="400" height="400" class="bg"/>
+      <ellipse cx="200" cy="350" rx="110" ry="12" fill="#0001"/>
+      <g class="glaze">
+        <path d="M130 90h110q10 70 20 130t-20 120h-110q-30-60-20-120t20-130z"/>
+        <path d="M262 150q60 10 60 70t-60 70" fill="none" stroke="var(--g)" stroke-width="14"/>
+      </g>
+      <path d="M140 230h100l8 40q-58 18-116 0z" fill="#5a3a24"/>
+      <rect x="125" y="85" width="120" height="12" rx="6" class="rim"/>
+    </svg>
+  </template>
+  <template id="art-mugs">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="400" height="400" class="bg"/>
+      <ellipse cx="200" cy="330" rx="160" ry="14" fill="#0001"/>
+      <g class="glaze">
+        <path d="M70 190h110l-8 120q-1 14-14 14h-66q-13 0-14-14z"/>
+        <path d="M180 210q36 4 36 34t-38 36" fill="none" stroke="var(--g)" stroke-width="11"/>
+        <path d="M220 170h110l-8 140q-1 14-14 14h-66q-13 0-14-14z"/>
+        <path d="M330 190q36 4 36 34t-38 36" fill="none" stroke="var(--g)" stroke-width="11" transform="translate(0 0)"/>
+      </g>
+      <ellipse cx="125" cy="192" rx="55" ry="7" fill="#5a3a24"/>
+      <ellipse cx="275" cy="172" rx="55" ry="7" fill="#5a3a24"/>
+    </svg>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

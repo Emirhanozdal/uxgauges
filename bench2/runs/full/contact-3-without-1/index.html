@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a Demo – PeopleFlow HR Software</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="pitch">
+      <p class="brand">PeopleFlow</p>
+      <h1>See how PeopleFlow simplifies HR</h1>
+      <p class="lead">Book a personalized 30-minute demo with one of our HR specialists.</p>
+      <ul>
+        <li>Onboarding, payroll and time-off in one place</li>
+        <li>Performance reviews and engagement surveys</li>
+        <li>Real-time people analytics</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <form id="demo-form" novalidate>
+        <h2>Request your demo</h2>
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required>
+          <span class="error" id="name-error" role="alert"></span>
+        </div>
+
+        <div class="field">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          <span class="error" id="email-error" role="alert"></span>
+        </div>
+
+        <div class="field">
+          <label for="size">Company size</label>
+          <select id="size" name="size" required>
+            <option value="">Select…</option>
+            <option>1–49 employees</option>
+            <option>50–199 employees</option>
+            <option>200–999 employees</option>
+            <option>1,000–4,999 employees</option>
+            <option>5,000+ employees</option>
+          </select>
+          <span class="error" id="size-error" role="alert"></span>
+        </div>
+
+        <div class="field">
+          <label for="date">Preferred date</label>
+          <input id="date" name="date" type="date" required>
+          <span class="error" id="date-error" role="alert"></span>
+        </div>
+
+        <button type="submit" id="submit">Request demo</button>
+      </form>
+
+      <div id="success" class="success" hidden tabindex="-1">
+        <h2>Thanks! You're on our list.</h2>
+        <p id="success-msg"></p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

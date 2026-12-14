@@ -1,0 +1,50 @@
+{
+ "id": "dashboard-2-without-1",
+ "task": "dashboard-2",
+ "kind": "dashboard",
+ "cond": "without",
+ "rep": 1,
+ "model": "claude-sonnet-5-5",
+ "ms": 26388,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.09163869999999999,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 11102,
+  "cache_read_input_tokens": 55987,
+  "output_tokens": 4162,
+  "output_tokens_details": {
+   "thinking_tokens": 136
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11102,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 389,
+    "cache_read_input_tokens": 23466,
+    "cache_creation_input_tokens": 451,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 451
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 5,
+ "isError": false,
+ "result": "I built the task board in `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser, so it's untested. Open `index.html` to use it.\n\n- **Columns:** To do, Doing and Done each show a task count and a \"No tasks\" placeholder when empty. On narrow screens they stack.\n- **Cards:** each card has a title and an assignee badge. The ← and → buttons move it between columns, and ✕ deletes it.\n- **Add task:** the \"+ Add task\" button opens a dialog with a title and an assignee field. The assignee field suggests existing names, and you can type a new one. New tasks go into To do. If a filter is active, the assignee field starts pre-filled with that person.\n- **Filter:** the dropdown is built from the assignees on the board and defaults to \"Everyone\". It resets to \"Everyone\" if the person you filtered on no longer has any tasks.\n- **Saving:** tasks are saved in the browser's `localStorage`, so they stay between reloads. It starts with four sample tasks, which you can delete.\n\nI used buttons to move cards instead of drag-and-drop to keep it simple. I can add drag-and-drop if you want it.",
+ "stderr": ""
+}

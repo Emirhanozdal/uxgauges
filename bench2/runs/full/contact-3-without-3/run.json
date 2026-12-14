@@ -1,0 +1,50 @@
+{
+ "id": "contact-3-without-3",
+ "task": "contact-3",
+ "kind": "contact",
+ "cond": "without",
+ "rep": 3,
+ "model": "claude-sonnet-5-5",
+ "ms": 24537,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.08193519999999999,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 10499,
+  "cache_read_input_tokens": 32512,
+  "output_tokens": 3668,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10499,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 388,
+    "cache_read_input_tokens": 19697,
+    "cache_creation_input_tokens": 3617,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3617
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I created the demo page in three files: `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser or tested it.\n\n- **Layout:** There's a short pitch on the left and the form card on the right. On narrow screens they stack. The form has full name, work email, company size (a dropdown with five ranges), preferred date, and a \"Request demo\" button.\n- **Validation:** Each field is checked when you leave it, and again on submit. Errors appear under the field, and focus jumps to the first invalid one.\n  - **Name:** at least two characters.\n  - **Email:** must be a valid address. Free providers like Gmail and Outlook are rejected with \"Please use your work email.\"\n  - **Date:** it must be a future weekday, and the picker starts from tomorrow.\n- **Submit:** The button shows \"Sending…\" and then a thank-you message replaces the form. This is simulated. `app.js` has a TODO comment where you can swap in a real `fetch` to your backend.\n\nI made up the company name \"PeopleWorks\" and the indigo color scheme. Change the name in `index.html` and the colors in `styles.css`.\n\nTo try it, open `index.html` in a browser.",
+ "stderr": ""
+}

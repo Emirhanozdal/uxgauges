@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Task Board</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Team Task Board</h1>
+  <div class="controls">
+    <label for="filter">Assignee
+      <select id="filter"></select>
+    </label>
+    <button id="addBtn" type="button" class="primary">+ Add task</button>
+  </div>
+</header>
+
+<main class="board">
+  <section class="column" aria-labelledby="h-todo" data-status="todo">
+    <h2 id="h-todo">To do <span class="count" id="c-todo">0</span></h2>
+    <ul class="cards" id="list-todo"></ul>
+  </section>
+  <section class="column" aria-labelledby="h-doing" data-status="doing">
+    <h2 id="h-doing">Doing <span class="count" id="c-doing">0</span></h2>
+    <ul class="cards" id="list-doing"></ul>
+  </section>
+  <section class="column" aria-labelledby="h-done" data-status="done">
+    <h2 id="h-done">Done <span class="count" id="c-done">0</span></h2>
+    <ul class="cards" id="list-done"></ul>
+  </section>
+</main>
+
+<dialog id="dialog">
+  <form method="dialog" id="form">
+    <h2>New task</h2>
+    <label>Title
+      <input id="f-title" required maxlength="120" autocomplete="off">
+    </label>
+    <label>Assignee
+      <select id="f-assignee"></select>
+    </label>
+    <label>Status
+      <select id="f-status">
+        <option value="todo">To do</option>
+        <option value="doing">Doing</option>
+        <option value="done">Done</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary">Add task</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

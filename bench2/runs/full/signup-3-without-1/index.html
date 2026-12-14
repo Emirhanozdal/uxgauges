@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account – Pantry Notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Pantry Notes</h1>
+    <p class="sub">Create your account to start saving recipes.</p>
+
+    <form id="signup-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint password-error">
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+        <p class="error" id="password-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required aria-describedby="confirm-error">
+        <p class="error" id="confirm-error" role="alert"></p>
+      </div>
+
+      <label class="check">
+        <input id="weekly" name="weekly" type="checkbox">
+        <span>Send me weekly recipes</span>
+      </label>
+
+      <button type="submit">Create account</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

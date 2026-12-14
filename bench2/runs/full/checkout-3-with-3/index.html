@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – Skyline Music Festival</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>Skyline Music Festival</h1>
+      <p class="meta">Sat, 20 Jun 2027 · 18:00 · Harbor Arena</p>
+    </header>
+
+    <form id="checkout" novalidate>
+      <div class="field">
+        <label for="qty">Tickets <span class="hint">($45.00 each, max 10)</span></label>
+        <div class="stepper">
+          <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+          <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1" required>
+          <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+        </div>
+        <p class="error" id="qty-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="name">Attendee name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+        <p class="error" id="name-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email <span class="hint">(tickets are sent here)</span></label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="promo">Promo code <span class="hint">(optional)</span></label>
+        <div class="promo-row">
+          <input id="promo" name="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-msg">
+          <button type="button" id="apply" class="secondary">Apply</button>
+        </div>
+        <p class="promo-msg" id="promo-msg" role="status"></p>
+      </div>
+
+      <dl class="summary" aria-label="Order summary">
+        <div><dt>Subtotal</dt><dd id="subtotal">$45.00</dd></div>
+        <div id="discount-row" hidden><dt>Discount <span id="discount-label"></span></dt><dd id="discount">−$0.00</dd></div>
+        <div class="total"><dt>Total</dt><dd id="total">$45.00</dd></div>
+      </dl>
+
+      <button type="submit" id="buy" class="primary">Buy tickets · <span id="buy-total">$45.00</span></button>
+      <p class="fine">Demo checkout – no payment is processed.</p>
+    </form>
+
+    <section id="confirmation" class="confirmation" tabindex="-1" hidden>
+      <h2>You're going! 🎉</h2>
+      <p id="confirm-text"></p>
+      <button type="button" id="again" class="secondary">Place another order</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Support – NetSpan Routers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap"><strong class="logo">NetSpan</strong> <span class="muted">Support</span></div>
+  </header>
+
+  <main class="wrap">
+    <h1>Contact support</h1>
+    <p class="lead">Tell us what's going wrong and we'll get back to you by email.</p>
+
+    <p class="response-time" role="note">
+      <strong>Expected response time:</strong> within <span id="eta">1 business day</span>.
+      <span class="muted">Urgent connection outages are prioritized.</span>
+    </p>
+
+    <form id="support-form" novalidate>
+      <div class="field">
+        <label for="topic">Topic <span class="req">(required)</span></label>
+        <select id="topic" name="topic" required aria-describedby="topic-err">
+          <option value="">Select a topic…</option>
+          <option value="connection">No internet / connection drops</option>
+          <option value="wifi">Wi-Fi speed or coverage</option>
+          <option value="setup">Setup and installation</option>
+          <option value="firmware">Firmware update</option>
+          <option value="security">Security and parental controls</option>
+          <option value="warranty">Warranty and returns</option>
+          <option value="other">Something else</option>
+        </select>
+        <p class="error" id="topic-err" hidden>Please choose a topic.</p>
+      </div>
+
+      <div class="field">
+        <label for="message">Describe the problem <span class="req">(required)</span></label>
+        <textarea id="message" name="message" rows="6" required minlength="20" maxlength="2000"
+          aria-describedby="message-hint message-err"
+          placeholder="Include your router model, what you expected, and what happened."></textarea>
+        <p class="hint" id="message-hint"><span id="count">0</span>/2000 characters (at least 20)</p>
+        <p class="error" id="message-err" hidden>Please describe the problem in at least 20 characters.</p>
+      </div>
+
+      <div class="field">
+        <label for="shot">Screenshot <span class="opt">(optional)</span></label>
+        <input id="shot" name="shot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="shot-hint shot-err">
+        <p class="hint" id="shot-hint">PNG, JPG, WebP or GIF, up to 5 MB.</p>
+        <p class="error" id="shot-err" hidden></p>
+        <div id="preview" class="preview" hidden>
+          <img id="preview-img" alt="Preview of attached screenshot">
+          <button type="button" id="remove-shot" class="link-btn">Remove</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email for reply <span class="req">(required)</span></label>
+        <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-err" placeholder="you@example.com">
+        <p class="error" id="email-err" hidden>Please enter a valid email address.</p>
+      </div>
+
+      <button type="submit" class="submit" id="submit">Send request</button>
+    </form>
+
+    <div id="success" class="success" role="status" tabindex="-1" hidden>
+      <h2>Request sent</h2>
+      <p>Thanks! We'll reply to <strong id="success-email"></strong> within <span id="success-eta"></span>.</p>
+      <button type="button" id="another" class="link-btn">Send another request</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

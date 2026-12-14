@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;
+  --accent-ink: #1757ac;
+  --accent-wash: #e8f1fd;
+  --up: #006c10;
+  --down: #b02a2b;
+  --st-good: #006c10;
+  --st-warn: #8a5a00;
+  --st-info: #1757ac;
+  --st-bad: #b02a2b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #338ced;
+    --accent-ink: #84b9f3;
+    --accent-wash: #1d2a3b;
+    --up: #53c556;
+    --down: #f18a8b;
+    --st-good: #53c556;
+    --st-warn: #fbb315;
+    --st-info: #84b9f3;
+    --st-bad: #f18a8b;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page);
+  color: var(--text);
+}
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 10; background: var(--surface); padding: 8px 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; padding: 0 12px 20px; }
+.logo { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); }
+.sidebar a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 8px;
+  color: var(--text-2); text-decoration: none; font-weight: 500;
+}
+.sidebar a:hover { background: var(--grid); color: var(--text); }
+.sidebar a[aria-current="page"] { background: var(--accent-wash); color: var(--accent-ink); font-weight: 600; }
+.sidebar svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar li + li { margin-top: 2px; }
+
+/* Top bar */
+.topbar { display: flex; align-items: center; gap: 12px; padding: 20px 32px; }
+.topbar h1 { font-size: 24px; font-weight: 700; margin-right: auto; }
+.menu-btn { display: none; min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 18px; cursor: pointer; }
+select {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 8px; padding: 8px 12px; min-height: 40px;
+}
+
+main { padding: 0 32px 40px; display: grid; gap: 20px; max-width: 1280px; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.card .label { color: var(--text-2); font-size: 15px; }
+.card .value { font-size: 30px; font-weight: 700; line-height: 1.2; margin: 6px 0 8px; }
+.delta { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+
+/* Panels */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.panel h2 { font-size: 18px; font-weight: 600; }
+.sub { color: var(--text-2); font-size: 15px; }
+.link { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+/* Chart placeholder */
+.chart-ph { position: relative; height: 280px; }
+.chart-ph svg { width: 100%; height: 100%; display: block; }
+.chart-ph .grid line { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-ph .base { stroke: var(--axis); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ph-line { fill: none; stroke: var(--axis); stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
+.ph-note {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--text-2); font-size: 15px; text-align: center; padding: 0 16px;
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-size: 13px; font-weight: 600; color: var(--text-2); border-bottom-color: var(--axis); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--page); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.badge.paid::before { background: var(--st-good); }
+.badge.shipped::before { background: var(--st-info); }
+.badge.pending::before { background: var(--st-warn); }
+.badge.refunded::before { background: var(--st-bad); }
+
+/* Responsive */
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: inline-grid; place-items: center; }
+  .sidebar { position: fixed; z-index: 20; width: 260px; transform: translateX(-100%); transition: transform .2s; }
+  .sidebar.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.4); }
+  .topbar, main { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 480px) { .cards { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }

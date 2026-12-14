@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfarer — Travel Stories & Guides</title>
+  <meta name="description" content="Travel stories, guides and tips from around the world.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#posts">Skip to posts</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Wayfarer<span>.</span></a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html" aria-current="page">Journal</a></li>
+          <li><a href="#">Destinations</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero-wrap" aria-labelledby="featured-title">
+      <p class="eyebrow">Featured story</p>
+      <article class="featured" id="featured"></article>
+    </section>
+
+    <section class="container" aria-labelledby="recent-title">
+      <div class="section-head">
+        <h2 id="recent-title">Recent posts</h2>
+        <form class="search" role="search" onsubmit="return false">
+          <label for="search" class="sr-only">Search posts</label>
+          <input id="search" type="search" placeholder="Search destinations, tips…" autocomplete="off">
+        </form>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter by category" id="filters"></div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="grid" id="posts"></div>
+      <div class="empty" id="empty" hidden>
+        <p>No posts match your search.</p>
+        <button type="button" class="chip" id="reset">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Wayfarer. Go somewhere.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

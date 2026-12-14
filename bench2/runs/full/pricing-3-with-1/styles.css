@@ -1,0 +1,124 @@
+:root {
+  --ink: #1f2933;
+  --muted: #52606d;
+  --bg: #f7f4ee;
+  --card: #ffffff;
+  --accent: #1d6b4f;
+  --accent-dark: #14503a;
+  --border: #d9d4c7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+.pricing {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.intro { text-align: center; margin-bottom: 2.5rem; }
+.intro h1 { font-size: 2.25rem; margin: 0 0 .5rem; }
+.intro p { color: var(--muted); font-size: 1.125rem; margin: 0; }
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  position: relative;
+}
+
+.plan.featured { border: 2px solid var(--accent); }
+
+.badge {
+  position: absolute;
+  top: -.8rem;
+  left: 1.75rem;
+  margin: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: .8125rem;
+  font-weight: 600;
+  padding: .15rem .75rem;
+  border-radius: 999px;
+}
+
+.plan h2 { font-size: 1.25rem; margin: 0 0 .75rem; }
+
+.price { margin: 0 0 1rem; }
+.amount { font-size: 2.5rem; font-weight: 700; }
+.unit { color: var(--muted); }
+
+.plan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  flex: 1;
+}
+.plan li { padding: .35rem 0 .35rem 1.5rem; position: relative; }
+.plan li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.book {
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  padding: .8rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.book:hover { background: var(--accent-dark); }
+
+/* Secondary style: only the featured plan keeps the filled button */
+.plan:not(.featured) .book {
+  color: var(--accent-dark);
+  background: transparent;
+  border: 2px solid var(--accent);
+}
+.plan:not(.featured) .book:hover {
+  background: #e6f2ec;
+}
+.book:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+
+.confirmation {
+  text-align: center;
+  min-height: 1.5rem;
+  margin: 1.5rem 0 0;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.policy {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+.policy h2 { font-size: 1.125rem; margin: 0 0 .5rem; }
+.policy p { margin: 0; color: var(--muted); }

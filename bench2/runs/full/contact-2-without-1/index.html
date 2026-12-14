@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Support – Nimbus Routers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand"><span class="logo" aria-hidden="true">◉</span> Nimbus Routers</div>
+</header>
+
+<main>
+  <section class="card">
+    <h1>Contact Support</h1>
+    <p class="lead">Tell us what's going on and we'll get you back online.</p>
+
+    <div class="sla" role="note">
+      <strong>Expected response time</strong>
+      <span id="sla-text">Choose a topic to see your estimated response time.</span>
+    </div>
+
+    <form id="support-form" novalidate>
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic" required>
+          <option value="" disabled selected>Select a topic…</option>
+          <option value="outage">No internet / connection drops</option>
+          <option value="speed">Slow speeds</option>
+          <option value="wifi">Wi-Fi setup or coverage</option>
+          <option value="firmware">Firmware update</option>
+          <option value="hardware">Hardware fault / warranty</option>
+          <option value="billing">Billing or account</option>
+          <option value="other">Other</option>
+        </select>
+        <p class="error" id="topic-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="message">Describe the problem</label>
+        <textarea id="message" name="message" rows="6" minlength="20" maxlength="2000" required
+          placeholder="Router model, what you expected, what happened, and what you've already tried (e.g. rebooting)."></textarea>
+        <div class="hint"><span id="count">0</span>/2000</div>
+        <p class="error" id="message-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="screenshot">Screenshot <span class="optional">(optional)</span></label>
+        <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/gif,image/webp">
+        <div class="hint">PNG, JPG, GIF or WebP, up to 5 MB.</div>
+        <div id="preview" class="preview" hidden>
+          <img id="preview-img" alt="Screenshot preview">
+          <button type="button" id="remove-file" class="link-btn">Remove</button>
+        </div>
+        <p class="error" id="screenshot-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email for reply</label>
+        <input type="email" id="email" name="email" autocomplete="email" required placeholder="you@example.com">
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+
+      <button type="submit" class="submit" id="submit">Submit request</button>
+    </form>
+
+    <div id="success" class="success" role="status" tabindex="-1" hidden>
+      <h2>Request sent ✓</h2>
+      <p>Reference <strong id="ref"></strong>. We'll reply to <strong id="success-email"></strong>
+        <span id="success-sla"></span></p>
+      <button type="button" id="again" class="link-btn">Send another request</button>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

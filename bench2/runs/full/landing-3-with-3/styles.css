@@ -1,0 +1,91 @@
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #a8b3bf;
+  --accent: #3fb950;
+  --accent-ink: #04210b;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid #58a6ff; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--panel); padding: .5rem 1rem; }
+
+.nav {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 64rem; margin: 0 auto; padding: 1rem 1.5rem;
+}
+.nav nav { display: flex; gap: 1.5rem; }
+.nav nav a { color: var(--muted); text-decoration: none; padding: .5rem 0; }
+.nav nav a:hover { color: var(--text); }
+.brand { font: 700 1.25rem ui-monospace, Menlo, monospace; color: var(--text); text-decoration: none; }
+.brand span { color: var(--accent); }
+
+main { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+.hero { text-align: center; padding: 4rem 0 2rem; }
+.eyebrow { color: var(--accent); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 1rem; }
+h1 { font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.1; margin: 0 0 1.25rem; }
+.lead { max-width: 40rem; margin: 0 auto 2rem; color: var(--muted); font-size: 1.15rem; }
+
+.install {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  max-width: 36rem; margin: 0 auto; padding: .75rem .75rem .75rem 1.25rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; text-align: left;
+}
+.install code { overflow-x: auto; white-space: nowrap; }
+.install button {
+  flex: none; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); border-radius: 8px; font: inherit; cursor: pointer;
+}
+.install button:hover { border-color: var(--accent); }
+.alt { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
+.alt code { color: var(--text); }
+
+.cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.5rem;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.demo { padding: 2rem 0; }
+.term { max-width: 44rem; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.bar { display: flex; gap: .4rem; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+.bar i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--border); }
+.term pre { margin: 0; padding: 1.25rem; overflow-x: auto; font-size: .9rem; line-height: 1.7; }
+.p { color: var(--accent); }
+.f { color: #79c0ff; font-weight: 600; }
+.n { color: var(--muted); }
+.m { color: #ffa657; font-weight: 600; }
+.d { color: var(--muted); }
+
+.features { padding: 3rem 0; }
+.features h2 { text-align: center; font-size: 2rem; margin: 0 0 2rem; }
+.features ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.features li { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+.features h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.features p { margin: 0; color: var(--muted); }
+
+footer {
+  max-width: 64rem; margin: 2rem auto 0; padding: 2rem 1.5rem; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; color: var(--muted); font-size: .9rem;
+}
+footer p { margin: 0; }
+
+@media (max-width: 30rem) {
+  .nav nav { gap: 1rem; }
+  .install { flex-direction: column; align-items: stretch; padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,0 +1,80 @@
+:root {
+  --bg: #f7f7fb;
+  --text: #1b1b2f;
+  --muted: #55556b;
+  --border: #dcdce8;
+  --accent: #5b3fd9;
+  --accent-dark: #4630b0;
+  --card: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.site-header { max-width: 1000px; margin: 0 auto; padding: 20px 24px; }
+.logo { font-weight: 800; font-size: 1.4rem; color: var(--accent); text-decoration: none; }
+main { max-width: 1000px; margin: 0 auto; padding: 0 24px 48px; }
+
+.hero { text-align: center; padding: 24px 0 32px; }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 12px; }
+.hero p { color: var(--muted); margin: 0 auto 24px; max-width: 520px; }
+
+.toggle { display: inline-flex; background: #e9e9f3; border-radius: 999px; padding: 4px; }
+.toggle button {
+  border: 0; background: transparent; font: inherit; font-weight: 600;
+  padding: 10px 20px; border-radius: 999px; cursor: pointer; color: var(--muted);
+}
+.toggle button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.badge { background: #e4defa; color: var(--accent); font-size: .75rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 760px; margin: 0 auto 56px; }
+.card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px 28px; }
+.card.featured { border: 2px solid var(--accent); box-shadow: 0 8px 28px rgba(91,63,217,.15); }
+.card h2 { margin: 0 0 4px; font-size: 1.5rem; }
+.tag { position: absolute; top: -13px; left: 28px; margin: 0; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+.desc { color: var(--muted); margin: 0 0 16px; }
+.price { margin: 0; }
+.amount { font-size: 2.6rem; font-weight: 800; }
+.per { color: var(--muted); }
+.billed { color: var(--muted); font-size: .9rem; margin: 0 0 20px; }
+.btn {
+  display: block; text-align: center; text-decoration: none; font-weight: 600;
+  padding: 12px; border-radius: 12px; border: 2px solid var(--accent); color: var(--accent);
+}
+.btn:hover { background: #efeafd; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-dark); }
+.card ul { list-style: none; padding: 0; margin: 24px 0 0; }
+.card li { padding: 6px 0 6px 26px; position: relative; }
+.card li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+h2#compare-h, h2#faq-h { text-align: center; font-size: 1.8rem; }
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 56px; }
+table { width: 100%; border-collapse: collapse; min-width: 480px; }
+th, td { padding: 14px 20px; text-align: center; border-bottom: 1px solid var(--border); }
+thead th { background: #f0effa; }
+th[scope="row"], thead th:first-child { text-align: left; font-weight: 500; }
+thead th { font-weight: 700; }
+tbody tr:last-child > * { border-bottom: 0; }
+.yes { color: var(--accent); font-weight: 700; }
+.no { color: var(--muted); }
+
+.faq { max-width: 720px; margin: 0 auto; }
+details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 12px 0 0; color: var(--muted); }
+
+.site-footer { text-align: center; color: var(--muted); padding: 32px 24px; font-size: .9rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .toggle button { transition: background .15s, color .15s; }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – Summer Sound Festival</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>Summer Sound Festival</h1>
+      <p class="meta">Sat, 18 July 2027 · Riverside Park</p>
+    </header>
+
+    <form id="checkout" novalidate>
+      <fieldset>
+        <legend>Tickets</legend>
+        <div class="field">
+          <label for="qty">Number of tickets <span class="hint">($45.00 each, max 10)</span></label>
+          <div class="stepper">
+            <button type="button" id="dec" aria-label="Decrease quantity">−</button>
+            <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1" required>
+            <button type="button" id="inc" aria-label="Increase quantity">+</button>
+          </div>
+          <p class="error" id="qty-error" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Attendee</legend>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+          <p class="error" id="name-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="hint">(tickets are sent here)</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <p class="error" id="email-error" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Promo code</legend>
+        <div class="field">
+          <label for="promo">Have a code?</label>
+          <div class="promo-row">
+            <input id="promo" name="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-msg">
+            <button type="button" id="apply" class="secondary">Apply</button>
+          </div>
+          <p class="promo-msg" id="promo-msg" role="status"></p>
+        </div>
+      </fieldset>
+
+      <section class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Order summary</h2>
+        <dl>
+          <div><dt>Subtotal</dt><dd id="subtotal">$45.00</dd></div>
+          <div id="discount-row" hidden><dt>Discount <span id="discount-label"></span></dt><dd id="discount">−$0.00</dd></div>
+          <div class="total"><dt>Total</dt><dd id="total" aria-live="polite">$45.00</dd></div>
+        </dl>
+      </section>
+
+      <button type="submit" id="buy" class="primary">Buy tickets</button>
+      <p class="confirmation" id="confirmation" role="status" tabindex="-1" hidden></p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hario-style Ceramic Pour-Over Set – Kiln &amp; Co.</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="logo" href="#">Kiln &amp; Co.</a>
+  <nav aria-label="Primary">
+    <a href="#">Coffee</a><a href="#">Brewing</a><a href="#" aria-current="page">Ceramics</a><a href="#">Gifts</a>
+  </nav>
+  <button class="basket-btn" id="basketToggle" aria-expanded="false" aria-controls="basketPanel">
+    Basket <span class="count" id="basketCount" aria-live="polite">0</span>
+  </button>
+</header>
+
+<aside class="basket-panel" id="basketPanel" hidden aria-label="Basket">
+  <h2>Your basket</h2>
+  <ul id="basketList"></ul>
+  <p class="basket-empty" id="basketEmpty">Your basket is empty.</p>
+  <p class="basket-total">Total <strong id="basketTotal">£0.00</strong></p>
+</aside>
+
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="#">Home</a> / <a href="#">Ceramics</a> / <span>Pour-over set</span>
+  </nav>
+
+  <section class="product">
+    <div class="gallery">
+      <div class="stage" id="stage" role="img" aria-label="Product image"></div>
+      <div class="thumbs" id="thumbs" role="tablist" aria-label="Product images"></div>
+    </div>
+
+    <div class="info">
+      <p class="eyebrow">Handmade in Stoke-on-Trent</p>
+      <h1>Stoneware Pour-Over Set</h1>
+      <p class="rating"><span aria-hidden="true">★★★★★</span> <span>4.8 · 126 reviews</span></p>
+      <p class="price" id="price">£48.00</p>
+      <p class="lead">A hand-thrown dripper, carafe and two cups, glazed in a soft matte oat finish. Spiral ribs keep the brew bed even for a clean, sweet cup.</p>
+
+      <fieldset class="options">
+        <legend>Glaze</legend>
+        <div class="swatches" id="swatches"></div>
+      </fieldset>
+
+      <form id="buyForm" class="buy">
+        <div class="qty-wrap">
+          <label for="qty">Quantity</label>
+          <div class="qty">
+            <button type="button" id="minus" aria-label="Decrease quantity">−</button>
+            <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1">
+            <button type="button" id="plus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button type="submit" class="add" id="addBtn">Add to basket · <span id="lineTotal">£48.00</span></button>
+      </form>
+      <p class="status" id="status" role="status"></p>
+      <p class="stock">● In stock – only a few left in Oat</p>
+
+      <ul class="details">
+        <li>Dripper fits #2 cone filters</li>
+        <li>Carafe holds 600 ml</li>
+        <li>Two 180 ml cups</li>
+        <li>Dishwasher &amp; microwave safe</li>
+      </ul>
+
+      <div class="shipping">
+        <h2>Shipping &amp; returns</h2>
+        <dl>
+          <div><dt>Standard</dt><dd>3–5 working days · £4.95, free over £60</dd></div>
+          <div><dt>Express</dt><dd>Next working day · £8.95, order by 2pm</dd></div>
+          <div><dt>Returns</dt><dd>30 days, free for unused items</dd></div>
+        </dl>
+        <p class="packing">Packed in recycled, plastic-free padding.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="also" aria-labelledby="alsoTitle">
+    <h2 id="alsoTitle">Customers also bought</h2>
+    <ul class="cards" id="cards"></ul>
+  </section>
+</main>
+
+<footer class="site-footer">© 2026 Kiln &amp; Co. · Demo page</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

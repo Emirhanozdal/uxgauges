@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – Northgate Clinic Staff Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div class="brand">Northgate Clinic</div>
+      <h1>Staff Portal</h1>
+      <p class="sub">Sign in with your staff ID to continue.</p>
+    </header>
+
+    <div id="form-error" class="alert" role="alert" hidden></div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="staff-id">Staff ID</label>
+        <input id="staff-id" name="staffId" type="text" autocomplete="username"
+               autocapitalize="none" spellcheck="false" required
+               aria-describedby="staff-id-error">
+        <p id="staff-id-error" class="field-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password"
+                 autocomplete="current-password" required
+                 aria-describedby="password-error">
+          <button type="button" id="toggle-pw" class="toggle" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <p id="password-error" class="field-error" hidden></p>
+      </div>
+
+      <button type="submit" id="submit" class="primary">Sign in</button>
+    </form>
+
+    <p class="help">Don't have an account? <a href="request-access.html">Request access</a></p>
+    <p class="notice">Authorised staff only. Access is logged and monitored.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

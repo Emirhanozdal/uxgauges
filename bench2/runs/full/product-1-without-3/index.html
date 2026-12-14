@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeline Storm Shell – Waterproof Hiking Jacket</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#">TRAILHEAD</a>
+  <button class="cart-btn" id="cart-btn" aria-label="Cart">
+    Cart <span id="cart-count" class="cart-count">0</span>
+  </button>
+</header>
+
+<main>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="#">Men</a> / <a href="#">Jackets</a> / <span>Ridgeline Storm Shell</span>
+  </nav>
+
+  <section class="product">
+    <div class="gallery">
+      <div class="gallery-main" id="gallery-main" role="img" aria-label="Product photo placeholder">
+        <span id="gallery-label">Photo 1 of 4</span>
+      </div>
+      <div class="thumbs" id="thumbs">
+        <button class="thumb active" data-i="0" aria-label="Photo 1">1</button>
+        <button class="thumb" data-i="1" aria-label="Photo 2">2</button>
+        <button class="thumb" data-i="2" aria-label="Photo 3">3</button>
+        <button class="thumb" data-i="3" aria-label="Photo 4">4</button>
+      </div>
+    </div>
+
+    <form class="info" id="product-form" novalidate>
+      <p class="eyebrow">Waterproof · Breathable · Packable</p>
+      <h1>Ridgeline Storm Shell</h1>
+      <div class="rating-summary">
+        <span class="stars" aria-hidden="true">★★★★☆</span>
+        <a href="#reviews" id="rating-link">4.4 (3 reviews)</a>
+      </div>
+      <p class="price">$189.00</p>
+
+      <fieldset>
+        <legend>Colour: <strong id="colour-name">Forest Green</strong></legend>
+        <div class="swatches" id="swatches">
+          <label><input type="radio" name="colour" value="Forest Green" checked>
+            <span class="swatch" style="--c:#2f5d46" title="Forest Green"></span><span class="sr">Forest Green</span></label>
+          <label><input type="radio" name="colour" value="Midnight Navy">
+            <span class="swatch" style="--c:#1d2a44" title="Midnight Navy"></span><span class="sr">Midnight Navy</span></label>
+          <label><input type="radio" name="colour" value="Signal Orange">
+            <span class="swatch" style="--c:#e0561f" title="Signal Orange"></span><span class="sr">Signal Orange</span></label>
+          <label><input type="radio" name="colour" value="Stone Grey">
+            <span class="swatch" style="--c:#8a8d91" title="Stone Grey"></span><span class="sr">Stone Grey</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Size</legend>
+        <div class="sizes" id="sizes">
+          <label><input type="radio" name="size" value="XS"><span>XS</span></label>
+          <label><input type="radio" name="size" value="S"><span>S</span></label>
+          <label><input type="radio" name="size" value="M"><span>M</span></label>
+          <label><input type="radio" name="size" value="L"><span>L</span></label>
+          <label><input type="radio" name="size" value="XL"><span>XL</span></label>
+          <label><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+        </div>
+        <p class="error" id="size-error" role="alert" hidden>Please select a size.</p>
+      </fieldset>
+
+      <button type="submit" class="add-btn" id="add-btn">Add to cart</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <ul class="perks">
+        <li>Free shipping over $100</li>
+        <li>30-day returns</li>
+        <li>Lifetime repair guarantee</li>
+      </ul>
+    </form>
+  </section>
+
+  <section class="tabs-section">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true">Description</button>
+      <button role="tab" id="tab-reviews" aria-controls="reviews" aria-selected="false">Reviews</button>
+    </div>
+
+    <div id="panel-desc" role="tabpanel" aria-labelledby="tab-desc" class="panel">
+      <h2>Built for weather that doesn't care about your plans</h2>
+      <p>The Ridgeline Storm Shell is a 3-layer waterproof jacket with fully taped seams and a 20,000 mm
+        waterproof rating. A 15,000 g/m² breathability membrane and underarm vents keep you dry from the
+        outside and the inside on long climbs.</p>
+      <ul>
+        <li>3-layer recycled nylon, PFC-free DWR finish</li>
+        <li>Fully seam-taped, storm flap over water-resistant zip</li>
+        <li>Helmet-compatible, 3-way adjustable hood</li>
+        <li>Two hand pockets and one chest pocket, harness-friendly</li>
+        <li>Packs into its own pocket · 410 g (size M)</li>
+      </ul>
+      <p class="muted">Care: machine wash at 30 °C with technical detergent. Tumble dry low to reactivate the DWR.</p>
+    </div>
+
+    <div id="reviews" role="tabpanel" aria-labelledby="tab-reviews" class="panel" hidden>
+      <h2>Customer reviews</h2>
+      <div id="review-list">
+        <article class="review">
+          <div class="review-head"><span class="stars" aria-label="5 out of 5">★★★★★</span><strong>Held up in a full day of rain</strong></div>
+          <p>Hiked the Lakes in sideways rain for 8 hours and stayed dry. Vents work well.</p>
+          <p class="muted">Priya S. · Verified buyer</p>
+        </article>
+        <article class="review">
+          <div class="review-head"><span class="stars" aria-label="4 out of 5">★★★★☆</span><strong>Great jacket, runs slightly large</strong></div>
+          <p>Fit is roomy enough for a fleece underneath. Consider sizing down if you want a trim fit.</p>
+          <p class="muted">Tom W. · Verified buyer</p>
+        </article>
+        <article class="review">
+          <div class="review-head"><span class="stars" aria-label="4 out of 5">★★★★☆</span><strong>Light and packable</strong></div>
+          <p>Disappears into my pack. Wish the hood brim were a bit stiffer.</p>
+          <p class="muted">Elena M. · Verified buyer</p>
+        </article>
+      </div>
+
+      <form class="review-form" id="review-form">
+        <h3>Write a review</h3>
+        <label>Name <input type="text" id="r-name" required maxlength="40"></label>
+        <label>Rating
+          <select id="r-rating">
+            <option value="5">5 – Excellent</option>
+            <option value="4">4 – Good</option>
+            <option value="3">3 – Okay</option>
+            <option value="2">2 – Poor</option>
+            <option value="1">1 – Bad</option>
+          </select>
+        </label>
+        <label>Review <textarea id="r-text" rows="3" required maxlength="500"></textarea></label>
+        <button type="submit" class="secondary-btn">Submit review</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">© 2026 Trailhead Outdoor Co. Demo page.</footer>
+<script src="app.js"></script>
+</body>
+</html>

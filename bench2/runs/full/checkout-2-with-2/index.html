@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment · Ember &amp; Bean Subscription</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="checkout">
+    <header>
+      <p class="step">Step 3 of 3</p>
+      <h1>Payment</h1>
+    </header>
+
+    <section class="summary" aria-label="Order summary">
+      <div>
+        <strong>Monthly Single-Origin Subscription</strong>
+        <span>2 × 250g bags · ships every month</span>
+      </div>
+      <span class="price">$32.00<small>/mo</small></span>
+    </section>
+
+    <form id="payment-form" novalidate>
+      <div class="field">
+        <label for="name">Name on card</label>
+        <input id="name" name="name" type="text" autocomplete="cc-name" required>
+        <p class="error" id="name-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="card">Card number</label>
+        <input id="card" name="card" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23" required>
+        <p class="error" id="card-error" role="alert"></p>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="expiry">Expiry</label>
+          <input id="expiry" name="expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7" required>
+          <p class="error" id="expiry-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="cvc">CVC</label>
+          <input id="cvc" name="cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" required>
+          <p class="error" id="cvc-error" role="alert"></p>
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="same" name="same" checked>
+        <span>Billing address is the same as shipping</span>
+      </label>
+
+      <fieldset id="billing" hidden>
+        <legend>Billing address</legend>
+        <div class="field">
+          <label for="bill-street">Street address</label>
+          <input id="bill-street" type="text" autocomplete="billing street-address">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="bill-city">City</label>
+            <input id="bill-city" type="text" autocomplete="billing address-level2">
+          </div>
+          <div class="field">
+            <label for="bill-zip">Postal code</label>
+            <input id="bill-zip" type="text" autocomplete="billing postal-code">
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="pay">Pay $32.00</button>
+      <p class="note">Renews monthly. Cancel or skip any time from your account.</p>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

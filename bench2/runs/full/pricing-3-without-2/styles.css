@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1f2a37;
+  background: #f6f3ee;
+  line-height: 1.5;
+}
+
+.pricing {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+.pricing-header { text-align: center; margin-bottom: 2.5rem; }
+.pricing-header h1 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.pricing-header p { margin: 0; color: #5b6673; }
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 2px solid #e5dfd3;
+  border-radius: 16px;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.plan.featured { border-color: #2f7d5b; box-shadow: 0 10px 30px rgba(47, 125, 91, .15); }
+
+.badge {
+  position: absolute;
+  top: -.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2f7d5b;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: .2rem .8rem;
+  border-radius: 999px;
+}
+
+.plan h2 { margin: 0; font-size: 1.2rem; }
+
+.price { margin: .75rem 0 1rem; }
+.amount { font-size: 2.6rem; font-weight: 700; }
+.unit { color: #5b6673; margin-left: .25rem; }
+
+.plan ul { list-style: none; margin: 0 0 1.5rem; padding: 0; flex: 1; }
+.plan li { padding: .3rem 0 .3rem 1.5rem; position: relative; }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: #2f7d5b; font-weight: 700; }
+
+.book {
+  font: inherit;
+  font-weight: 600;
+  padding: .8rem 1rem;
+  border: 2px solid #2f7d5b;
+  border-radius: 10px;
+  background: #fff;
+  color: #2f7d5b;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.book:hover { background: #2f7d5b; color: #fff; }
+.featured .book { background: #2f7d5b; color: #fff; }
+.featured .book:hover { background: #256349; }
+.book:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+
+.policy {
+  margin: 2.5rem auto 0;
+  max-width: 680px;
+  padding: 1rem 1.25rem;
+  background: #fff8e6;
+  border-left: 4px solid #f0b429;
+  border-radius: 8px;
+  font-size: .95rem;
+}
+
+.status { text-align: center; min-height: 1.5rem; margin-top: 1rem; font-weight: 600; color: #2f7d5b; }

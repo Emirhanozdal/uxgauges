@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ridgeline Storm Shell – Waterproof Hiking Jacket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">TRAILWORKS</a>
+    <button class="cart-link" id="cart-button" aria-label="Cart">
+      Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </header>
+
+  <main class="product">
+    <section class="gallery" aria-label="Product photos">
+      <div class="gallery-main" id="gallery-main" role="img" aria-label="Main product photo placeholder">
+        <span id="gallery-label">Photo 1 · Front view</span>
+      </div>
+      <div class="gallery-thumbs" id="gallery-thumbs">
+        <button class="thumb active" data-label="Photo 1 · Front view" aria-label="Show front view"><span>1</span></button>
+        <button class="thumb" data-label="Photo 2 · Back view" aria-label="Show back view"><span>2</span></button>
+        <button class="thumb" data-label="Photo 3 · Hood detail" aria-label="Show hood detail"><span>3</span></button>
+        <button class="thumb" data-label="Photo 4 · On trail" aria-label="Show on trail"><span>4</span></button>
+      </div>
+    </section>
+
+    <section class="info">
+      <p class="eyebrow">Men's &amp; Women's · Shell Jackets</p>
+      <h1>Ridgeline Storm Shell</h1>
+      <div class="rating-line">
+        <span class="stars" aria-hidden="true">★★★★☆</span>
+        <a href="#reviews" id="rating-summary">4.6 (3 reviews)</a>
+      </div>
+      <p class="price">$189.00</p>
+      <p class="lead">3-layer waterproof, breathable shell built for all-day rain and alpine wind.</p>
+
+      <form id="product-form" novalidate>
+        <fieldset>
+          <legend>Colour: <span id="colour-name">Forest Green</span></legend>
+          <div class="swatches" id="swatches">
+            <label class="swatch">
+              <input type="radio" name="colour" value="Forest Green" checked>
+              <span style="--c:#2f5d44" title="Forest Green"></span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Ocean Blue">
+              <span style="--c:#1f5f8b" title="Ocean Blue"></span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Signal Orange">
+              <span style="--c:#e0661f" title="Signal Orange"></span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Charcoal">
+              <span style="--c:#3a3d42" title="Charcoal"></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Size</legend>
+          <div class="sizes" id="sizes">
+            <label class="size"><input type="radio" name="size" value="XS"><span>XS</span></label>
+            <label class="size"><input type="radio" name="size" value="S"><span>S</span></label>
+            <label class="size"><input type="radio" name="size" value="M"><span>M</span></label>
+            <label class="size"><input type="radio" name="size" value="L"><span>L</span></label>
+            <label class="size"><input type="radio" name="size" value="XL"><span>XL</span></label>
+            <label class="size sold-out"><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+          </div>
+          <p class="error" id="size-error" role="alert" hidden>Please choose a size.</p>
+        </fieldset>
+
+        <div class="buy-row">
+          <label class="qty">
+            <span class="visually-hidden">Quantity</span>
+            <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="qty" name="qty" value="1" min="1" max="10">
+            <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+          </label>
+          <button type="submit" class="add-to-cart">Add to cart</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <ul class="perks">
+        <li>Free shipping over $75</li>
+        <li>30-day returns</li>
+        <li>Lifetime repair guarantee</li>
+      </ul>
+    </section>
+  </main>
+
+  <section class="details">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true">Description</button>
+      <button role="tab" id="tab-reviews" aria-controls="reviews" aria-selected="false">Reviews</button>
+    </div>
+
+    <div id="panel-desc" role="tabpanel" aria-labelledby="tab-desc">
+      <h2>Description</h2>
+      <p>The Ridgeline Storm Shell keeps you dry when the forecast turns. A 3-layer 20,000 mm waterproof membrane with fully taped seams blocks sustained rain, while 20,000 g/m² breathability lets sweat escape on steep climbs.</p>
+      <ul>
+        <li>3-layer recycled nylon, PFC-free DWR finish</li>
+        <li>Fully taped seams and waterproof zippers</li>
+        <li>Helmet-compatible, 3-way adjustable hood with stiffened brim</li>
+        <li>Pit zips for ventilation</li>
+        <li>Two hand pockets and one chest pocket, harness-friendly</li>
+        <li>Packs into its own chest pocket · 465 g (size M)</li>
+      </ul>
+      <h3>Care</h3>
+      <p>Machine wash cold with a technical cleaner. Tumble dry low to reactivate the water-repellent finish.</p>
+    </div>
+
+    <div id="reviews" role="tabpanel" aria-labelledby="tab-reviews">
+      <h2>Customer reviews</h2>
+      <div class="review-summary">
+        <div class="big-rating" id="big-rating">4.6</div>
+        <div>
+          <div class="stars" aria-hidden="true">★★★★☆</div>
+          <div id="review-count">Based on 3 reviews</div>
+        </div>
+      </div>
+      <div id="review-list"></div>
+
+      <form id="review-form" class="review-form">
+        <h3>Write a review</h3>
+        <label>Name <input type="text" id="rv-name" required maxlength="40"></label>
+        <label>Rating
+          <select id="rv-rating">
+            <option value="5">5 – Excellent</option>
+            <option value="4">4 – Good</option>
+            <option value="3">3 – Okay</option>
+            <option value="2">2 – Poor</option>
+            <option value="1">1 – Terrible</option>
+          </select>
+        </label>
+        <label>Review <textarea id="rv-text" rows="3" required maxlength="500"></textarea></label>
+        <button type="submit" class="secondary">Submit review</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Still Point Yoga — Your first class is free</title>
+  <meta name="description" content="A friendly neighborhood yoga studio. Try your first class free. See the weekly schedule, meet our teachers and find us.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="#top" aria-label="Still Point Yoga, home">Still Point</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#schedule">Schedule</a></li>
+        <li><a href="#teachers">Teachers</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-small btn-ghost" href="#free-class">Book free class</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <p class="eyebrow">Neighborhood yoga studio</p>
+        <h1>Slow down. Breathe. <br>Come as you are.</h1>
+        <p class="lead">Small classes, kind teachers and a quiet room, for beginners and long-time practitioners alike.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#free-class">Claim your free first class</a>
+          <a class="btn btn-ghost" href="#schedule">See the schedule</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="section">
+      <div class="container">
+        <h2>Weekly class schedule</h2>
+        <p class="section-intro">All levels welcome unless noted. Mats and props are provided.</p>
+
+        <div class="tabs" role="tablist" aria-label="Day of the week" id="day-tabs"></div>
+        <div id="schedule-panel" class="schedule-panel" role="tabpanel" tabindex="0" aria-live="polite"></div>
+        <noscript>
+          <p>Please enable JavaScript to see the schedule, or call us at (555) 012-3456.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <section id="free-class" class="section offer">
+      <div class="container offer-grid">
+        <div>
+          <p class="eyebrow">New here?</p>
+          <h2>Your first class is on us</h2>
+          <ul class="checks">
+            <li>Any class, any day, no strings attached</li>
+            <li>No experience or special gear needed</li>
+            <li>Mat rental and props included</li>
+          </ul>
+        </div>
+
+        <form id="signup-form" class="signup" novalidate>
+          <h3>Reserve your spot</h3>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+            <p class="error" id="name-error" hidden>Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
+          </div>
+          <div class="field">
+            <label for="class-pick">Class you'd like to try</label>
+            <select id="class-pick" name="class"></select>
+          </div>
+          <button class="btn btn-block" type="submit">Sign up for my free class</button>
+          <p class="fine">We'll email a confirmation. No spam, no payment details.</p>
+          <p id="signup-success" class="success" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="teachers" class="section">
+      <div class="container">
+        <h2>Meet your teachers</h2>
+        <div class="cards">
+          <article class="card">
+            <div class="avatar" aria-hidden="true">MR</div>
+            <h3>Maya Reyes</h3>
+            <p class="role">Founder · Vinyasa &amp; Yin · E-RYT 500</p>
+            <p>Maya has taught for 14 years and opened Still Point to create a space where practice feels unhurried and welcoming.</p>
+          </article>
+          <article class="card">
+            <div class="avatar" aria-hidden="true">DO</div>
+            <h3>Daniel Okafor</h3>
+            <p class="role">Hatha &amp; Gentle · RYT 200</p>
+            <p>A former physio assistant, Daniel focuses on alignment and mindful movement, ideal for beginners and stiff shoulders.</p>
+          </article>
+          <article class="card">
+            <div class="avatar" aria-hidden="true">PN</div>
+            <h3>Priya Nair</h3>
+            <p class="role">Power Flow &amp; Ashtanga · RYT 500</p>
+            <p>Priya brings energy and humor to strong, creative sequences that build heat and confidence.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="visit" class="section visit">
+      <div class="container visit-grid">
+        <div>
+          <h2>Find us</h2>
+          <address>
+            Still Point Yoga<br>
+            123 Maple Street, Suite 2<br>
+            Your Town, ST 12345
+          </address>
+          <p>Phone: <a href="tel:+15550123456">(555) 012-3456</a><br>
+             Email: <a href="mailto:hello@stillpointyoga.example">hello@stillpointyoga.example</a></p>
+          <p class="fine">Street parking is free after 6pm. Two-minute walk from the Maple St bus stop.</p>
+
+          <h3>Opening hours</h3>
+          <p id="open-status" class="open-status" role="status"></p>
+          <table class="hours">
+            <caption class="sr-only">Opening hours</caption>
+            <tbody id="hours-body"></tbody>
+          </table>
+        </div>
+
+        <div class="map" role="img" aria-label="Map placeholder: studio location">
+          <div class="map-inner">
+            <span class="pin" aria-hidden="true">📍</span>
+            <p>Map placeholder</p>
+            <p class="fine">Replace with an embedded map of 123 Maple Street.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> Still Point Yoga. All rights reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

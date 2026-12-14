@@ -1,0 +1,50 @@
+{
+ "id": "pricing-1-without-1",
+ "task": "pricing-1",
+ "kind": "pricing",
+ "cond": "without",
+ "rep": 1,
+ "model": "claude-sonnet-5-5",
+ "ms": 23305,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.0591308,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 3892,
+  "cache_read_input_tokens": 39448,
+  "output_tokens": 3961,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3892,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 409,
+    "cache_read_input_tokens": 19724,
+    "cache_creation_input_tokens": 3892,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3892
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I've built the Tidewater pricing page as `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser, so it's untested.\n\n- **Free:** $0, with up to 10 members, 10,000 searchable messages, 5 GB of storage and community support. Its button is \"Get started free\".\n- **Team:** $8 per user per month, or $6.40 per user per month billed yearly ($76.80 per user). It's highlighted as \"Most popular\" and includes unlimited members and history, 1 TB of storage and priority support. Its button is \"Start Team trial\".\n- **Enterprise:** custom pricing, with SSO/SAML, audit logs, an uptime SLA and 24/7 support. Its button is \"Contact sales\".\n\nThe Monthly/Yearly toggle updates the Team price and billing note. It has a \"Save 20%\" badge, and each option reports its pressed state to screen readers. On screens under 860px wide the plans stack into one column.\n\nThe prices, feature lists and the 20% yearly discount are placeholders I made up, so swap in your real figures. The buttons link to placeholder anchors (`#signup-free`, `#signup-team`, `#contact-sales`) that you'll need to point at real destinations.",
+ "stderr": ""
+}

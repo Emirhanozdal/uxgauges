@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfarer Journal – Travel Stories, Guides & Tips</title>
+  <meta name="description" content="Travel stories, practical guides and itineraries from around the world.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#posts">Skip to posts</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Wayfarer<span>Journal</span></a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html" aria-current="page">Blog</a></li>
+          <li><a href="#">Destinations</a></li>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container intro">
+      <h1>Stories from the road</h1>
+      <p>Honest guides, slow itineraries and small discoveries from places worth the journey.</p>
+    </section>
+
+    <section class="container" aria-label="Featured post">
+      <article class="featured">
+        <a class="featured-media" href="#" tabindex="-1" aria-hidden="true">
+          <img src="https://picsum.photos/seed/lofoten/1200/800" alt="" width="1200" height="800">
+        </a>
+        <div class="featured-body">
+          <p class="meta"><span class="badge">Featured</span> <span class="meta-cat">Adventure</span></p>
+          <h2><a href="#">Chasing the Midnight Sun: Ten Days Across the Lofoten Islands</a></h2>
+          <p>Fishing villages stacked on stilts, trails that end at the sea and a sky that never quite goes dark. Here is how to plan a perfect summer road trip through Norway's most dramatic archipelago.</p>
+          <p class="meta"><time datetime="2026-12-08">Dec 8, 2026</time> · 12 min read</p>
+          <a class="btn" href="#">Read the story</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="container controls" aria-label="Filter and search posts">
+      <div class="filters" role="group" aria-label="Categories" id="filters">
+        <button type="button" class="chip is-active" data-category="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-category="Adventure" aria-pressed="false">Adventure</button>
+        <button type="button" class="chip" data-category="City Guides" aria-pressed="false">City Guides</button>
+        <button type="button" class="chip" data-category="Food" aria-pressed="false">Food &amp; Drink</button>
+        <button type="button" class="chip" data-category="Budget" aria-pressed="false">Budget Tips</button>
+        <button type="button" class="chip" data-category="Beaches" aria-pressed="false">Beaches</button>
+      </div>
+      <form class="search" role="search" id="search-form">
+        <label for="search" class="visually-hidden">Search posts</label>
+        <input type="search" id="search" name="q" placeholder="Search destinations, tips…" autocomplete="off">
+      </form>
+    </section>
+
+    <section class="container" id="posts" aria-labelledby="recent-heading">
+      <h2 id="recent-heading">Recent posts</h2>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p><strong>No posts match your search.</strong></p>
+        <p>Try a different keyword or <button type="button" class="link-btn" id="reset">clear all filters</button>.</p>
+      </div>
+      <div class="more">
+        <button type="button" class="btn btn-outline" id="load-more">Load more posts</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Wayfarer Journal. Travel slowly, travel kindly.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

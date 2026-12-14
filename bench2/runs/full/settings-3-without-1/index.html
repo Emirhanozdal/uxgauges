@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing – Settings</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <h1>Billing</h1>
+    <p class="muted">Manage your plan, payment method, and invoices.</p>
+  </header>
+
+  <div id="status" class="banner" role="status" aria-live="polite" hidden></div>
+
+  <section class="card" aria-labelledby="plan-h">
+    <div class="card-head">
+      <h2 id="plan-h">Current plan</h2>
+      <span class="badge" id="plan-status">Active</span>
+    </div>
+    <div class="plan">
+      <div>
+        <p class="plan-name" id="plan-name">Pro</p>
+        <p class="muted" id="plan-desc">Unlimited projects, 10 team seats, priority support.</p>
+      </div>
+      <p class="plan-price"><span id="plan-price">$29</span><span class="muted"> / month</span></p>
+    </div>
+    <p class="muted" id="plan-renewal">Renews on January 14, 2027.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pm-h">
+    <h2 id="pm-h">Payment method</h2>
+    <div class="pm">
+      <div class="pm-card" aria-hidden="true">VISA</div>
+      <div class="pm-info">
+        <p><strong id="pm-brand">Visa</strong> ending in <strong id="pm-last4">4242</strong></p>
+        <p class="muted">Expires <span id="pm-exp">08/2028</span></p>
+      </div>
+      <button class="btn" id="update-pm" type="button">Update payment method</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="inv-h">
+    <h2 id="inv-h">Invoice history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Invoice</th>
+            <th scope="col">Date</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Download</span></th>
+          </tr>
+        </thead>
+        <tbody id="invoice-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card danger" aria-labelledby="cancel-h">
+    <h2 id="cancel-h">Cancel subscription</h2>
+    <p class="muted" id="cancel-text">Your plan stays active until the end of the current billing period. You can resubscribe at any time.</p>
+    <button class="btn btn-danger" id="cancel-btn" type="button">Cancel subscription</button>
+  </section>
+</main>
+
+<!-- Update payment dialog -->
+<dialog id="pm-dialog" aria-labelledby="pm-dlg-h">
+  <form method="dialog" id="pm-form" novalidate>
+    <h2 id="pm-dlg-h">Update payment method</h2>
+    <label>Name on card
+      <input id="f-name" name="name" autocomplete="cc-name" required>
+    </label>
+    <label>Card number
+      <input id="f-number" name="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required>
+    </label>
+    <div class="row">
+      <label>Expiry
+        <input id="f-exp" name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" required>
+      </label>
+      <label>CVC
+        <input id="f-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required>
+      </label>
+    </div>
+    <p class="error" id="pm-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn" type="button" id="pm-cancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save card</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Cancel confirm dialog -->
+<dialog id="cancel-dialog" aria-labelledby="cancel-dlg-h">
+  <form method="dialog">
+    <h2 id="cancel-dlg-h">Cancel your subscription?</h2>
+    <p class="muted" id="cancel-dlg-text"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="keep-btn">Keep subscription</button>
+      <button class="btn btn-danger-solid" type="button" id="confirm-cancel">Yes, cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

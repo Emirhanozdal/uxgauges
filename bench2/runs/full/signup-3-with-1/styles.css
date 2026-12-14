@@ -1,0 +1,77 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #faf5ec;
+  color: #2b2118;
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 26rem;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(60, 40, 10, .12);
+}
+
+.brand { margin: 0; font-weight: 700; color: #8a4b12; letter-spacing: .02em; }
+h1 { margin: .25rem 0 .25rem; font-size: 1.6rem; line-height: 1.2; }
+.lead { margin: 0 0 1.5rem; color: #5c4d3f; }
+
+.field { margin-bottom: 1.1rem; }
+label { display: block; margin-bottom: .3rem; font-weight: 600; }
+
+input[type="email"], input[type="password"], input[type="text"] {
+  width: 100%;
+  padding: .65rem .75rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #8c7d6d;
+  border-radius: 8px;
+  background: #fff;
+}
+
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 2px;
+}
+
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 4.5rem; }
+.toggle {
+  position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
+  min-height: 2.25rem; padding: 0 .6rem;
+  border: 0; background: none; color: #1f5fbf; font: inherit; font-weight: 600; cursor: pointer;
+}
+
+.hint { margin: .3rem 0 0; font-size: .875rem; color: #5c4d3f; }
+.error { margin: .3rem 0 0; font-size: .875rem; color: #b3261e; min-height: 0; }
+.error:empty { display: none; }
+input[aria-invalid="true"] { border-color: #b3261e; }
+
+.check { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.5rem; }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: #8a4b12; flex: none; }
+.check label { margin: 0; font-weight: 400; }
+.optional { color: #5c4d3f; }
+
+.submit {
+  width: 100%;
+  min-height: 2.9rem;
+  border: 0; border-radius: 8px;
+  background: #8a4b12; color: #fff;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.submit:hover { background: #723d0d; }
+.submit:disabled { opacity: .6; cursor: default; }
+
+.status { margin: .9rem 0 0; text-align: center; color: #1e6b34; font-weight: 600; }
+.status:empty { display: none; }
+
+.alt { margin: 1.5rem 0 0; text-align: center; color: #5c4d3f; }
+.alt a { color: #1f5fbf; }

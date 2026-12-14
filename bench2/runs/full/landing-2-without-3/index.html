@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Willow Yoga Studio — Your first class is free</title>
+  <meta name="description" content="A friendly neighborhood yoga studio. View our class schedule, meet the teachers, and claim your first class free.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="#top">Willow<span>Yoga</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Toggle menu">☰</button>
+    <nav id="nav">
+      <a href="#schedule">Schedule</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#visit">Visit</a>
+      <a class="btn btn-small" href="#free">First class free</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <p class="eyebrow">Neighborhood yoga studio</p>
+        <h1>Breathe. Stretch. Feel at home.</h1>
+        <p class="lead">Small classes, kind teachers and all levels welcome. Come as you are — mats and props are on us.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#free">Claim your free class</a>
+          <a class="btn btn-ghost" href="#schedule">See the schedule</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="section">
+      <h2>Class schedule</h2>
+      <p class="section-sub">Weekly classes. Tap a day to filter.</p>
+      <div class="tabs" role="group" aria-label="Filter by day">
+        <button class="tab active" data-day="all" aria-pressed="true">All</button>
+        <button class="tab" data-day="Mon" aria-pressed="false">Mon</button>
+        <button class="tab" data-day="Tue" aria-pressed="false">Tue</button>
+        <button class="tab" data-day="Wed" aria-pressed="false">Wed</button>
+        <button class="tab" data-day="Thu" aria-pressed="false">Thu</button>
+        <button class="tab" data-day="Fri" aria-pressed="false">Fri</button>
+        <button class="tab" data-day="Sat" aria-pressed="false">Sat</button>
+        <button class="tab" data-day="Sun" aria-pressed="false">Sun</button>
+      </div>
+      <div class="table-wrap">
+        <table class="schedule">
+          <thead>
+            <tr><th>Day</th><th>Time</th><th>Class</th><th>Level</th><th>Teacher</th></tr>
+          </thead>
+          <tbody>
+            <tr data-day="Mon"><td>Mon</td><td>7:00 AM</td><td>Morning Vinyasa</td><td>All levels</td><td>Maya</td></tr>
+            <tr data-day="Mon"><td>Mon</td><td>6:30 PM</td><td>Gentle Hatha</td><td>Beginner</td><td>Daniel</td></tr>
+            <tr data-day="Tue"><td>Tue</td><td>12:15 PM</td><td>Lunchtime Flow</td><td>All levels</td><td>Maya</td></tr>
+            <tr data-day="Tue"><td>Tue</td><td>7:00 PM</td><td>Yin &amp; Restore</td><td>All levels</td><td>Priya</td></tr>
+            <tr data-day="Wed"><td>Wed</td><td>7:00 AM</td><td>Power Vinyasa</td><td>Intermediate</td><td>Daniel</td></tr>
+            <tr data-day="Wed"><td>Wed</td><td>6:30 PM</td><td>Beginner Basics</td><td>Beginner</td><td>Maya</td></tr>
+            <tr data-day="Thu"><td>Thu</td><td>12:15 PM</td><td>Lunchtime Flow</td><td>All levels</td><td>Priya</td></tr>
+            <tr data-day="Thu"><td>Thu</td><td>7:00 PM</td><td>Slow Flow &amp; Meditation</td><td>All levels</td><td>Priya</td></tr>
+            <tr data-day="Fri"><td>Fri</td><td>7:00 AM</td><td>Morning Vinyasa</td><td>All levels</td><td>Daniel</td></tr>
+            <tr data-day="Fri"><td>Fri</td><td>5:30 PM</td><td>Yin &amp; Wine Down</td><td>All levels</td><td>Priya</td></tr>
+            <tr data-day="Sat"><td>Sat</td><td>9:00 AM</td><td>Weekend Flow</td><td>All levels</td><td>Maya</td></tr>
+            <tr data-day="Sat"><td>Sat</td><td>10:30 AM</td><td>Family Yoga</td><td>All ages</td><td>Daniel</td></tr>
+            <tr data-day="Sun"><td>Sun</td><td>10:00 AM</td><td>Sunday Restore</td><td>All levels</td><td>Priya</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>No classes on this day — try another!</p>
+    </section>
+
+    <section id="teachers" class="section alt">
+      <h2>Meet your teachers</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="avatar" aria-hidden="true">M</div>
+          <h3>Maya Torres</h3>
+          <p class="role">Founder · Vinyasa &amp; Beginner Basics</p>
+          <p>Maya has taught for 12 years and opened Willow to make yoga feel welcoming for everyone, whatever their experience.</p>
+        </article>
+        <article class="card">
+          <div class="avatar" aria-hidden="true">D</div>
+          <h3>Daniel Okafor</h3>
+          <p class="role">Hatha &amp; Power Vinyasa</p>
+          <p>A former runner, Daniel focuses on alignment, strength and mobility. Expect clear cues and a little humor.</p>
+        </article>
+        <article class="card">
+          <div class="avatar" aria-hidden="true">P</div>
+          <h3>Priya Nair</h3>
+          <p class="role">Yin, Restorative &amp; Meditation</p>
+          <p>Priya's slow, quiet classes help you unwind, release tension and leave feeling calm and grounded.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="free" class="section offer">
+      <div class="offer-box">
+        <h2>Your first class is free</h2>
+        <p>New to Willow? Try any class on the schedule on us — no commitment, no card required.</p>
+        <form id="signup" novalidate>
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <label for="class">Class you'd like to try</label>
+          <select id="class" name="class" required>
+            <option value="">Choose a class…</option>
+          </select>
+          <button class="btn" type="submit">Sign up for my free class</button>
+          <p id="form-msg" class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="visit" class="section">
+      <h2>Visit us</h2>
+      <div class="visit-grid">
+        <div>
+          <div class="map" role="img" aria-label="Map placeholder">
+            <span>📍 Map placeholder<br><small>Embed your map here</small></span>
+          </div>
+          <address>
+            Willow Yoga Studio<br>
+            123 Maple Street, Your Town<br>
+            <a href="tel:+15555550123">(555) 555-0123</a> ·
+            <a href="mailto:hello@willowyoga.example">hello@willowyoga.example</a>
+          </address>
+        </div>
+        <div>
+          <h3>Opening hours</h3>
+          <table class="hours">
+            <tbody>
+              <tr data-hours="1"><th>Monday</th><td>6:30 AM – 8:30 PM</td></tr>
+              <tr data-hours="2"><th>Tuesday</th><td>11:30 AM – 8:30 PM</td></tr>
+              <tr data-hours="3"><th>Wednesday</th><td>6:30 AM – 8:30 PM</td></tr>
+              <tr data-hours="4"><th>Thursday</th><td>11:30 AM – 8:30 PM</td></tr>
+              <tr data-hours="5"><th>Friday</th><td>6:30 AM – 7:00 PM</td></tr>
+              <tr data-hours="6"><th>Saturday</th><td>8:30 AM – 12:30 PM</td></tr>
+              <tr data-hours="0"><th>Sunday</th><td>9:30 AM – 12:00 PM</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Willow Yoga Studio. All rights reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

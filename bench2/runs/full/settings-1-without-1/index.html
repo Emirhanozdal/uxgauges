@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account settings · Taskboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">T</span> Taskboard</a>
+    <nav aria-label="Primary">
+      <a href="#">Projects</a>
+      <a href="#">Team</a>
+      <a href="#" aria-current="page">Settings</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Account settings</h1>
+    <p class="lede">Manage your profile, notifications and security.</p>
+
+    <div class="layout">
+      <nav class="sidenav" aria-label="Settings sections">
+        <a href="#profile">Profile</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#password">Password</a>
+        <a href="#danger" class="danger-link">Delete account</a>
+      </nav>
+
+      <div class="sections">
+        <!-- Profile -->
+        <section class="card" id="profile" aria-labelledby="profile-h">
+          <h2 id="profile-h">Profile</h2>
+          <form id="profile-form" novalidate>
+            <div class="avatar-row">
+              <div class="avatar" id="avatar-preview" aria-hidden="true">?</div>
+              <div>
+                <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                <div class="btn-row">
+                  <button type="button" class="btn" id="avatar-btn">Upload photo</button>
+                  <button type="button" class="btn btn-ghost" id="avatar-remove" hidden>Remove</button>
+                </div>
+                <p class="hint" id="avatar-hint">PNG, JPG, WebP or GIF. Max 2&nbsp;MB.</p>
+                <p class="error" id="avatar-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required maxlength="80">
+              <p class="error" id="name-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+              <p class="error" id="email-error" role="alert"></p>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">Save profile</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Notifications -->
+        <section class="card" id="notifications" aria-labelledby="notif-h">
+          <h2 id="notif-h">Notification preferences</h2>
+          <p class="hint">Choose what we email you about. Changes save automatically.</p>
+          <ul class="toggles" id="toggle-list">
+            <li>
+              <div class="toggle-text">
+                <span id="t1-l">Task assignments</span>
+                <span class="hint" id="t1-d">When someone assigns a task to you.</span>
+              </div>
+              <label class="switch"><input type="checkbox" role="switch" data-key="assignments" aria-labelledby="t1-l" aria-describedby="t1-d"><span class="slider"></span></label>
+            </li>
+            <li>
+              <div class="toggle-text">
+                <span id="t2-l">Comments &amp; mentions</span>
+                <span class="hint" id="t2-d">When you're @mentioned or someone replies to you.</span>
+              </div>
+              <label class="switch"><input type="checkbox" role="switch" data-key="mentions" aria-labelledby="t2-l" aria-describedby="t2-d"><span class="slider"></span></label>
+            </li>
+            <li>
+              <div class="toggle-text">
+                <span id="t3-l">Due date reminders</span>
+                <span class="hint" id="t3-d">24 hours before a task is due.</span>
+              </div>
+              <label class="switch"><input type="checkbox" role="switch" data-key="reminders" aria-labelledby="t3-l" aria-describedby="t3-d"><span class="slider"></span></label>
+            </li>
+            <li>
+              <div class="toggle-text">
+                <span id="t4-l">Weekly digest</span>
+                <span class="hint" id="t4-d">A Monday summary of project progress.</span>
+              </div>
+              <label class="switch"><input type="checkbox" role="switch" data-key="digest" aria-labelledby="t4-l" aria-describedby="t4-d"><span class="slider"></span></label>
+            </li>
+            <li>
+              <div class="toggle-text">
+                <span id="t5-l">Product updates</span>
+                <span class="hint" id="t5-d">News about new features and tips.</span>
+              </div>
+              <label class="switch"><input type="checkbox" role="switch" data-key="product" aria-labelledby="t5-l" aria-describedby="t5-d"><span class="slider"></span></label>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Password -->
+        <section class="card" id="password" aria-labelledby="pw-h">
+          <h2 id="pw-h">Change password</h2>
+          <form id="password-form" novalidate>
+            <div class="field">
+              <label for="current-pw">Current password</label>
+              <input id="current-pw" type="password" autocomplete="current-password" required>
+              <p class="error" id="current-pw-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="new-pw">New password</label>
+              <input id="new-pw" type="password" autocomplete="new-password" required aria-describedby="pw-help">
+              <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+              <p class="hint" id="pw-help">At least 8 characters. <span id="meter-label"></span></p>
+              <p class="error" id="new-pw-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="confirm-pw">Confirm new password</label>
+              <input id="confirm-pw" type="password" autocomplete="new-password" required>
+              <p class="error" id="confirm-pw-error" role="alert"></p>
+            </div>
+            <label class="check"><input type="checkbox" id="show-pw"> Show passwords</label>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">Update password</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Danger zone -->
+        <section class="card card-danger" id="danger" aria-labelledby="danger-h">
+          <h2 id="danger-h">Delete account</h2>
+          <p>Permanently delete your account, your personal settings and your access to all projects. Projects you own will be transferred or archived. <strong>This cannot be undone.</strong></p>
+          <div class="actions">
+            <button type="button" class="btn btn-danger" id="delete-btn">Delete my account…</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="delete-dialog" aria-labelledby="dlg-h">
+    <form method="dialog" id="delete-form">
+      <h2 id="dlg-h">Delete your account?</h2>
+      <p>This will permanently remove your account and data. To confirm, type <code>DELETE</code> below.</p>
+      <div class="field">
+        <label for="confirm-text">Confirmation</label>
+        <input id="confirm-text" type="text" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="actions end">
+        <button type="button" class="btn" id="delete-cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" id="delete-confirm" disabled>Delete account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

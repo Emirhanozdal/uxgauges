@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half — Engineering Blog</title>
+  <meta name="description" content="How we reduced CI build times from 24 minutes to 11 by caching, parallelizing, and trimming our dependency graph.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme<span>Engineering</span></a>
+      <nav aria-label="Primary">
+        <a href="#">Articles</a>
+        <a href="#">Topics</a>
+        <a href="#">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap layout">
+    <article class="post">
+      <header class="post-head">
+        <p class="eyebrow">Developer Productivity</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="lede">Our CI pipeline had crept up to 24 minutes. Six weeks later it runs in 11. Here is what we measured, what we changed, and what didn't work.</p>
+        <p class="meta">
+          By <a href="#author">Priya Raman</a> · <time datetime="2026-12-02">December 2, 2026</time> · 8 min read
+        </p>
+      </header>
+
+      <nav class="toc-mobile" aria-label="Table of contents">
+        <details>
+          <summary>Table of contents</summary>
+          <ol class="toc-list"></ol>
+        </details>
+      </nav>
+
+      <section id="the-problem">
+        <h2>The problem</h2>
+        <p>Over two years, our median CI time grew from 9 minutes to 24. Nobody made a single bad decision; it was a thousand small ones. Slow builds meant developers context-switched while waiting, batched changes into larger PRs, and re-ran flaky jobs instead of fixing them.</p>
+        <p>We set a goal: <strong>p50 build under 12 minutes</strong> without reducing test coverage.</p>
+      </section>
+
+      <section id="measuring">
+        <h2>Measuring before changing anything</h2>
+        <p>We started by emitting timing spans for every step in the pipeline. A tiny wrapper script was enough to give us a flame chart per build:</p>
+        <figure>
+          <figcaption>scripts/timed.sh</figcaption>
+          <pre><code class="language-bash">#!/usr/bin/env bash
+# Usage: timed.sh &lt;step-name&gt; -- &lt;command...&gt;
+name="$1"; shift 2
+start=$(date +%s)
+"$@"; status=$?
+end=$(date +%s)
+echo "{\"step\":\"$name\",\"seconds\":$((end-start)),\"status\":$status}" \
+  &gt;&gt; build-timings.jsonl
+exit $status</code></pre>
+        </figure>
+        <p>The breakdown surprised us: dependency installation and a cold compile cache accounted for nearly 60% of wall-clock time. Tests were only 25%.</p>
+        <table>
+          <caption>Where the 24 minutes went</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+          <tbody>
+            <tr><td>Install dependencies</td><td>6m 40s</td><td>0m 50s</td></tr>
+            <tr><td>Compile</td><td>7m 30s</td><td>3m 10s</td></tr>
+            <tr><td>Tests</td><td>6m 00s</td><td>4m 20s</td></tr>
+            <tr><td>Lint &amp; package</td><td>3m 50s</td><td>2m 40s</td></tr>
+            <tr><th scope="row">Total</th><th>24m 00s</th><th>11m 00s</th></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="caching">
+        <h2>Caching dependencies properly</h2>
+        <p>We were caching, but the key included the commit SHA, so the cache never hit. Keying on the lockfile hash fixed that:</p>
+        <figure>
+          <figcaption>.github/workflows/ci.yml</figcaption>
+          <pre><code class="language-yaml">- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: deps-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      deps-${{ runner.os }}-</code></pre>
+        </figure>
+        <p>That alone dropped install time from 6m 40s to under a minute on cache hits.</p>
+      </section>
+
+      <section id="incremental">
+        <h2>Incremental, remote-cached compilation</h2>
+        <p>Next we turned on a remote build cache so unchanged packages are never recompiled. Each task declares its inputs and outputs, and the cache does the rest:</p>
+        <figure>
+          <figcaption>build.config.json</figcaption>
+          <pre><code class="language-json">{
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json", "tsconfig.json"],
+      "outputs": ["dist/**"],
+      "cache": true
+    }
+  },
+  "remoteCache": { "enabled": true }
+}</code></pre>
+        </figure>
+        <aside class="callout">
+          <strong>Watch out:</strong> an undeclared input (like an env var read at build time) produces stale cache hits. We added a CI job that builds with the cache disabled nightly and diffs the output.
+        </aside>
+      </section>
+
+      <section id="parallelism">
+        <h2>Sharding tests across runners</h2>
+        <p>Rather than one long test job, we split test files into balanced shards using historical durations:</p>
+        <figure>
+          <figcaption>scripts/shard.js</figcaption>
+          <pre><code class="language-javascript">// Greedy bin-packing: assign the slowest files first
+function shard(files, durations, count) {
+  const bins = Array.from({ length: count }, () => ({ total: 0, files: [] }));
+  const sorted = [...files].sort((a, b) => (durations[b] ?? 1) - (durations[a] ?? 1));
+  for (const file of sorted) {
+    const bin = bins.reduce((min, b) => (b.total &lt; min.total ? b : min));
+    bin.files.push(file);
+    bin.total += durations[file] ?? 1;
+  }
+  return bins.map(b => b.files);
+}</code></pre>
+        </figure>
+        <p>Four shards brought the test stage from 6 minutes to 4m 20s, limited mostly by fixed startup cost per runner.</p>
+      </section>
+
+      <section id="what-failed">
+        <h2>What didn't work</h2>
+        <ul>
+          <li><strong>Bigger runners.</strong> Doubling CPU cut compile time by only 15% and doubled cost.</li>
+          <li><strong>Eight shards.</strong> Startup overhead erased the gains past four.</li>
+          <li><strong>Skipping tests on docs-only changes.</strong> Useful, but too rare to move the median.</li>
+        </ul>
+      </section>
+
+      <section id="results">
+        <h2>Results and takeaways</h2>
+        <p>Median build time fell from 24 to 11 minutes, and p95 from 41 to 19. Our takeaways:</p>
+        <ol>
+          <li>Measure first; your intuition about the bottleneck is probably wrong.</li>
+          <li>Fix cache keys before buying hardware.</li>
+          <li>Guard caches with a periodic uncached verification build.</li>
+        </ol>
+      </section>
+
+      <section id="author" class="author">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%232b5fd9'/%3E%3Ctext x='48' y='60' font-family='Arial' font-size='38' font-weight='700' fill='white' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" alt="" width="96" height="96">
+        <div>
+          <h2>About the author</h2>
+          <p><strong>Priya Raman</strong> is a Staff Engineer on the Developer Productivity team at Acme. She spends her days making builds faster and flaky tests less flaky. Find her at <a href="#">@priyaraman</a>.</p>
+        </div>
+      </section>
+
+      <section id="comments" class="comments">
+        <h2>Comments <span id="comment-count" class="count">(0)</span></h2>
+        <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="field">
+            <label for="c-name">Name</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="60">
+            <p class="error" id="c-name-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-email">Email <span class="hint">(never shown)</span></label>
+            <input id="c-email" name="email" type="email" autocomplete="email" required>
+            <p class="error" id="c-email-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-body">Comment</label>
+            <textarea id="c-body" name="body" rows="5" required maxlength="1000"></textarea>
+            <p class="error" id="c-body-err" role="alert"></p>
+          </div>
+          <button type="submit">Post comment</button>
+          <p id="form-status" class="status" role="status"></p>
+        </form>
+      </section>
+    </article>
+
+    <aside class="toc-side" aria-label="Table of contents">
+      <h2>On this page</h2>
+      <ol class="toc-list"></ol>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme Engineering. Built with care and a fast CI.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

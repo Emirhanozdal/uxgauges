@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kōhi Ceramic Pour-Over Coffee Set – Hearth &amp; Brew</title>
+  <meta name="description" content="Handmade ceramic pour-over set: dripper, carafe and two cups. Free shipping over $60.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="#">Hearth &amp; Brew</a>
+    <nav aria-label="Main">
+      <a href="#">Coffee</a>
+      <a href="#" aria-current="page">Brewing</a>
+      <a href="#">Tableware</a>
+    </nav>
+    <a class="basket-link" href="#basket-status" aria-label="Basket, 0 items">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8zM9 8a3 3 0 016 0"/></svg>
+      <span class="basket-count" id="basket-count">0</span>
+    </a>
+  </header>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Brewing</a></li>
+        <li aria-current="page">Ceramic Pour-Over Set</li>
+      </ol>
+    </nav>
+
+    <section class="product" aria-labelledby="title">
+      <!-- Gallery -->
+      <div class="gallery">
+        <div class="stage" id="stage" role="img" aria-live="polite"></div>
+        <div class="thumbs" role="group" aria-label="Product images" id="thumbs"></div>
+      </div>
+
+      <!-- Details -->
+      <div class="details">
+        <p class="eyebrow">Handmade stoneware · Glazed in Oatmeal</p>
+        <h1 id="title">Kōhi Ceramic Pour-Over Coffee Set</h1>
+        <p class="rating"><span aria-hidden="true">★★★★★</span> <span class="sr">Rated 4.8 out of 5</span> <a href="#">214 reviews</a></p>
+
+        <p class="price"><span id="unit-price">$68.00</span> <span class="was"><span class="sr">Was </span>$84.00</span></p>
+        <p class="stock" id="stock"><span class="dot" aria-hidden="true"></span> In stock – ships in 1–2 business days</p>
+
+        <p class="blurb">A complete slow-coffee ritual in one box: a ribbed 1–4 cup dripper, a 600&nbsp;ml carafe and two 180&nbsp;ml cups. Each piece is wheel-thrown, glazed and fired at 1,260&nbsp;°C, so it holds heat and is dishwasher safe.</p>
+
+        <ul class="includes">
+          <li>Dripper (fits size 02 cone filters)</li>
+          <li>600 ml carafe with pouring spout</li>
+          <li>2 cups, 180 ml each</li>
+        </ul>
+
+        <form id="buy" class="buy" novalidate>
+          <div class="field">
+            <label for="qty">Quantity</label>
+            <div class="qty">
+              <button type="button" id="minus" aria-label="Decrease quantity">−</button>
+              <input id="qty" name="qty" type="text" inputmode="numeric" pattern="[0-9]*" value="1" aria-describedby="qty-hint">
+              <button type="button" id="plus" aria-label="Increase quantity">+</button>
+            </div>
+            <p class="hint" id="qty-hint">Maximum 10 per order.</p>
+          </div>
+          <button type="submit" class="btn-primary" id="add">
+            Add to basket – <span id="total">$68.00</span>
+          </button>
+        </form>
+        <p class="status" id="basket-status" role="status" aria-live="polite"></p>
+
+        <section class="shipping" aria-labelledby="ship-h">
+          <h2 id="ship-h">Shipping &amp; returns</h2>
+          <ul>
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8zM6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg>
+              <div><strong>Free standard shipping over $60</strong><br>Delivered in 3–5 business days. Express (1–2 days) $12.</div>
+            </li>
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>
+              <div><strong>Packed to survive the trip</strong><br>Moulded pulp packaging, fully recyclable. Breakages replaced free.</div>
+            </li>
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7M7 1L4 4l3 3"/></svg>
+              <div><strong>30-day returns</strong><br>Unused sets can be returned for a full refund.</div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="related" aria-labelledby="rel-h">
+      <h2 id="rel-h">Customers also bought</h2>
+      <ul class="cards" id="cards"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Hearth &amp; Brew. Made slowly, shipped carefully.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

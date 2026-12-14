@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidewater Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Tidewater home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12c4-5 8-5 12 0s8 5 12 0l4-2v6c-4 5-8 5-12 0s-8-5-12 0l-4 2z" fill="currentColor"/><path d="M2 24c4-5 8-5 12 0s8 5 12 0l4-2v4c-4 4-8 4-12 0s-8-4-12 0l-4 2z" fill="currentColor" opacity=".5"/></svg>
+      Tidewater
+    </a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Simple pricing for teams of every size</h1>
+      <p>Start free. Upgrade when your conversations need more room.</p>
+
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" class="toggle-btn active" data-period="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="toggle-btn" data-period="yearly" aria-pressed="false">Yearly <span class="badge">Save 20%</span></button>
+      </div>
+    </section>
+
+    <section class="plans" aria-live="polite">
+      <article class="plan">
+        <h2>Free</h2>
+        <p class="tagline">For small groups trying things out.</p>
+        <p class="price"><span class="amount" data-monthly="0" data-yearly="0">$0</span><span class="per">/user/mo</span></p>
+        <p class="billing-note" data-monthly="Free forever" data-yearly="Free forever">Free forever</p>
+        <button type="button" class="cta secondary">Get started free</button>
+        <ul>
+          <li>Up to 10 members</li>
+          <li>10,000 searchable messages</li>
+          <li>Public &amp; private channels</li>
+          <li>1:1 voice calls</li>
+          <li>5 GB file storage</li>
+        </ul>
+      </article>
+
+      <article class="plan featured">
+        <span class="ribbon">Most popular</span>
+        <h2>Team</h2>
+        <p class="tagline">For growing teams that live in chat.</p>
+        <p class="price"><span class="amount" data-monthly="8" data-yearly="6.40">$8</span><span class="per">/user/mo</span></p>
+        <p class="billing-note" data-monthly="Billed monthly" data-yearly="Billed yearly ($76.80/user)">Billed monthly</p>
+        <button type="button" class="cta primary">Start 14-day trial</button>
+        <ul>
+          <li>Unlimited members &amp; message history</li>
+          <li>Group video calls up to 50 people</li>
+          <li>Threads, reminders &amp; scheduled send</li>
+          <li>1 TB file storage</li>
+          <li>Integrations &amp; custom bots</li>
+          <li>Priority email support</li>
+        </ul>
+      </article>
+
+      <article class="plan">
+        <h2>Enterprise</h2>
+        <p class="tagline">For organizations with advanced needs.</p>
+        <p class="price"><span class="amount" data-monthly="15" data-yearly="12">$15</span><span class="per">/user/mo</span></p>
+        <p class="billing-note" data-monthly="Billed monthly" data-yearly="Billed yearly ($144/user)">Billed monthly</p>
+        <button type="button" class="cta secondary">Contact sales</button>
+        <ul>
+          <li>Everything in Team</li>
+          <li>SSO / SAML &amp; SCIM provisioning</li>
+          <li>Audit logs &amp; data retention controls</li>
+          <li>Unlimited storage</li>
+          <li>99.99% uptime SLA</li>
+          <li>Dedicated success manager</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer>© 2026 Tidewater, Inc. Prices in USD. Yearly plans are billed annually.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

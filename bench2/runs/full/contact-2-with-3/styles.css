@@ -1,0 +1,64 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1b2430;
+  background: #f3f5f8;
+}
+.site-header { background: #0b3d91; padding: 14px 24px; }
+.brand { color: #fff; font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; }
+main {
+  max-width: 600px;
+  margin: 32px auto;
+  padding: 32px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+h1 { margin: 0 0 4px; font-size: 1.75rem; }
+.lead { margin: 0 0 16px; color: #46515f; }
+.response-time {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  background: #e8f1ff;
+  border-left: 4px solid #0b3d91;
+  border-radius: 4px;
+}
+.field { margin-bottom: 20px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+.optional { font-weight: 400; color: #5a6675; }
+select, textarea, input[type="email"], input[type="file"] {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #77828f;
+  border-radius: 6px;
+}
+textarea { resize: vertical; }
+:focus-visible { outline: 3px solid #0b3d91; outline-offset: 2px; }
+.hint { margin: 6px 0 0; font-size: .875rem; color: #46515f; }
+.error { margin: 6px 0 0; font-size: .875rem; color: #b00020; font-weight: 600; }
+[aria-invalid="true"] { border-color: #b00020; border-width: 2px; }
+.preview { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.preview img { max-width: 160px; max-height: 120px; border: 1px solid #c5ccd5; border-radius: 6px; }
+.link-btn {
+  background: none; border: 0; padding: 4px 0;
+  font: inherit; color: #0b3d91; text-decoration: underline; cursor: pointer;
+}
+.submit {
+  width: 100%;
+  padding: 12px;
+  font: inherit; font-weight: 700;
+  color: #fff; background: #0b3d91;
+  border: 0; border-radius: 6px; cursor: pointer;
+}
+.submit:hover { background: #082f70; }
+.submit:disabled { background: #5a6675; cursor: wait; }
+.success { padding: 16px; background: #e6f6ea; border-left: 4px solid #1b7a35; border-radius: 4px; }
+.success h2 { margin-top: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  main { margin: 0; padding: 20px; border-radius: 0; box-shadow: none; }
+}

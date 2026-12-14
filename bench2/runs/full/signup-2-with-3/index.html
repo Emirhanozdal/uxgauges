@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – Shipyard Weekend Coding Bootcamp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>Shipyard</h1>
+      <p class="tagline">A weekend coding bootcamp. Build it Saturday, ship it Sunday.</p>
+    </header>
+
+    <form id="signup" novalidate>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+        <p class="error" id="name-err" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+        <p class="error" id="email-err" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-hint phone-err">
+        <p class="hint" id="phone-hint">Include country code if outside your home country.</p>
+        <p class="error" id="phone-err" role="alert"></p>
+      </div>
+
+      <fieldset class="field" aria-describedby="track-err">
+        <legend>Track</legend>
+        <div class="tracks">
+          <label class="track"><input type="radio" name="track" value="frontend" required><span><strong>Frontend</strong><small>HTML, CSS, JavaScript, UI</small></span></label>
+          <label class="track"><input type="radio" name="track" value="backend"><span><strong>Backend</strong><small>APIs, databases, servers</small></span></label>
+          <label class="track"><input type="radio" name="track" value="data"><span><strong>Data</strong><small>Analysis, SQL, visualization</small></span></label>
+        </div>
+        <p class="error" id="track-err" role="alert"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="pw-hint pw-err">
+          <button type="button" id="toggle" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="pw-hint">At least 8 characters.</p>
+        <p class="error" id="pw-err" role="alert"></p>
+      </div>
+
+      <button type="submit" class="submit">Reserve my spot</button>
+    </form>
+
+    <div id="success" class="success" hidden tabindex="-1">
+      <h2>You're in!</h2>
+      <p>Thanks, <span id="success-name"></span>. We'll email your <span id="success-track"></span> track details to <span id="success-email"></span>.</p>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

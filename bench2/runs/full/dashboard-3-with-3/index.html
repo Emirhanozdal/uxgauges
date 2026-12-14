@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users – Admin</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <h1>Users</h1>
+    <p class="muted" id="summary" aria-live="polite"></p>
+  </header>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="search">Search</label>
+      <input type="search" id="search" placeholder="Name or email…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role">
+        <option value="">All roles</option>
+        <option>Admin</option>
+        <option>Editor</option>
+        <option>Viewer</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pageSize">Per page</label>
+      <select id="pageSize">
+        <option selected>5</option>
+        <option>10</option>
+        <option>25</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <caption class="sr-only">User list</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+          <th scope="col" class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>No users match your filters.</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <button type="button" id="prev">Previous</button>
+    <span id="pageInfo" aria-live="polite"></span>
+    <button type="button" id="next">Next</button>
+  </nav>
+</main>
+
+<dialog id="editDialog">
+  <form method="dialog" id="editForm">
+    <h2>Edit user</h2>
+    <div class="field">
+      <label for="editName">Name</label>
+      <input id="editName" required>
+    </div>
+    <div class="field">
+      <label for="editEmail">Email</label>
+      <input id="editEmail" type="email" required>
+    </div>
+    <div class="field">
+      <label for="editRole">Role</label>
+      <select id="editRole">
+        <option>Admin</option>
+        <option>Editor</option>
+        <option>Viewer</option>
+      </select>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="editCancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="deleteDialog">
+  <form method="dialog">
+    <h2>Remove user</h2>
+    <p id="deleteMsg"></p>
+    <div class="dialog-actions">
+      <button type="button" id="deleteCancel">Cancel</button>
+      <button type="submit" class="danger" id="deleteConfirm" value="ok">Remove</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+ "id": "dashboard-2-without-3",
+ "task": "dashboard-2",
+ "kind": "dashboard",
+ "cond": "without",
+ "rep": 3,
+ "model": "claude-sonnet-5-5",
+ "ms": 26780,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.0897461,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11104,
+  "cache_read_input_tokens": 32521,
+  "output_tokens": 4207,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11104,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 337,
+    "cache_read_input_tokens": 19706,
+    "cache_creation_input_tokens": 4213,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4213
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I built the task board in `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser, so it's untested. To try it, open `index.html`.\n\n- **Columns:** To do, Doing and Done, each with a task count. Cards show the title, an assignee avatar and name, ← / → buttons to move the task between columns, and a delete button.\n- **Add task:** The \"+ Add task\" button opens a dialog for title, assignee and status. The assignee field suggests existing names but also accepts new ones. Names that differ only by case are merged into the existing spelling.\n- **Filter:** The dropdown at the top lists everyone with a task and filters all three columns. If you filter to one person and then add a task, the dialog pre-fills that assignee.\n- **Persistence:** Tasks are saved in the browser's `localStorage`. The board starts with four sample tasks.\n- **Layout:** On narrow screens the columns stack vertically.\n\nCards move with the arrow buttons only; there's no drag-and-drop.",
+ "stderr": ""
+}

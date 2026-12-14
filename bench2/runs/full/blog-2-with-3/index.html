@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half — Engineering Blog</title>
+  <meta name="description" content="How remote caching, smarter dependency graphs and parallelism took our CI builds from 18 minutes to 9.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme Engineering</a>
+      <nav aria-label="Primary">
+        <a href="#">All posts</a>
+        <a href="#">Open source</a>
+        <a href="#">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap layout">
+    <article class="post">
+      <header class="post-header">
+        <p class="eyebrow">Developer Experience</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="meta">
+          By <a href="#author">Priya Raman</a> · <time datetime="2026-12-08">December 8, 2026</time> · 8 min read
+        </p>
+      </header>
+
+      <nav class="toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">Table of contents</h2>
+        <ol>
+          <li><a href="#problem">The problem: 18-minute builds</a></li>
+          <li><a href="#measure">Measure before you optimize</a></li>
+          <li><a href="#cache">Remote caching</a></li>
+          <li><a href="#graph">Fixing the dependency graph</a></li>
+          <li><a href="#parallel">Parallelism and test sharding</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#takeaways">Takeaways</a></li>
+        </ol>
+      </nav>
+
+      <section id="problem">
+        <h2>The problem: 18-minute builds</h2>
+        <p>By the start of the year, our median CI run took 18 minutes. Engineers were context-switching while waiting, pull requests sat idle, and "just re-run it" had become a reflex for flaky steps. We set a goal: <strong>cut build time by 50% without reducing test coverage</strong>.</p>
+      </section>
+
+      <section id="measure">
+        <h2>Measure before you optimize</h2>
+        <p>Our first win was simply visibility. We added timing output to every CI step and exported it as a trace we could open in a flame graph viewer.</p>
+        <pre><code class="language-bash"># Generate a build profile and summarize the slowest steps
+./gradlew build --profile --scan
+jq -r '.steps | sort_by(-.duration) | .[:5][] | "\(.duration)s  \(.name)"' build/trace.json</code></pre>
+        <p>The top three offenders accounted for 70% of wall-clock time: dependency installation, TypeScript compilation, and the integration test suite.</p>
+      </section>
+
+      <section id="cache">
+        <h2>Remote caching</h2>
+        <p>Most CI runs rebuilt things that hadn't changed. We moved to content-addressed caching shared between CI and developer machines, so an unchanged package is never built twice.</p>
+        <pre><code class="language-yaml"># .github/workflows/ci.yml
+- name: Restore build cache
+  uses: actions/cache@v4
+  with:
+    path: |
+      ~/.npm
+      .build-cache
+    key: build-${{ hashFiles('**/package-lock.json') }}-${{ github.sha }}
+    restore-keys: |
+      build-${{ hashFiles('**/package-lock.json') }}-
+      build-</code></pre>
+        <p>Cache hit rates reached 82% within two weeks, and install time dropped from 3m 40s to 25s.</p>
+      </section>
+
+      <section id="graph">
+        <h2>Fixing the dependency graph</h2>
+        <p>A single "utils" package was imported by nearly everything, so touching one helper invalidated the entire cache. We split it into small, focused packages and enforced boundaries with a lint rule.</p>
+        <pre><code class="language-js">// eslint.config.js
+export default [{
+  rules: {
+    "no-restricted-imports": ["error", {
+      patterns: [{
+        group: ["@acme/utils"],
+        message: "Import from a focused package, e.g. @acme/utils-date."
+      }]
+    }]
+  }
+}];</code></pre>
+        <p>Now a change in one package only rebuilds its true dependents.</p>
+      </section>
+
+      <section id="parallel">
+        <h2>Parallelism and test sharding</h2>
+        <p>Our integration tests ran serially on one runner. Sharding them across four runners, balanced by historical duration, brought that stage from 9 minutes to under 3.</p>
+        <pre><code class="language-yaml">strategy:
+  matrix:
+    shard: [1, 2, 3, 4]
+steps:
+  - run: npx jest --shard=${{ matrix.shard }}/4 --ci</code></pre>
+        <aside class="callout">
+          <strong>Tip:</strong> Shard by timing data, not by file count. Evenly split files can still leave one runner doing twice the work.
+        </aside>
+      </section>
+
+      <section id="results">
+        <h2>Results</h2>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Build time before and after optimization</caption>
+            <thead>
+              <tr><th scope="col">Stage</th><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Install</th><td>3m 40s</td><td>25s</td></tr>
+              <tr><th scope="row">Compile</th><td>5m 10s</td><td>2m 30s</td></tr>
+              <tr><th scope="row">Integration tests</th><td>9m 10s</td><td>2m 50s</td></tr>
+              <tr><th scope="row">Total (median)</th><td><strong>18m 00s</strong></td><td><strong>8m 45s</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>Takeaways</h2>
+        <ul>
+          <li>Profile first; the slowest step is rarely the one you suspect.</li>
+          <li>Caching only works if your dependency graph is granular.</li>
+          <li>Shard with timing data, and keep shards balanced over time.</li>
+        </ul>
+      </section>
+
+      <aside id="author" class="author" aria-labelledby="author-name">
+        <div class="avatar" aria-hidden="true">PR</div>
+        <div>
+          <h2 id="author-name">Priya Raman</h2>
+          <p class="role">Staff Engineer, Developer Productivity</p>
+          <p>Priya leads the team behind Acme's build and CI infrastructure. She enjoys fast feedback loops, flame graphs, and strong coffee.</p>
+        </div>
+      </aside>
+
+      <section id="comments" class="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments (<span id="comment-count">0</span>)</h2>
+        <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+        <p id="no-comments" class="muted">No comments yet. Be the first to share your thoughts.</p>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required maxlength="60">
+            <p class="error" id="name-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="muted">(never shown)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <p class="error" id="email-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="message">Comment</label>
+            <textarea id="message" name="message" rows="5" required maxlength="1000"></textarea>
+            <p class="error" id="message-error" role="alert"></p>
+          </div>
+          <button type="submit">Post comment</button>
+          <p id="form-status" class="status" role="status"></p>
+        </form>
+      </section>
+    </article>
+
+    <aside class="sidebar" aria-label="Sections">
+      <nav class="toc-side" aria-labelledby="side-title">
+        <h2 id="side-title">On this page</h2>
+        <ol id="side-toc"></ol>
+      </nav>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme Inc. · <a href="#">RSS</a> · <a href="#">Careers</a></div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

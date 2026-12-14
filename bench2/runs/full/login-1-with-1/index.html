@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – Ledgerly</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d4ed8"/><path d="M9 22V10h3v9h6v3H9Zm11 0V10h3v12h-3Z" fill="#fff"/></svg>
+      <span>Ledgerly</span>
+    </div>
+    <h1>Sign in to your account</h1>
+    <p class="sub">Welcome back. Pick up where you left off with your invoices.</p>
+
+    <div id="form-error" class="alert" role="alert" hidden></div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="you@company.com" required autofocus>
+        <p class="error" id="email-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a href="forgot-password.html" class="link">Forgot password?</a>
+        </div>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-pw" class="toggle" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <p class="error" id="password-error" hidden></p>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="remember" name="remember">
+        <span>Remember me</span>
+      </label>
+
+      <button type="submit" class="primary" id="submit">Sign in</button>
+    </form>
+
+    <p class="foot">New to Ledgerly? <a href="signup.html" class="link">Create an account</a></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

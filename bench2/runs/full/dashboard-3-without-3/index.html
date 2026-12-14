@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Users</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="card">
+  <header class="head">
+    <h1>Users</h1>
+    <span id="count" class="muted" aria-live="polite"></span>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search name or email…" aria-label="Search users">
+    <select id="role" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option>Admin</option>
+      <option>Editor</option>
+      <option>Viewer</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Role</th><th class="actions">Actions</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <footer class="pager">
+    <button id="prev">‹ Prev</button>
+    <span id="pageinfo"></span>
+    <button id="next">Next ›</button>
+  </footer>
+</main>
+
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <h2>Edit user</h2>
+    <label>Name <input name="name" required></label>
+    <label>Email <input name="email" type="email" required></label>
+    <label>Role
+      <select name="role"><option>Admin</option><option>Editor</option><option>Viewer</option></select>
+    </label>
+    <div class="dlg-actions">
+      <button type="button" id="cancelEdit">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delDlg">
+  <form method="dialog">
+    <h2>Remove user?</h2>
+    <p id="delText"></p>
+    <div class="dlg-actions">
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="danger">Remove</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

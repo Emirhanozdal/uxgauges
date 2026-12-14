@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Billing</h1>
+      <p class="muted">Manage your plan, payment method, and invoices.</p>
+    </header>
+
+    <div id="status" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <section class="card" aria-labelledby="plan-h">
+      <div class="card-head">
+        <h2 id="plan-h">Current plan</h2>
+        <span id="plan-badge" class="badge badge-active">Active</span>
+      </div>
+      <div class="plan-row">
+        <div>
+          <p class="plan-name">Pro <span class="muted">· Billed monthly</span></p>
+          <p class="plan-price"><strong>$29</strong> <span class="muted">/ month</span></p>
+          <p id="plan-note" class="muted">Next invoice on <time datetime="2027-01-03">Jan 3, 2027</time>.</p>
+        </div>
+        <button type="button" class="btn">Change plan</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="pm-h">
+      <h2 id="pm-h">Payment method</h2>
+      <div class="pm-row">
+        <div class="pm-card" aria-hidden="true">VISA</div>
+        <div class="pm-info">
+          <p><strong id="pm-label">Visa ending in 4242</strong></p>
+          <p id="pm-exp" class="muted">Expires 08/2028</p>
+        </div>
+        <button type="button" class="btn" id="update-pm">Update payment method</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="inv-h">
+      <h2 id="inv-h">Invoice history</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Invoice</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Download</span></th>
+            </tr>
+          </thead>
+          <tbody id="invoice-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card danger" aria-labelledby="cancel-h">
+      <h2 id="cancel-h">Cancel subscription</h2>
+      <p id="cancel-text" class="muted">Your plan stays active until the end of the current billing period (Jan 3, 2027). You won't be charged again.</p>
+      <button type="button" class="btn btn-danger" id="cancel-btn">Cancel subscription</button>
+    </section>
+  </main>
+
+  <!-- Update payment dialog -->
+  <dialog id="pm-dialog" aria-labelledby="pm-dlg-h">
+    <form method="dialog" id="pm-form" novalidate>
+      <h2 id="pm-dlg-h">Update payment method</h2>
+      <label>Name on card
+        <input name="name" autocomplete="cc-name" required>
+      </label>
+      <label>Card number
+        <input name="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required>
+      </label>
+      <div class="two">
+        <label>Expiry (MM/YY)
+          <input name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" required>
+        </label>
+        <label>CVC
+          <input name="cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required>
+        </label>
+      </div>
+      <p id="pm-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save card</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cancel confirmation dialog -->
+  <dialog id="cancel-dialog" aria-labelledby="cancel-dlg-h">
+    <form method="dialog">
+      <h2 id="cancel-dlg-h">Cancel your subscription?</h2>
+      <p>You'll keep Pro access until <strong>Jan 3, 2027</strong>, then your workspace moves to the Free plan.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Keep subscription</button>
+        <button type="button" class="btn btn-danger" id="confirm-cancel">Yes, cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

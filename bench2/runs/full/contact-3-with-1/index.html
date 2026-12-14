@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a Demo | PeopleFlow HR Software</title>
+  <meta name="description" content="See how PeopleFlow simplifies hiring, onboarding, payroll and performance. Book a personalized demo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="pitch">
+      <p class="brand">PeopleFlow</p>
+      <h1>See PeopleFlow in action</h1>
+      <p class="lead">Book a 30-minute personalized demo with an HR specialist.</p>
+      <ul>
+        <li>Hiring, onboarding and payroll in one place</li>
+        <li>Performance reviews your managers will actually use</li>
+        <li>Tailored to your team size and workflows</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Request a demo</h2>
+      <form id="demo-form" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+          <p class="error" id="name-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err" placeholder="you@company.com">
+          <p class="error" id="email-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="size">Company size</label>
+          <select id="size" name="size" required aria-describedby="size-err">
+            <option value="">Select employees…</option>
+            <option>1–49</option>
+            <option>50–199</option>
+            <option>200–499</option>
+            <option>500–1,999</option>
+            <option>2,000+</option>
+          </select>
+          <p class="error" id="size-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="date">Preferred date</label>
+          <input id="date" name="date" type="date" required aria-describedby="date-err">
+          <p class="error" id="date-err" role="alert"></p>
+        </div>
+
+        <button type="submit" class="btn">Request demo</button>
+      </form>
+
+      <div id="success" class="success" role="status" tabindex="-1" hidden>
+        <h2>Thanks, <span id="success-name"></span>!</h2>
+        <p>We've received your request for <strong id="success-date"></strong>. A confirmation will be sent to <strong id="success-email"></strong>.</p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

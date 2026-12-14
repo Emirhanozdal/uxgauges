@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Studio Lumen Architects</title>
+  <meta name="description" content="Get in touch with Studio Lumen Architects to discuss your project.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#">Studio Lumen</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">Studio</a></li>
+        <li><a href="#" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1>Let’s talk about your project</h1>
+      <p>Tell us a little about what you have in mind. We reply to every enquiry within two working days.</p>
+    </section>
+
+    <div class="layout">
+      <form id="contact-form" action="#" method="post" novalidate>
+        <p class="note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+
+        <div class="field">
+          <label for="name">Name <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+          <p class="error" id="name-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+          <p class="error" id="email-err" role="alert"></p>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="type">Project type <span aria-hidden="true">*</span></label>
+            <select id="type" name="type" required aria-describedby="type-err">
+              <option value="">Select a type</option>
+              <option>New build — residential</option>
+              <option>Renovation / extension</option>
+              <option>Commercial / office</option>
+              <option>Interior design</option>
+              <option>Planning &amp; feasibility</option>
+              <option>Other</option>
+            </select>
+            <p class="error" id="type-err" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="budget">Budget range</label>
+            <select id="budget" name="budget">
+              <option value="">Prefer not to say</option>
+              <option>Under £100k</option>
+              <option>£100k – £250k</option>
+              <option>£250k – £500k</option>
+              <option>£500k – £1M</option>
+              <option>Over £1M</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Message <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="6" required aria-describedby="message-err"></textarea>
+          <p class="error" id="message-err" role="alert"></p>
+        </div>
+
+        <button type="submit">Send message</button>
+        <p id="status" class="status" role="status" tabindex="-1"></p>
+      </form>
+
+      <aside class="details" aria-label="Studio details">
+        <h2>Visit the studio</h2>
+        <address>
+          Studio Lumen Architects<br>
+          14 Foundry Lane<br>
+          London E2 8AB<br>
+          United Kingdom
+        </address>
+        <h2>Call us</h2>
+        <p><a href="tel:+442079460123">+44 20 7946 0123</a></p>
+        <p class="hours">Mon–Fri, 9:00–17:30</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>© 2026 Studio Lumen Architects</footer>
+  <script src="app.js"></script>
+</body>
+</html>

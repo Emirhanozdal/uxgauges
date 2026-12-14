@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stillwater Yoga Studio – Your first class is free</title>
+  <meta name="description" content="Neighborhood yoga studio offering vinyasa, yin, restorative and beginner classes. Your first class is free.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="logo">Stillwater<span> Yoga</span></a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#schedule">Schedule</a></li>
+          <li><a href="#teachers">Teachers</a></li>
+          <li><a href="#visit">Visit</a></li>
+          <li><a href="#free-class" class="nav-offer">Free first class</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <p class="eyebrow">Neighborhood yoga studio</p>
+        <h1>Breathe. Move. Settle in.</h1>
+        <p class="lead">Small classes, kind teachers and a quiet room, whether you've practiced for years or have never touched a mat.</p>
+        <div class="hero-actions">
+          <a href="#free-class" class="btn">Claim your free class</a>
+          <a href="#schedule" class="btn btn-ghost">See the schedule</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="section">
+      <div class="container">
+        <h2>Class schedule</h2>
+        <p class="section-intro">Drop in any time. Mats and props are provided. Reserve online to save your spot.</p>
+
+        <div class="tabs" role="tablist" aria-label="Day of the week" id="day-tabs"></div>
+        <div id="schedule-panel" class="schedule-panel" role="tabpanel" aria-live="polite"></div>
+        <noscript><p>Please enable JavaScript to see the day-by-day schedule, or call us on (555) 014-2290.</p></noscript>
+      </div>
+    </section>
+
+    <section id="teachers" class="section section-alt">
+      <div class="container">
+        <h2>Meet your teachers</h2>
+        <div class="teacher-grid">
+          <article class="card teacher">
+            <div class="avatar" aria-hidden="true">MR</div>
+            <h3>Maya Robinson</h3>
+            <p class="role">Founder · Vinyasa &amp; Beginners</p>
+            <p>Maya has taught for 15 years and opened Stillwater to make yoga feel welcoming. Expect clear cues and plenty of options.</p>
+          </article>
+          <article class="card teacher">
+            <div class="avatar" aria-hidden="true">DO</div>
+            <h3>Daniel Okafor</h3>
+            <p class="role">Power Flow &amp; Mobility</p>
+            <p>A former physical therapist, Daniel blends strength and mobility work to help you move well on and off the mat.</p>
+          </article>
+          <article class="card teacher">
+            <div class="avatar" aria-hidden="true">LC</div>
+            <h3>Lena Castillo</h3>
+            <p class="role">Yin &amp; Restorative</p>
+            <p>Lena leads slow, deeply restful classes with long holds, soft lighting and guided breathwork.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="free-class" class="section offer">
+      <div class="container offer-inner">
+        <div>
+          <h2>Your first class is free</h2>
+          <p>New to Stillwater? Join any class on us. No payment details, no commitment. Just bring yourself and a water bottle.</p>
+        </div>
+        <button type="button" class="btn btn-light" id="open-signup">Sign up for free class</button>
+      </div>
+    </section>
+
+    <section id="visit" class="section">
+      <div class="container visit-grid">
+        <div>
+          <h2>Find us</h2>
+          <div class="map-placeholder" role="img" aria-label="Map placeholder: Stillwater Yoga Studio, 24 Maple Street">
+            <span>Map placeholder<br><small>Embed your map here</small></span>
+          </div>
+          <address>
+            Stillwater Yoga Studio<br>
+            24 Maple Street, Second Floor<br>
+            Springfield, 00000<br>
+            <a href="tel:+15550142290">(555) 014-2290</a> ·
+            <a href="mailto:hello@stillwateryoga.example">hello@stillwateryoga.example</a>
+          </address>
+        </div>
+        <div>
+          <h2>Opening hours</h2>
+          <p id="open-status" class="open-status" aria-live="polite"></p>
+          <table class="hours">
+            <caption class="visually-hidden">Opening hours</caption>
+            <tbody id="hours-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Stillwater Yoga Studio. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <dialog id="signup-dialog" aria-labelledby="signup-title">
+    <form id="signup-form" novalidate>
+      <h2 id="signup-title">Claim your free class</h2>
+      <p class="dialog-intro">Tell us a little about you and we'll confirm your spot by email.</p>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+        <p class="error" id="name-error" hidden>Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
+      </div>
+      <div class="field">
+        <label for="class-choice">Class you'd like to try</label>
+        <select id="class-choice" name="class" required></select>
+        <p class="error" id="class-error" hidden>Please choose a class.</p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-signup">Cancel</button>
+        <button type="submit" class="btn">Reserve my free class</button>
+      </div>
+    </form>
+    <div id="signup-success" hidden>
+      <h2>You're in!</h2>
+      <p id="success-message"></p>
+      <button type="button" class="btn" id="close-success">Done</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

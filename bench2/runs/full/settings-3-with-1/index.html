@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing – Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <span class="brand">Acme</span>
+    <nav aria-label="Settings">
+      <a href="#">Profile</a>
+      <a href="#">Team</a>
+      <a href="#" aria-current="page">Billing</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Billing</h1>
+
+    <div id="status" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <section class="card" aria-labelledby="plan-h">
+      <div class="card-head">
+        <h2 id="plan-h">Current plan</h2>
+        <span id="plan-badge" class="badge">Active</span>
+      </div>
+      <div class="plan">
+        <div>
+          <p class="plan-name">Pro <span class="muted">· billed monthly</span></p>
+          <p id="plan-note" class="muted">Your plan renews on <time datetime="2027-01-03">January 3, 2027</time>.</p>
+        </div>
+        <p class="price">$29<span class="muted">/month</span></p>
+      </div>
+      <a class="btn" href="#">Change plan</a>
+    </section>
+
+    <section class="card" aria-labelledby="pm-h">
+      <h2 id="pm-h">Payment method</h2>
+      <div class="pm">
+        <div>
+          <p class="pm-main"><strong id="pm-brand">Visa</strong> ending in <span id="pm-last4">4242</span> <span class="muted">· expires <span id="pm-exp">08/2028</span></span></p>
+        </div>
+        <button type="button" class="btn" id="update-pm">Update payment method</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="inv-h">
+      <h2 id="inv-h">Invoice history</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="inv-h">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Invoice</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr">Download</span></th>
+            </tr>
+          </thead>
+          <tbody id="invoices"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn" id="toggle-inv" aria-expanded="false" hidden>Show all invoices</button>
+    </section>
+
+    <section class="card danger" aria-labelledby="cancel-h">
+      <h2 id="cancel-h">Cancel subscription</h2>
+      <p id="cancel-text">If you cancel, you keep access to Pro until the end of your billing period. Your data is retained for 30 days afterwards.</p>
+      <button type="button" class="btn btn-danger" id="cancel-btn">Cancel subscription</button>
+    </section>
+  </main>
+
+  <dialog id="pm-dialog" aria-labelledby="pm-dialog-h">
+    <form id="pm-form" method="dialog" novalidate>
+      <h2 id="pm-dialog-h">Update payment method</h2>
+      <label>Name on card
+        <input name="name" autocomplete="cc-name" required>
+      </label>
+      <label>Card number
+        <input name="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" required>
+      </label>
+      <div class="row">
+        <label>Expiry
+          <input name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" required>
+        </label>
+        <label>CVC
+          <input name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" required>
+        </label>
+      </div>
+      <p id="pm-error" class="error" role="alert" hidden></p>
+      <p class="muted small">Demo only: card details are not sent anywhere. Use a payment provider's hosted fields in production.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save card</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cancel-dialog" aria-labelledby="cancel-dialog-h">
+    <form method="dialog">
+      <h2 id="cancel-dialog-h">Cancel your subscription?</h2>
+      <p>You'll keep Pro features until <strong>January 3, 2027</strong>. After that your workspace moves to read-only.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-close>Keep subscription</button>
+        <button type="button" class="btn btn-danger" id="confirm-cancel">Yes, cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

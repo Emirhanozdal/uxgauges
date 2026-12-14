@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account – Pantry Notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <p class="brand">Pantry Notes</p>
+      <h1>Create your account</h1>
+      <p class="lead">Save your recipes and keep your pantry notes in one place.</p>
+    </header>
+
+    <form id="signup-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required
+               aria-describedby="email-error">
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 minlength="8" required aria-describedby="password-hint password-error">
+          <button type="button" class="toggle" data-target="password" aria-label="Show password">Show</button>
+        </div>
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+        <p class="error" id="password-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <div class="password-wrap">
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password"
+                 required aria-describedby="confirm-error">
+          <button type="button" class="toggle" data-target="confirm" aria-label="Show confirm password">Show</button>
+        </div>
+        <p class="error" id="confirm-error" role="alert"></p>
+      </div>
+
+      <div class="check">
+        <input id="weekly" name="weekly" type="checkbox">
+        <label for="weekly">Send me weekly recipes <span class="optional">(optional)</span></label>
+      </div>
+
+      <button type="submit" class="submit">Create account</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <p class="alt">Already have an account? <a href="#">Log in</a></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

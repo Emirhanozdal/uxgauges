@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Privacy settings</h1>
+    <p class="sub">Control who sees your content and manage your data.</p>
+
+    <form id="privacy-form" novalidate>
+      <fieldset>
+        <legend>Who can see my posts</legend>
+        <label class="option">
+          <input type="radio" name="visibility" value="everyone">
+          <span><strong>Everyone</strong><small>Anyone on or off the app can see your posts.</small></span>
+        </label>
+        <label class="option">
+          <input type="radio" name="visibility" value="friends">
+          <span><strong>Friends</strong><small>Only people you've added as friends.</small></span>
+        </label>
+        <label class="option">
+          <input type="radio" name="visibility" value="me">
+          <span><strong>Only me</strong><small>Posts are visible only to you.</small></span>
+        </label>
+      </fieldset>
+
+      <div class="row">
+        <div>
+          <label for="tagging" class="row-title">Allow tagging</label>
+          <p class="row-desc" id="tagging-desc">Let others tag you in posts and photos.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="tagging" role="switch" aria-describedby="tagging-desc">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <span class="row-title">Download my data</span>
+          <p class="row-desc">Get a copy of your settings and profile data as a JSON file.</p>
+        </div>
+        <button type="button" id="download" class="secondary">Download</button>
+      </div>
+
+      <div class="actions">
+        <span id="status" role="status" aria-live="polite"></span>
+        <button type="submit" id="save" disabled>Save changes</button>
+      </div>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

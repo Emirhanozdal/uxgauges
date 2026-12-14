@@ -1,0 +1,50 @@
+{
+ "id": "landing-3-with-2",
+ "task": "landing-3",
+ "kind": "landing",
+ "cond": "with",
+ "rep": 2,
+ "model": "claude-sonnet-5-5",
+ "ms": 96614,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.14133069999999998,
+ "usage": {
+  "input_tokens": 5,
+  "cache_creation_input_tokens": 15934,
+  "cache_read_input_tokens": 57347,
+  "output_tokens": 7185,
+  "output_tokens_details": {
+   "thinking_tokens": 447
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15934,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 298,
+    "cache_read_input_tokens": 24654,
+    "cache_creation_input_tokens": 4095,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4095
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 14,
+ "isError": false,
+ "result": "I've written the fastgrep landing page, but I haven't opened it in a browser or re-run the UX check. The first check flagged the type scale as too varied, so I cut it to six sizes. That fix is untested.\n\nThe page has:\n- a tagline (\"Search code at the speed of thought\");\n- an install command with a Copy button;\n- a short terminal demo;\n- six feature cards;\n- links to the docs and GitHub, in the header, hero and footer.\n\nThe files are `index.html`, `styles.css` and `app.js`, in `/private/var/folders/nm/5gp2w6b136j5zxq_hk3x7l_80000gn/T/uxgauges-bench2/landing-3-with-2/`.\n\nThe URLs (`fastgrep.dev`, `github.com/fastgrep/fastgrep`), the install script, the license and the feature claims are placeholders I made up, so please replace them with the real ones.",
+ "stderr": ""
+}

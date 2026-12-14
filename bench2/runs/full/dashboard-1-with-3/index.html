@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storefront Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Primary">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>Shopfront</div>
+      <nav>
+        <ul>
+          <li><a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Dashboard</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-2 9H8zM6 6L5 3H2M9 20h.01M18 20h.01"/></svg>Orders</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Products</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.6"/></svg>Customers</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Reports</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+        <h1>Dashboard</h1>
+        <label class="range">
+          <span class="sr">Date range</span>
+          <select id="range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+      </header>
+
+      <main id="main">
+        <section class="cards" aria-label="Key metrics" id="cards"></section>
+
+        <section class="panel" aria-labelledby="sales-h">
+          <div class="panel-head">
+            <h2 id="sales-h">Sales over time</h2>
+            <p class="sub">Daily revenue, <span id="rangeLabel">last 30 days</span>. Metric changes compare with the previous period.</p>
+          </div>
+          <div class="chart-ph" role="img" aria-label="Sales chart placeholder. Chart not yet connected to data.">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+              <g class="grid">
+                <line x1="0" y1="20" x2="600" y2="20"/><line x1="0" y1="75" x2="600" y2="75"/>
+                <line x1="0" y1="130" x2="600" y2="130"/><line x1="0" y1="185" x2="600" y2="185"/>
+              </g>
+              <line class="base" x1="0" y1="185" x2="600" y2="185"/>
+              <path class="ph-line" d="M0 150 C60 140 90 100 150 110 S240 150 300 100 S420 40 480 70 S560 50 600 35"/>
+            </svg>
+            <p class="ph-note">Chart placeholder — connect your sales data source</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="orders-h">
+          <div class="panel-head">
+            <h2 id="orders-h">Recent orders</h2>
+            <a class="link" href="#">View all</a>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="orders-h">
+            <table>
+              <thead>
+                <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="num">Total</th></tr>
+              </thead>
+              <tbody id="orders"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

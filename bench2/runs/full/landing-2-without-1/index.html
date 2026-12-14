@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soma Yoga Studio — Your first class is free</title>
+  <meta name="description" content="A friendly neighbourhood yoga studio. Vinyasa, yin, restorative and more. Your first class is free.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="#top">Soma<span>Yoga</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">☰</button>
+    <nav id="nav">
+      <a href="#schedule">Schedule</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#visit">Visit</a>
+      <a class="btn btn-small" href="#free">Free class</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <p class="eyebrow">Neighbourhood yoga studio</p>
+        <h1>Breathe. Stretch. Come as you are.</h1>
+        <p class="lead">Small classes, kind teachers and a calm room — for beginners and seasoned yogis alike.</p>
+        <a class="btn" href="#free">Claim your free first class</a>
+      </div>
+    </section>
+
+    <section id="schedule" class="section">
+      <h2>Weekly class schedule</h2>
+      <div class="filters" role="group" aria-label="Filter by day">
+        <button class="chip active" data-day="all">All</button>
+        <button class="chip" data-day="Mon">Mon</button>
+        <button class="chip" data-day="Tue">Tue</button>
+        <button class="chip" data-day="Wed">Wed</button>
+        <button class="chip" data-day="Thu">Thu</button>
+        <button class="chip" data-day="Fri">Fri</button>
+        <button class="chip" data-day="Sat">Sat</button>
+        <button class="chip" data-day="Sun">Sun</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Day</th><th>Time</th><th>Class</th><th>Level</th><th>Teacher</th></tr></thead>
+          <tbody id="schedule-body">
+            <tr data-day="Mon"><td>Mon</td><td>07:00</td><td>Morning Vinyasa</td><td>All levels</td><td>Maya</td></tr>
+            <tr data-day="Mon"><td>Mon</td><td>18:30</td><td>Yin &amp; Restore</td><td>All levels</td><td>Daniel</td></tr>
+            <tr data-day="Tue"><td>Tue</td><td>09:30</td><td>Gentle Hatha</td><td>Beginner</td><td>Priya</td></tr>
+            <tr data-day="Tue"><td>Tue</td><td>19:00</td><td>Power Flow</td><td>Intermediate</td><td>Maya</td></tr>
+            <tr data-day="Wed"><td>Wed</td><td>07:00</td><td>Morning Vinyasa</td><td>All levels</td><td>Daniel</td></tr>
+            <tr data-day="Wed"><td>Wed</td><td>18:30</td><td>Slow Flow</td><td>Beginner</td><td>Priya</td></tr>
+            <tr data-day="Thu"><td>Thu</td><td>12:15</td><td>Lunchtime Stretch</td><td>All levels</td><td>Priya</td></tr>
+            <tr data-day="Thu"><td>Thu</td><td>19:00</td><td>Power Flow</td><td>Intermediate</td><td>Maya</td></tr>
+            <tr data-day="Fri"><td>Fri</td><td>07:00</td><td>Morning Vinyasa</td><td>All levels</td><td>Maya</td></tr>
+            <tr data-day="Fri"><td>Fri</td><td>18:00</td><td>Yin &amp; Restore</td><td>All levels</td><td>Daniel</td></tr>
+            <tr data-day="Sat"><td>Sat</td><td>09:00</td><td>Weekend Flow</td><td>All levels</td><td>Daniel</td></tr>
+            <tr data-day="Sat"><td>Sat</td><td>10:45</td><td>Beginners' Basics</td><td>Beginner</td><td>Priya</td></tr>
+            <tr data-day="Sun"><td>Sun</td><td>10:00</td><td>Restorative &amp; Meditation</td><td>All levels</td><td>Priya</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Classes are 60 minutes. Mats and props are provided.</p>
+    </section>
+
+    <section id="teachers" class="section alt">
+      <h2>Meet your teachers</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="avatar" aria-hidden="true">M</div>
+          <h3>Maya Collins</h3>
+          <p class="role">Vinyasa &amp; Power Flow · RYT-500</p>
+          <p>Maya has taught for 12 years and loves creative, breath-led sequences that leave you energised and grounded.</p>
+        </article>
+        <article class="card">
+          <div class="avatar" aria-hidden="true">D</div>
+          <h3>Daniel Okafor</h3>
+          <p class="role">Yin &amp; Restorative · RYT-300</p>
+          <p>A former physiotherapist, Daniel brings anatomy-informed, unhurried practice for tired bodies and busy minds.</p>
+        </article>
+        <article class="card">
+          <div class="avatar" aria-hidden="true">P</div>
+          <h3>Priya Nair</h3>
+          <p class="role">Hatha &amp; Beginners · RYT-200</p>
+          <p>Priya makes first-timers feel at home with clear cues, gentle humour and options for every body.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="free" class="section offer">
+      <div class="offer-box">
+        <h2>Your first class is on us</h2>
+        <p>New to Soma? Try any class free — no commitment, no card needed.</p>
+        <button class="btn btn-light" id="open-signup">Sign up for free class</button>
+      </div>
+    </section>
+
+    <section id="visit" class="section">
+      <h2>Visit the studio</h2>
+      <div class="visit-grid">
+        <div class="map-placeholder" role="img" aria-label="Map placeholder">
+          <span>📍 Map placeholder<br><small>Embed your map here</small></span>
+        </div>
+        <div>
+          <h3>Address</h3>
+          <address>12 Willow Lane<br>Your Town, AB1 2CD</address>
+          <h3>Opening hours</h3>
+          <ul class="hours" id="hours">
+            <li data-d="1"><span>Monday</span><span>06:30 – 20:30</span></li>
+            <li data-d="2"><span>Tuesday</span><span>09:00 – 20:30</span></li>
+            <li data-d="3"><span>Wednesday</span><span>06:30 – 20:30</span></li>
+            <li data-d="4"><span>Thursday</span><span>11:30 – 20:30</span></li>
+            <li data-d="5"><span>Friday</span><span>06:30 – 19:30</span></li>
+            <li data-d="6"><span>Saturday</span><span>08:30 – 12:30</span></li>
+            <li data-d="0"><span>Sunday</span><span>09:30 – 12:00</span></li>
+          </ul>
+          <p class="contact">hello@somayoga.example · 01234 567 890</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© <span id="year"></span> Soma Yoga Studio. Namaste.</footer>
+
+  <dialog id="signup" aria-labelledby="signup-title">
+    <form id="signup-form" method="dialog" novalidate>
+      <h2 id="signup-title">Book your free class</h2>
+      <label>Name
+        <input name="name" required autocomplete="name">
+      </label>
+      <label>Email
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+      <label>Preferred class
+        <select name="class" id="class-select"></select>
+      </label>
+      <p class="error" id="form-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="cancel">Cancel</button>
+        <button type="submit" class="btn">Reserve my spot</button>
+      </div>
+    </form>
+    <div id="success" hidden>
+      <h2>You're in! 🧘</h2>
+      <p id="success-msg"></p>
+      <button class="btn" id="close-success">Close</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

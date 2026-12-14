@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — Pricing</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="#">◐ Lumen</a>
+  <nav><a href="#compare">Compare</a><a href="#faq">FAQ</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Simple pricing for every photographer</h1>
+    <p>Start free for 14 days. Cancel anytime.</p>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button class="active" data-period="monthly" aria-pressed="true">Monthly</button>
+      <button data-period="yearly" aria-pressed="false">Yearly <span class="badge">Save 20%</span></button>
+    </div>
+  </section>
+
+  <section class="plans">
+    <article class="plan">
+      <h2>Basic</h2>
+      <p class="desc">Everything you need to polish your everyday shots.</p>
+      <p class="price"><span class="amount" data-monthly="5" data-yearly="4">$5</span><span class="per">/month</span></p>
+      <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $48 yearly">Billed monthly</p>
+      <a class="btn" href="#">Start Basic</a>
+    </article>
+    <article class="plan featured">
+      <span class="ribbon">Most popular</span>
+      <h2>Pro</h2>
+      <p class="desc">Advanced tools and AI for serious creators.</p>
+      <p class="price"><span class="amount" data-monthly="15" data-yearly="12">$15</span><span class="per">/month</span></p>
+      <p class="billed" data-monthly="Billed monthly" data-yearly="Billed $144 yearly">Billed monthly</p>
+      <a class="btn primary" href="#">Start Pro</a>
+    </article>
+  </section>
+
+  <section id="compare" class="compare">
+    <h2>Compare plans</h2>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">Basic</th><th scope="col" class="pro-col">Pro</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Cloud storage</th><td>20 GB</td><td class="pro-col">1 TB</td></tr>
+        <tr><th scope="row">Export resolution</th><td>Up to 12 MP</td><td class="pro-col">Full resolution</td></tr>
+        <tr><th scope="row">Filters &amp; presets</th><td>50+</td><td class="pro-col">500+</td></tr>
+        <tr><th scope="row">Crop, rotate &amp; basic adjustments</th><td class="y" aria-label="Included">✓</td><td class="y pro-col" aria-label="Included">✓</td></tr>
+        <tr><th scope="row">RAW file editing</th><td class="n" aria-label="Not included">—</td><td class="y pro-col" aria-label="Included">✓</td></tr>
+        <tr><th scope="row">Layers &amp; masks</th><td class="n" aria-label="Not included">—</td><td class="y pro-col" aria-label="Included">✓</td></tr>
+        <tr><th scope="row">AI background removal</th><td class="n" aria-label="Not included">—</td><td class="y pro-col" aria-label="Included">✓</td></tr>
+        <tr><th scope="row">Batch editing</th><td class="n" aria-label="Not included">—</td><td class="y pro-col" aria-label="Included">✓</td></tr>
+        <tr><th scope="row">Devices</th><td>1</td><td class="pro-col">Unlimited</td></tr>
+        <tr><th scope="row">Support</th><td>Email</td><td class="pro-col">Priority chat &amp; email</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>Can I switch plans later?</summary>
+      <p>Yes. Upgrade or downgrade at any time from your account settings; changes are prorated.</p>
+    </details>
+    <details>
+      <summary>Is there a free trial?</summary>
+      <p>Both plans include a 14-day free trial. No charge until it ends, and you can cancel before then.</p>
+    </details>
+    <details>
+      <summary>What happens to my photos if I cancel?</summary>
+      <p>Your library stays available read-only for 60 days so you can export everything.</p>
+    </details>
+    <details>
+      <summary>Which payment methods do you accept?</summary>
+      <p>All major credit and debit cards, plus Apple Pay and Google Pay.</p>
+    </details>
+  </section>
+</main>
+
+<footer><p>© 2026 Lumen. All rights reserved.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

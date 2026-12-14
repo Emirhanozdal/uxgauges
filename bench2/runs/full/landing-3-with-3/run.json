@@ -1,0 +1,50 @@
+{
+ "id": "landing-3-with-3",
+ "task": "landing-3",
+ "kind": "landing",
+ "cond": "with",
+ "rep": 3,
+ "model": "claude-sonnet-5-5",
+ "ms": 41487,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.09462729999999998,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11515,
+  "cache_read_input_tokens": 32693,
+  "output_tokens": 4529,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11515,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 414,
+    "cache_read_input_tokens": 19878,
+    "cache_creation_input_tokens": 4452,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4452
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I created the landing page in the working directory: `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser or run any checks on it.\n\n- **Hero:** The tagline is \"Search everything. Wait for nothing.\" Below it are the install command (`curl … | sh`) with a Copy button, plus Homebrew and Cargo alternatives.\n- **Demo:** A terminal-style snippet shows a `fastgrep \"TODO|FIXME\" --type rust -C1` run with sample output.\n- **Features:** Six cards cover speed, gitignore-awareness, regex and fixed strings, readable output, JSON output for scripting, and cross-platform binaries.\n- **Links:** The header, hero buttons and footer all link to the docs and GitHub.\n- **Style and accessibility:** The theme is dark and responsive, with a skip link, visible focus styles and 44px tap targets.\n- **`app.js`:** It only handles the copy button. If the clipboard isn't available, it selects the command text so you can copy it by hand.\n\nAll URLs, the install script path, the `fastgrep/fastgrep` GitHub org and the feature claims are placeholders I made up. The demo output is invented too. Replace them with your real details before publishing.",
+ "stderr": ""
+}

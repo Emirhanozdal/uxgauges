@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact – Atelier Linea Architects</title>
+  <meta name="description" content="Get in touch with Atelier Linea Architects to discuss your project.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">Atelier Linea</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">Studio</a></li>
+        <li><a href="#" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Let’s talk about your project</h1>
+      <p>Tell us a little about what you have in mind. We reply to every enquiry within two working days.</p>
+    </div>
+
+    <div class="layout">
+      <section aria-labelledby="form-title" class="form-panel">
+        <h2 id="form-title" class="visually-hidden">Enquiry form</h2>
+
+        <form id="contact-form" novalidate>
+          <p class="note">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+          <div class="field">
+            <label for="name">Name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <p class="error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+            <p class="error" id="email-error" hidden></p>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="type">Project type <span aria-hidden="true">*</span></label>
+              <select id="type" name="type" required aria-describedby="type-error">
+                <option value="">Select a type</option>
+                <option>New build – residential</option>
+                <option>New build – commercial</option>
+                <option>Renovation / extension</option>
+                <option>Interior design</option>
+                <option>Masterplanning / urban</option>
+                <option>Feasibility study</option>
+                <option>Other</option>
+              </select>
+              <p class="error" id="type-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="budget">Budget range</label>
+              <select id="budget" name="budget">
+                <option value="">Prefer not to say</option>
+                <option>Under €100k</option>
+                <option>€100k – €250k</option>
+                <option>€250k – €500k</option>
+                <option>€500k – €1M</option>
+                <option>€1M – €3M</option>
+                <option>Over €3M</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Message <span aria-hidden="true">*</span></label>
+            <textarea id="message" name="message" rows="6" required aria-describedby="message-hint message-error"></textarea>
+            <p class="hint" id="message-hint">Location, site size, timeline – anything that helps.</p>
+            <p class="error" id="message-error" hidden></p>
+          </div>
+
+          <button type="submit">Send enquiry</button>
+          <p id="form-status" role="status" tabindex="-1"></p>
+        </form>
+      </section>
+
+      <aside class="details" aria-labelledby="visit-title">
+        <h2 id="visit-title">Visit or call</h2>
+        <address>
+          Atelier Linea Architects<br>
+          24 Mill Lane, Studio 3<br>
+          London E2 7QX<br>
+          United Kingdom
+        </address>
+        <p><a class="tel" href="tel:+442071234567">+44 20 7123 4567</a></p>
+        <dl>
+          <dt>Studio hours</dt>
+          <dd>Monday – Friday, 9:00 – 18:00</dd>
+          <dt>Visits</dt>
+          <dd>By appointment – please call or write first.</dd>
+        </dl>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">© <span id="year">2026</span> Atelier Linea Architects</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

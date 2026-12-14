@@ -1,0 +1,50 @@
+{
+ "id": "landing-3-without-2",
+ "task": "landing-3",
+ "kind": "landing",
+ "cond": "without",
+ "rep": 2,
+ "model": "claude-sonnet-5-5",
+ "ms": 24329,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.08693619999999999,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 10892,
+  "cache_read_input_tokens": 32502,
+  "output_tokens": 4011,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10892,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 411,
+    "cache_read_input_tokens": 19687,
+    "cache_creation_input_tokens": 4020,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4020
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I created the landing page in three files in the working directory:\n\n- **`index.html`** has the nav, hero, install command, demo, six features and footer.\n  - The hero has the tagline \"Search code at the speed of thought\" and the install command, with `brew` and `cargo` alternatives underneath. It also has \"Read the docs\" and \"Star on GitHub\" buttons.\n  - The demo is a terminal mock-up of `fg \"TODO|FIXME\" --type ts`, showing highlighted matches and a timing summary.\n  - The features are speed, smart defaults, regex, readable output, pipe-friendly and single binary.\n- **`styles.css`** is a dark, responsive theme with a monospace accent. It needs no build step.\n- **`app.js`** powers the \"Copy\" button on the install command. It falls back to selecting the text if the clipboard isn't available.\n\nI haven't opened the page in a browser.\n\nThe URLs, install script, `fg` command name, package names, feature claims, MIT license and demo output are all placeholders I made up. Please replace them with the real values. Specifically:\n\n- `fastgrep.dev` and `github.com/fastgrep/fastgrep` in `index.html`.\n- The install command, which appears in both `index.html` and `app.js`.",
+ "stderr": ""
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge75 Mechanical Keyboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#">Forge<span>Keys</span></a>
+  <div class="cart-indicator" aria-live="polite">Cart: <strong id="cart-count">0</strong> item<span id="cart-plural">s</span></div>
+</header>
+
+<main class="product">
+  <section class="gallery" aria-label="Product image">
+    <div class="keyboard-art" id="keyboard-art" role="img" aria-label="Illustration of the keyboard in the selected layout">
+      <div class="keys" id="keys"></div>
+    </div>
+  </section>
+
+  <section class="details">
+    <p class="eyebrow">Hot-swappable · Gasket mount · Wireless</p>
+    <h1>Forge75 Mechanical Keyboard</h1>
+    <p class="lead">A CNC aluminum board with a tuned gasket mount, PBT keycaps and tri-mode connectivity. Pick your switch and layout.</p>
+
+    <form id="product-form" novalidate>
+      <fieldset>
+        <legend>Switch type</legend>
+        <div class="options" id="switch-options"></div>
+        <p class="hint" id="switch-hint" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="options" id="layout-options"></div>
+      </fieldset>
+
+      <div class="qty-row">
+        <label for="qty">Quantity</label>
+        <input id="qty" type="number" min="1" max="10" value="1" inputmode="numeric">
+      </div>
+
+      <div class="price-box">
+        <div>
+          <span class="price" id="price" aria-live="polite">$0</span>
+          <span class="price-note" id="price-note"></span>
+        </div>
+        <button type="submit" class="add" id="add">Add to cart</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <section class="specs">
+      <h2>Specifications</h2>
+      <dl id="specs"></dl>
+    </section>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

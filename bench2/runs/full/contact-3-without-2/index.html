@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a Demo – PeopleFlow HR Software</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="intro">
+      <p class="brand">PeopleFlow</p>
+      <h1>See PeopleFlow in action</h1>
+      <p class="lead">Book a 30-minute personalized demo and see how we simplify hiring, onboarding, payroll and performance in one place.</p>
+      <ul class="benefits">
+        <li>Tailored to your team's workflow</li>
+        <li>Talk with an HR specialist, not a salesperson</li>
+        <li>No commitment, no credit card</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <form id="demo-form" novalidate>
+        <h2 id="form-title">Book a demo</h2>
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+          <p class="error" id="name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Work email</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="you@company.com" required>
+          <p class="error" id="email-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="size">Company size</label>
+          <select id="size" name="size" required>
+            <option value="">Select size…</option>
+            <option>1–50 employees</option>
+            <option>51–200 employees</option>
+            <option>201–1,000 employees</option>
+            <option>1,001–5,000 employees</option>
+            <option>5,000+ employees</option>
+          </select>
+          <p class="error" id="size-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="date">Preferred date</label>
+          <input type="date" id="date" name="date" required>
+          <p class="error" id="date-error" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="btn">Request demo</button>
+      </form>
+
+      <div class="success" id="success" hidden tabindex="-1">
+        <div class="check" aria-hidden="true">✓</div>
+        <h2>Thanks, <span id="success-name"></span>!</h2>
+        <p>We've received your request for <strong id="success-date"></strong>. We'll email <strong id="success-email"></strong> to confirm a time.</p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing – Tidewater</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Tidewater home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18c4-6 8-6 12 0s8 6 16-2v12H2z" fill="currentColor"/><path d="M2 10c4-6 8-6 12 0s8 6 16-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      Tidewater
+    </a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Simple pricing for teams of any size</h1>
+      <p>Start free. Upgrade when your conversations need more room.</p>
+
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" class="toggle-btn" id="btn-monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="toggle-btn" id="btn-yearly" aria-pressed="false">Yearly <span class="badge">Save 20%</span></button>
+      </div>
+    </section>
+
+    <section class="plans" aria-label="Plans">
+      <article class="plan" aria-labelledby="plan-free">
+        <h2 id="plan-free">Free</h2>
+        <p class="tagline">For small groups getting started.</p>
+        <p class="price" data-monthly="0" data-yearly="0" aria-live="polite">
+          <span class="amount">$0</span><span class="per">/ user / month</span>
+        </p>
+        <p class="billing-note">Free forever</p>
+        <a class="cta cta-secondary" href="#signup-free">Get started free</a>
+        <ul class="features">
+          <li>Up to 10 members</li>
+          <li>10,000 searchable messages</li>
+          <li>1:1 voice calls</li>
+          <li>5 GB file storage</li>
+        </ul>
+      </article>
+
+      <article class="plan featured" aria-labelledby="plan-team">
+        <p class="flag">Most popular</p>
+        <h2 id="plan-team">Team</h2>
+        <p class="tagline">For growing teams that live in chat.</p>
+        <p class="price" data-monthly="8" data-yearly="6.40" aria-live="polite">
+          <span class="amount">$8</span><span class="per">/ user / month</span>
+        </p>
+        <p class="billing-note">Billed monthly</p>
+        <a class="cta cta-primary" href="#signup-team">Start 14-day trial</a>
+        <ul class="features">
+          <li>Unlimited members</li>
+          <li>Unlimited message history</li>
+          <li>Group video calls up to 50 people</li>
+          <li>1 TB file storage</li>
+          <li>Guest access and shared channels</li>
+          <li>Priority email support</li>
+        </ul>
+      </article>
+
+      <article class="plan" aria-labelledby="plan-ent">
+        <h2 id="plan-ent">Enterprise</h2>
+        <p class="tagline">For organizations with advanced needs.</p>
+        <p class="price custom">
+          <span class="amount">Custom</span>
+        </p>
+        <p class="billing-note">Tailored to your organization</p>
+        <a class="cta cta-secondary" href="#contact-sales">Contact sales</a>
+        <ul class="features">
+          <li>Everything in Team</li>
+          <li>Single sign-on (SAML) and SCIM</li>
+          <li>Audit logs and data retention controls</li>
+          <li>Regional data residency</li>
+          <li>99.99% uptime SLA</li>
+          <li>Dedicated success manager</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Tidewater. Prices in USD. Yearly plans are billed annually.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

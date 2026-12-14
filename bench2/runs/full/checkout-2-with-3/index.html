@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment – Roast & Co. Subscription</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <p class="step">Step 3 of 3</p>
+      <h1>Payment</h1>
+    </header>
+
+    <section class="summary" aria-label="Order summary">
+      <div>
+        <strong>Single-origin beans</strong>
+        <span>2 × 250 g bag, delivered every 2 weeks</span>
+      </div>
+      <span class="price">$32.00<small>/delivery</small></span>
+    </section>
+
+    <form id="pay-form" novalidate autocomplete="on">
+      <div class="field">
+        <label for="cc-number">Card number</label>
+        <input id="cc-number" name="cardnumber" type="text" inputmode="numeric"
+               autocomplete="cc-number" placeholder="1234 5678 9012 3456"
+               maxlength="23" required aria-describedby="cc-number-err">
+        <p class="error" id="cc-number-err" role="alert"></p>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="cc-exp">Expiry</label>
+          <input id="cc-exp" name="cc-exp" type="text" inputmode="numeric"
+                 autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"
+                 required aria-describedby="cc-exp-err">
+          <p class="error" id="cc-exp-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="cc-csc">CVC</label>
+          <input id="cc-csc" name="cvc" type="text" inputmode="numeric"
+                 autocomplete="cc-csc" placeholder="123" maxlength="4"
+                 required aria-describedby="cc-csc-err">
+          <p class="error" id="cc-csc-err" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cc-name">Name on card</label>
+        <input id="cc-name" name="ccname" type="text" autocomplete="cc-name"
+               placeholder="Full name as shown on card" required
+               aria-describedby="cc-name-err">
+        <p class="error" id="cc-name-err" role="alert"></p>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="same-billing" name="same-billing" checked>
+        <span>Billing address is the same as shipping</span>
+      </label>
+
+      <fieldset id="billing" hidden>
+        <legend>Billing address</legend>
+        <div class="field">
+          <label for="bill-street">Street address</label>
+          <input id="bill-street" type="text" autocomplete="billing street-address">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="bill-city">City</label>
+            <input id="bill-city" type="text" autocomplete="billing address-level2">
+          </div>
+          <div class="field">
+            <label for="bill-zip">Postal code</label>
+            <input id="bill-zip" type="text" autocomplete="billing postal-code">
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="pay-btn">Pay $32.00</button>
+      <p class="fine">Secure payment. Cancel or skip any delivery anytime.</p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

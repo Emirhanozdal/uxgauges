@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – Margins</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#">Margins</a>
+    <span class="secure">Secure checkout</span>
+  </header>
+
+  <main>
+    <h1>Checkout</h1>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="addr-h">
+        <h2 id="addr-h">Shipping address</h2>
+        <form id="checkout-form" novalidate>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+            <p class="error" id="name-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="street">Street address</label>
+            <input id="street" name="street" type="text" autocomplete="street-address" required>
+            <p class="error" id="street-error" role="alert"></p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="city">City</label>
+              <input id="city" name="city" type="text" autocomplete="address-level2" required>
+              <p class="error" id="city-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="postcode">Postcode</label>
+              <input id="postcode" name="postcode" type="text" autocomplete="postal-code" required>
+              <p class="error" id="postcode-error" role="alert"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" name="country" autocomplete="country-name" required>
+              <option value="">Select a country</option>
+              <option>United Kingdom</option>
+              <option>Ireland</option>
+              <option>United States</option>
+              <option>Canada</option>
+              <option>Australia</option>
+              <option>Germany</option>
+              <option>France</option>
+              <option>Türkiye</option>
+            </select>
+            <p class="error" id="country-error" role="alert"></p>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card summary" aria-labelledby="sum-h">
+        <h2 id="sum-h">Order summary</h2>
+        <ul class="items">
+          <li>
+            <div class="cover" style="--c:#2f5d62" aria-hidden="true"></div>
+            <div class="info"><strong>The Overstory</strong><span>Richard Powers · Paperback</span></div>
+            <span class="price">£9.99</span>
+          </li>
+          <li>
+            <div class="cover" style="--c:#a4492f" aria-hidden="true"></div>
+            <div class="info"><strong>Piranesi</strong><span>Susanna Clarke · Hardback</span></div>
+            <span class="price">£14.50</span>
+          </li>
+        </ul>
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd>£24.49</dd></div>
+          <div><dt>Shipping</dt><dd>£3.50</dd></div>
+          <div class="total"><dt>Total</dt><dd>£27.99</dd></div>
+        </dl>
+        <button type="submit" form="checkout-form" class="primary">Place order · £27.99</button>
+        <p class="status" id="status" role="status"></p>
+      </aside>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half · Engineering Blog</title>
+  <meta name="description" content="How we cut CI build times from 14 minutes to 6.5 by profiling, caching, and parallelizing.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme<span>/eng</span></a>
+      <nav aria-label="Primary">
+        <a href="#">Posts</a>
+        <a href="#">Topics</a>
+        <a href="#">About</a>
+      </nav>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <div id="progress" aria-hidden="true"></div>
+
+  <main id="content" class="wrap layout">
+    <aside class="toc-wrap">
+      <nav id="toc" class="toc" aria-label="Table of contents">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#background">Where we started</a></li>
+          <li><a href="#measure">Measure first</a></li>
+          <li><a href="#caching">Fix the cache</a></li>
+          <li><a href="#parallel">Parallelize the pipeline</a></li>
+          <li><a href="#incremental">Only build what changed</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#lessons">Lessons learned</a></li>
+          <li><a href="#comments">Comments</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <article class="post">
+      <header class="post-head">
+        <p class="meta"><a href="#">Infrastructure</a> · <time datetime="2026-12-02">December 2, 2026</time> · 8 min read</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="lede">Our CI pipeline had crept up to 14 minutes. Over six weeks we got it to 6.5 — without buying bigger machines. Here's what actually moved the needle, and what didn't.</p>
+        <div class="byline">
+          <span class="avatar" aria-hidden="true">PN</span>
+          <span><strong>Priya Natarajan</strong><br><small>Staff Engineer, Developer Productivity</small></span>
+        </div>
+      </header>
+
+      <section id="background">
+        <h2>Where we started</h2>
+        <p>Our monorepo holds about 40 services and 12 shared libraries. A typical pull request triggered a single, serial pipeline: install dependencies, lint, compile, test, bundle. The median run was <strong>14 minutes 10 seconds</strong>, and the p95 was over 22 minutes.</p>
+        <p>Developers had adapted by context-switching during builds, which is exactly the habit slow CI breeds. We set a goal: <em>cut median build time by 50% in a quarter</em>.</p>
+      </section>
+
+      <section id="measure">
+        <h2>Measure first</h2>
+        <p>Before touching anything, we instrumented every step. A tiny wrapper emits timing data to our metrics store so we can chart each stage over time.</p>
+<pre><code class="lang-bash">#!/usr/bin/env bash
+# ci/timed.sh — wrap any CI step and report its duration
+step="$1"; shift
+start=$(date +%s)
+"$@"
+status=$?
+end=$(date +%s)
+echo "ci_step_seconds{step=\"$step\"} $((end - start))" \
+  | curl -s --data-binary @- "$METRICS_URL"
+exit $status</code></pre>
+        <p>The breakdown surprised us. We'd assumed tests dominated. They didn't:</p>
+        <table>
+          <thead><tr><th>Stage</th><th>Before</th><th>After</th></tr></thead>
+          <tbody>
+            <tr><td>Install dependencies</td><td>3m 40s</td><td>25s</td></tr>
+            <tr><td>Lint</td><td>1m 10s</td><td>30s</td></tr>
+            <tr><td>Compile</td><td>4m 20s</td><td>2m 05s</td></tr>
+            <tr><td>Test</td><td>3m 30s</td><td>2m 45s</td></tr>
+            <tr><td>Bundle</td><td>1m 30s</td><td>45s</td></tr>
+            <tr><th>Total (wall clock)</th><th>14m 10s</th><th>6m 30s</th></tr>
+          </tbody>
+        </table>
+        <p class="note">Stages overlap after parallelization, so the "After" column doesn't sum to the total.</p>
+      </section>
+
+      <section id="caching">
+        <h2>Fix the cache</h2>
+        <p>Dependency installation was the biggest single cost, and it was entirely avoidable. Our cache key included the commit SHA, so it never hit. Keying on the lockfile hash fixed that:</p>
+<pre><code class="lang-yaml"># .github/workflows/ci.yml
+- name: Restore dependency cache
+  uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    # Before: key: deps-${{ github.sha }}   (never hit!)
+    key: deps-${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      deps-</code></pre>
+        <p>We also switched to <code>npm ci --prefer-offline</code>, and added a remote build cache for the compiler so unchanged packages are never recompiled.</p>
+      </section>
+
+      <section id="parallel">
+        <h2>Parallelize the pipeline</h2>
+        <p>Lint, compile, and test had no real dependencies on each other beyond the install step, yet ran in series. We split them into independent jobs, and sharded the test suite across four runners:</p>
+<pre><code class="lang-yaml">test:
+  needs: install
+  strategy:
+    matrix:
+      shard: [1, 2, 3, 4]
+  steps:
+    - run: npx jest --shard=${{ matrix.shard }}/4</code></pre>
+        <p>Sharding by file count is lopsided when a few files dominate. We later switched to timing-based balancing using the previous run's durations, which tightened the slowest shard by about 40 seconds.</p>
+      </section>
+
+      <section id="incremental">
+        <h2>Only build what changed</h2>
+        <p>Most PRs touch one or two services. We compute the affected set from the dependency graph and skip everything else:</p>
+<pre><code class="lang-js">// ci/affected.js
+import { execSync } from "node:child_process";
+import { graph } from "./workspace-graph.js";
+
+const changed = execSync("git diff --name-only origin/main...HEAD")
+  .toString().trim().split("\n");
+
+const roots = graph.packagesOwning(changed);
+const affected = graph.dependentsOf(roots, { includeSelf: true });
+
+console.log(JSON.stringify([...affected]));</code></pre>
+        <p>The output feeds the job matrix, so a docs-only change now finishes in under two minutes.</p>
+      </section>
+
+      <section id="results">
+        <h2>Results</h2>
+        <p>After six weeks the median build dropped from 14m 10s to <strong>6m 30s</strong> (a 54% reduction), and p95 went from 22 minutes to 10. Runner minutes per PR fell by about 30%, so the change also lowered our bill.</p>
+      </section>
+
+      <section id="lessons">
+        <h2>Lessons learned</h2>
+        <ul>
+          <li><strong>Measure before optimizing.</strong> Our assumption about tests was wrong.</li>
+          <li><strong>Check cache hit rates.</strong> A cache that never hits is worse than none.</li>
+          <li><strong>Watch for flakiness when sharding.</strong> Hidden test ordering dependencies surface fast.</li>
+          <li><strong>Keep the instrumentation.</strong> Regressions creep back; dashboards catch them.</li>
+        </ul>
+      </section>
+
+      <section class="author-card" aria-labelledby="author-heading">
+        <span class="avatar large" aria-hidden="true">PN</span>
+        <div>
+          <h2 id="author-heading">About the author</h2>
+          <p><strong>Priya Natarajan</strong> is a Staff Engineer on the Developer Productivity team. She has spent the last decade making builds, tests, and deploys faster, and enjoys a good flame graph. Outside work she bakes sourdough and loses at chess.</p>
+          <p class="links"><a href="#">@priya</a> · <a href="#">GitHub</a> · <a href="#">All posts</a></p>
+        </div>
+      </section>
+
+      <section id="comments" class="comments">
+        <h2>Comments <span id="comment-count" class="count">0</span></h2>
+        <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" maxlength="60" required autocomplete="name">
+            <span class="error" data-for="name"></span>
+          </div>
+          <div class="field">
+            <label for="email">Email <small>(never shown)</small></label>
+            <input id="email" name="email" type="email" required autocomplete="email">
+            <span class="error" data-for="email"></span>
+          </div>
+          <div class="field">
+            <label for="message">Comment</label>
+            <textarea id="message" name="message" rows="5" maxlength="1000" required></textarea>
+            <span class="error" data-for="message"></span>
+          </div>
+          <div class="form-row">
+            <button type="submit" class="btn">Post comment</button>
+            <span id="form-status" role="status"></span>
+          </div>
+        </form>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme Engineering. Built with plain HTML.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

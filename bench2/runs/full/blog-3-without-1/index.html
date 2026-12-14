@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfarer — Travel Stories & Guides</title>
+  <meta name="description" content="Travel stories, guides and tips from around the world.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#posts">Skip to posts</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="index.html">Wayfarer</a>
+      <nav aria-label="Main">
+        <a href="index.html" aria-current="page">Journal</a>
+        <a href="#">Destinations</a>
+        <a href="#">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero-intro">
+      <h1>The Journal</h1>
+      <p>Stories, guides and slow-travel notes from the road.</p>
+    </section>
+
+    <section class="wrap" aria-labelledby="featured-title">
+      <article class="featured">
+        <a class="featured-img" href="#" tabindex="-1" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&q=70" alt="" width="1400" height="900">
+        </a>
+        <div class="featured-body">
+          <span class="badge">Featured</span>
+          <p class="meta">Adventure · Dec 8, 2026 · 12 min read</p>
+          <h2 id="featured-title"><a href="#">Eleven Days Above the Clouds: Trekking the Dolomites' Alta Via 1</a></h2>
+          <p>Rifugio to rifugio, polenta to polenta — a practical, photo-filled account of Italy's most beloved high-mountain route, with gear lists, daily stages and what we'd do differently.</p>
+          <a class="btn" href="#">Read the story <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </section>
+
+    <section class="wrap tools" aria-label="Filter and search posts">
+      <div class="filters" role="group" aria-label="Categories" id="filters">
+        <button type="button" class="chip active" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-cat="Adventure" aria-pressed="false">Adventure</button>
+        <button type="button" class="chip" data-cat="City Guides" aria-pressed="false">City Guides</button>
+        <button type="button" class="chip" data-cat="Food" aria-pressed="false">Food</button>
+        <button type="button" class="chip" data-cat="Beaches" aria-pressed="false">Beaches</button>
+        <button type="button" class="chip" data-cat="Tips" aria-pressed="false">Tips</button>
+      </div>
+      <form class="search" role="search" onsubmit="return false">
+        <label class="sr" for="search">Search posts</label>
+        <input id="search" type="search" placeholder="Search posts…" autocomplete="off">
+      </form>
+    </section>
+
+    <section class="wrap" id="posts" aria-labelledby="recent-title">
+      <h2 id="recent-title" class="section-title">Recent posts</h2>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p>No posts match your search.</p>
+        <button type="button" class="btn" id="reset">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Wayfarer. Go somewhere.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiln &amp; Kettle Ceramic Pour-Over Coffee Set</title>
+  <meta name="description" content="Hand-glazed stoneware pour-over set: dripper, server and two mugs.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Illustrations (inline SVG so the page has no external dependencies) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="img-set" viewBox="0 0 400 400">
+      <ellipse cx="200" cy="348" rx="170" ry="14" fill="#000" opacity=".08"/>
+      <!-- server -->
+      <path d="M150 200h100l14 130a10 10 0 0 1-10 11H146a10 10 0 0 1-10-11z" fill="var(--glaze)"/>
+      <path d="M250 225h22a22 22 0 0 1 0 55h-16" fill="none" stroke="var(--glaze)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M136 330l14-130h18l-12 140h-10a10 10 0 0 1-10-10z" fill="var(--glaze-dark)" opacity=".35"/>
+      <!-- dripper -->
+      <path d="M112 118h176l-46 82H158z" fill="var(--glaze)"/>
+      <path d="M158 200h84v14a8 8 0 0 1-8 8h-68a8 8 0 0 1-8-8z" fill="var(--glaze-dark)"/>
+      <ellipse cx="200" cy="118" rx="88" ry="12" fill="var(--glaze-dark)"/>
+      <ellipse cx="200" cy="118" rx="74" ry="8" fill="#3b2a20"/>
+      <!-- mugs -->
+      <path d="M30 270h72l-6 62a10 10 0 0 1-10 9H46a10 10 0 0 1-10-9z" fill="var(--glaze)"/>
+      <path d="M100 285h8a14 14 0 0 1 0 30h-10" fill="none" stroke="var(--glaze)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M300 285h72l-6 47a10 10 0 0 1-10 9h-40a10 10 0 0 1-10-9z" fill="var(--glaze)"/>
+      <path d="M370 298h6a12 12 0 0 1 0 26h-8" fill="none" stroke="var(--glaze)" stroke-width="8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="img-dripper" viewBox="0 0 400 400">
+      <ellipse cx="200" cy="350" rx="150" ry="12" fill="#000" opacity=".08"/>
+      <path d="M130 250h140l-8 88a12 12 0 0 1-12 11H150a12 12 0 0 1-12-11z" fill="var(--glaze-dark)" opacity=".55"/>
+      <path d="M270 270h18a26 26 0 0 1 0 52h-14" fill="none" stroke="var(--glaze-dark)" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+      <path d="M70 90h260l-72 150H142z" fill="var(--glaze)"/>
+      <path d="M142 240h116v18a8 8 0 0 1-8 8H150a8 8 0 0 1-8-8z" fill="var(--glaze-dark)"/>
+      <ellipse cx="200" cy="90" rx="130" ry="16" fill="var(--glaze-dark)"/>
+      <ellipse cx="200" cy="90" rx="112" ry="10" fill="#3b2a20"/>
+      <path d="M110 110l60 110M150 104l40 116M200 102v118M250 104l-40 116M290 110l-60 110" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
+    </symbol>
+    <symbol id="img-mug" viewBox="0 0 400 400">
+      <ellipse cx="190" cy="340" rx="130" ry="12" fill="#000" opacity=".08"/>
+      <path d="M90 140h200l-12 178a14 14 0 0 1-14 13H116a14 14 0 0 1-14-13z" fill="var(--glaze)"/>
+      <path d="M288 170h22a42 42 0 0 1 0 84h-30" fill="none" stroke="var(--glaze)" stroke-width="16" stroke-linecap="round"/>
+      <ellipse cx="190" cy="140" rx="100" ry="14" fill="var(--glaze-dark)"/>
+      <ellipse cx="190" cy="141" rx="88" ry="9" fill="#3b2a20"/>
+      <path d="M120 180c-4 40-2 80 4 120" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="r-kettle" viewBox="0 0 120 120">
+      <path d="M30 56h52l6 44a8 8 0 0 1-8 9H32a8 8 0 0 1-8-9z" fill="#3d4a52"/>
+      <path d="M82 66l22-26" stroke="#3d4a52" stroke-width="8" stroke-linecap="round"/>
+      <path d="M36 56c0-22 40-22 40 0" fill="none" stroke="#1f272c" stroke-width="6"/>
+      <rect x="48" y="40" width="16" height="8" rx="4" fill="#1f272c"/>
+    </symbol>
+    <symbol id="r-filters" viewBox="0 0 120 120">
+      <path d="M20 40h80l-14 60H34z" fill="#efe4cf"/>
+      <path d="M20 40h80l-6 14H26z" fill="#dccbaa"/>
+      <path d="M34 100h52" stroke="#c9b78f" stroke-width="4"/>
+    </symbol>
+    <symbol id="r-grinder" viewBox="0 0 120 120">
+      <rect x="34" y="44" width="52" height="56" rx="8" fill="#8a5a3c"/>
+      <rect x="30" y="94" width="60" height="12" rx="4" fill="#5e3b26"/>
+      <path d="M44 44V28h32v16M76 28h18M94 22v12" fill="none" stroke="#5e3b26" stroke-width="6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="r-beans" viewBox="0 0 120 120">
+      <path d="M28 46h64l6 56a8 8 0 0 1-8 9H30a8 8 0 0 1-8-9z" fill="#c9a27a"/>
+      <rect x="26" y="34" width="68" height="14" rx="5" fill="#5e3b26"/>
+      <ellipse cx="60" cy="80" rx="14" ry="18" fill="#fff" opacity=".85"/>
+      <path d="M60 64c-6 10 6 20 0 32" stroke="#8a5a3c" stroke-width="3" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to product</a>
+
+<header class="site-header">
+  <a class="brand" href="#">Kiln &amp; Kettle</a>
+  <nav aria-label="Main">
+    <a href="#">Coffee</a>
+    <a href="#">Ceramics</a>
+    <a href="#">Brewing</a>
+  </nav>
+  <button class="basket-btn" id="basket-toggle" aria-expanded="false" aria-controls="basket">
+    Basket <span class="count" id="basket-count" aria-label="0 items">0</span>
+  </button>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#">Ceramics</a></li>
+      <li><a href="#">Brewing sets</a></li>
+      <li aria-current="page">Pour-over set</li>
+    </ol>
+  </nav>
+
+  <section class="product" aria-labelledby="title">
+    <!-- Gallery -->
+    <div class="gallery">
+      <div class="stage" id="stage">
+        <svg role="img" id="stage-img" viewBox="0 0 400 400" aria-label="The full pour-over set: dripper, server and two mugs"><use href="#img-set"/></svg>
+      </div>
+      <div class="thumbs" role="group" aria-label="Product images">
+        <button type="button" class="thumb is-active" data-img="img-set" data-alt="The full pour-over set: dripper, server and two mugs" aria-pressed="true">
+          <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#img-set"/></svg><span class="sr">Full set</span>
+        </button>
+        <button type="button" class="thumb" data-img="img-dripper" data-alt="Close-up of the ribbed cone dripper" aria-pressed="false">
+          <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#img-dripper"/></svg><span class="sr">Dripper close-up</span>
+        </button>
+        <button type="button" class="thumb" data-img="img-mug" data-alt="One of the two 280 ml mugs" aria-pressed="false">
+          <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#img-mug"/></svg><span class="sr">Mug</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="details">
+      <p class="eyebrow">Hand-glazed stoneware</p>
+      <h1 id="title">Ceramic Pour-Over Coffee Set</h1>
+      <p class="rating"><span aria-hidden="true">★★★★★</span> <span class="sr">Rated 4.8 out of 5.</span> <a href="#reviews">214 reviews</a></p>
+
+      <p class="price" aria-live="polite">
+        <span class="now" id="price">£64.00</span>
+        <span class="was"><span class="sr">Was </span>£78.00</span>
+        <span class="badge">Save 18%</span>
+      </p>
+
+      <p class="lead">Dripper, 600&nbsp;ml server and two 280&nbsp;ml mugs, thrown and glazed in small batches. Spiral ribs keep the flow steady for a clean, sweet cup.</p>
+
+      <form id="buy" novalidate>
+        <fieldset class="glazes">
+          <legend>Glaze: <strong id="glaze-name">Oat</strong></legend>
+          <label><input type="radio" name="glaze" value="Oat" data-glaze="#d9c7a8" data-dark="#b9a27b" checked><span class="swatch" style="--c:#d9c7a8"></span><span class="sr">Oat</span></label>
+          <label><input type="radio" name="glaze" value="Sage" data-glaze="#9fb09a" data-dark="#7a8f75"><span class="swatch" style="--c:#9fb09a"></span><span class="sr">Sage</span></label>
+          <label><input type="radio" name="glaze" value="Slate" data-glaze="#5f6d76" data-dark="#434f57"><span class="swatch" style="--c:#5f6d76"></span><span class="sr">Slate</span></label>
+          <label><input type="radio" name="glaze" value="Terracotta" data-glaze="#c8724f" data-dark="#a2563a"><span class="swatch" style="--c:#c8724f"></span><span class="sr">Terracotta</span></label>
+        </fieldset>
+
+        <div class="buy-row">
+          <div class="qty">
+            <label for="qty" class="qty-label">Quantity</label>
+            <div class="qty-ctl">
+              <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+              <input id="qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1">
+              <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          <button type="submit" class="add" id="add">Add to basket · <span id="add-total">£64.00</span></button>
+        </div>
+        <p class="stock"><span class="dot" aria-hidden="true"></span> In stock — ships within 2 working days</p>
+        <p class="status" id="status" role="status"></p>
+      </form>
+
+      <section class="shipping" aria-labelledby="ship-h">
+        <h2 id="ship-h">Delivery &amp; returns</h2>
+        <ul>
+          <li><strong>Free standard delivery</strong> on orders over £50 (2–4 working days)</li>
+          <li><strong>Express delivery</strong> £6.50 (next working day, order by 2pm)</li>
+          <li><strong>Packed plastic-free</strong> in recycled card, with breakage cover included</li>
+          <li><strong>30-day returns</strong> if it isn't right. Unused items, free collection</li>
+        </ul>
+      </section>
+
+      <details class="specs">
+        <summary>What's in the set</summary>
+        <ul>
+          <li>Cone dripper, fits 02 paper filters (1–4 cups)</li>
+          <li>Server, 600 ml</li>
+          <li>2 mugs, 280 ml each</li>
+          <li>Dishwasher and microwave safe</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="related" aria-labelledby="rel-h">
+    <h2 id="rel-h">Customers also bought</h2>
+    <ul class="rel-row">
+      <li class="card">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#r-kettle"/></svg>
+        <h3><a href="#">Gooseneck Kettle, 0.9 L</a></h3>
+        <p class="p">£42.00</p>
+        <button type="button" class="mini" data-id="kettle" data-name="Gooseneck Kettle" data-price="42" data-icon="r-kettle">Add<span class="sr"> Gooseneck Kettle</span></button>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#r-filters"/></svg>
+        <h3><a href="#">Paper Filters 02, 100 pack</a></h3>
+        <p class="p">£6.50</p>
+        <button type="button" class="mini" data-id="filters" data-name="Paper Filters 02" data-price="6.5" data-icon="r-filters">Add<span class="sr"> Paper Filters</span></button>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#r-grinder"/></svg>
+        <h3><a href="#">Hand Grinder</a></h3>
+        <p class="p">£55.00</p>
+        <button type="button" class="mini" data-id="grinder" data-name="Hand Grinder" data-price="55" data-icon="r-grinder">Add<span class="sr"> Hand Grinder</span></button>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#r-beans"/></svg>
+        <h3><a href="#">House Blend Beans, 250 g</a></h3>
+        <p class="p">£9.00</p>
+        <button type="button" class="mini" data-id="beans" data-name="House Blend Beans" data-price="9" data-icon="r-beans">Add<span class="sr"> House Blend Beans</span></button>
+      </li>
+    </ul>
+  </section>
+
+  <section id="reviews" class="reviews" aria-labelledby="rev-h">
+    <h2 id="rev-h">What customers say</h2>
+    <blockquote>"Makes the best morning cup I've had at home, and it looks lovely on the counter." <cite>— Priya, verified buyer</cite></blockquote>
+  </section>
+</main>
+
+<footer class="site-footer"><p>© 2026 Kiln &amp; Kettle · Delivery · Returns · Contact</p></footer>
+
+<!-- Basket drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="basket" id="basket" aria-labelledby="basket-h" hidden>
+  <div class="basket-head">
+    <h2 id="basket-h">Your basket</h2>
+    <button type="button" id="basket-close" aria-label="Close basket">✕</button>
+  </div>
+  <ul id="basket-items" class="basket-items"></ul>
+  <p class="empty" id="basket-empty">Your basket is empty.</p>
+  <div class="basket-foot">
+    <p class="subtotal"><span>Subtotal</span> <strong id="subtotal">£0.00</strong></p>
+    <p class="ship-note" id="ship-note"></p>
+    <button type="button" class="add" id="checkout">Checkout</button>
+  </div>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half · Engineering Blog</title>
+  <meta name="description" content="Remote caching, smarter task graphs and a leaner Docker layer strategy took our CI build from 18 minutes to 8.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme<span>/engineering</span></a>
+      <nav aria-label="Site">
+        <a href="#">Posts</a>
+        <a href="#">Open source</a>
+        <a href="#">Careers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout" id="content">
+    <article class="post">
+      <header class="post-head">
+        <p class="eyebrow">Developer Experience</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="lede">Our CI pipeline had crept up to 18 minutes. Three focused changes — remote caching, a proper task graph, and better Docker layers — brought it to 8.</p>
+        <p class="meta">
+          <span>By <a href="#author">Priya Raman</a></span>
+          <span aria-hidden="true">·</span>
+          <time datetime="2026-11-18">November 18, 2026</time>
+          <span aria-hidden="true">·</span>
+          <span>8 min read</span>
+        </p>
+      </header>
+
+      <nav class="toc" aria-labelledby="toc-title" id="toc">
+        <h2 id="toc-title">Table of contents</h2>
+        <ol>
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#measure">Measure first</a></li>
+          <li><a href="#cache">Remote caching</a></li>
+          <li><a href="#graph">Fixing the task graph</a></li>
+          <li><a href="#docker">Leaner Docker layers</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#takeaways">Takeaways</a></li>
+          <li><a href="#author">About the author</a></li>
+          <li><a href="#comments">Comments</a></li>
+        </ol>
+      </nav>
+
+      <section id="problem">
+        <h2>The problem</h2>
+        <p>A year ago, a typical pull request waited about 11 minutes for CI. By this autumn the median was 18. Nobody made one bad decision; the monorepo simply grew from 40 packages to 190, and every package got a little slower to build.</p>
+        <p>Slow builds don't just waste time. They change behaviour: engineers batch changes into bigger PRs, skip re-running flaky jobs, and context-switch while they wait. We decided to treat build time as a product metric with an owner and a target: <strong>under 9 minutes at p50</strong>.</p>
+      </section>
+
+      <section id="measure">
+        <h2>Measure first</h2>
+        <p>Our first guess was that TypeScript compilation was the culprit. It wasn't. We exported timing data from every CI step and looked at the critical path rather than total CPU time.</p>
+        <pre data-lang="bash"><code>$ ./scripts/ci-timings.sh --since 14d --percentile 50
+
+step                 p50     share
+install deps         3m 40s  20%
+build (all pkgs)     7m 55s  44%
+unit tests           3m 10s  18%
+docker build         2m 50s  16%
+other                0m 25s   2%</code></pre>
+        <p>The surprise: dependencies were reinstalled from scratch on every run, and <em>every</em> package was rebuilt even when the PR touched one file. That pointed us at caching.</p>
+      </section>
+
+      <section id="cache">
+        <h2>Remote caching</h2>
+        <p>We already had a local cache, but CI runners are ephemeral, so it was always cold. Moving to a shared remote cache meant that if any machine had built a given input before, nobody else had to.</p>
+        <pre data-lang="json"><code>{
+  "$schema": "https://turbo.build/schema.json",
+  "remoteCache": { "enabled": true },
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json", "tsconfig.json"],
+      "outputs": ["dist/**"]
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "inputs": ["src/**", "test/**"]
+    }
+  }
+}</code></pre>
+        <p>The most important detail is <code>inputs</code>. Our first attempt hashed the whole package directory, including generated docs and a <code>CHANGELOG.md</code> that changed constantly, which gave a hit rate of just 31%. Narrowing the inputs pushed it to 87%.</p>
+        <aside class="callout">
+          <strong>Tip:</strong> Log cache hits and misses per task. A sudden drop in hit rate usually means someone added a volatile file to a task's inputs.
+        </aside>
+      </section>
+
+      <section id="graph">
+        <h2>Fixing the task graph</h2>
+        <p>Our CI ran <code>lint</code>, <code>build</code>, and <code>test</code> as three sequential stages. But linting doesn't need build output, and most tests only need their own package built. We moved to a dependency-driven graph so independent work runs in parallel.</p>
+        <pre data-lang="yaml"><code>jobs:
+  verify:
+    runs-on: ubuntu-latest-8-cores
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/setup   # restores pnpm store
+      - name: Run affected tasks
+        run: pnpm turbo run lint build test --filter="...[origin/main]" --concurrency=100%
+        env:
+          TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+          TURBO_TEAM: acme</code></pre>
+        <p>The <code>--filter="...[origin/main]"</code> flag restricts work to packages changed since <code>main</code> plus anything that depends on them. For the median PR, that's 6 packages instead of 190.</p>
+      </section>
+
+      <section id="docker">
+        <h2>Leaner Docker layers</h2>
+        <p>Docker builds were the last big chunk. Every build copied the whole repo before installing dependencies, so any source change invalidated the install layer. Reordering fixes that:</p>
+        <pre data-lang="dockerfile"><code># Copy only manifests first so the install layer stays cached
+FROM node:22-slim AS deps
+WORKDIR /app
+COPY pnpm-lock.yaml package.json ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --prod
+
+FROM deps AS build
+COPY . .
+RUN pnpm build
+
+FROM node:22-slim
+COPY --from=deps  /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+CMD ["node", "dist/server.js"]</code></pre>
+        <p>A multi-stage build also shrank our image from 1.4 GB to 310 MB, which sped up pushes and deploys as a bonus.</p>
+      </section>
+
+      <section id="results">
+        <h2>Results</h2>
+        <p>After rolling out over three weeks, here's how the numbers moved:</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">CI step timings before and after</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Before (p50)</th><th scope="col">After (p50)</th><th scope="col">Change</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Install deps</th><td>3m 40s</td><td>0m 35s</td><td class="good">−84%</td></tr>
+              <tr><th scope="row">Build</th><td>7m 55s</td><td>3m 20s</td><td class="good">−58%</td></tr>
+              <tr><th scope="row">Tests</th><td>3m 10s</td><td>2m 05s</td><td class="good">−34%</td></tr>
+              <tr><th scope="row">Docker build</th><td>2m 50s</td><td>1m 10s</td><td class="good">−59%</td></tr>
+              <tr class="total"><th scope="row">Total</th><td>18m 00s</td><td>8m 10s</td><td class="good">−55%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>Takeaways</h2>
+        <ul>
+          <li><strong>Profile the critical path</strong>, not total CPU time. Our intuition was wrong.</li>
+          <li><strong>Cache inputs matter more than cache infrastructure.</strong> Be explicit about what a task depends on.</li>
+          <li><strong>Only run what changed.</strong> Affected-only builds scale with the PR, not the repo.</li>
+          <li><strong>Order Docker layers by change frequency</strong>, least volatile first.</li>
+        </ul>
+        <p>Next up: test sharding and a look at whether we can drop <code>install</code> entirely with a prebuilt runner image. We'll write that up when we have numbers.</p>
+      </section>
+
+      <aside class="author" id="author" aria-labelledby="author-name">
+        <div class="avatar" aria-hidden="true">PR</div>
+        <div>
+          <p class="eyebrow">About the author</p>
+          <h2 id="author-name">Priya Raman</h2>
+          <p>Priya is a Staff Engineer on the Developer Experience team at Acme. She has spent the last six years making builds, tests, and deploys faster and less painful. Outside work she bakes sourdough and complains about flaky tests.</p>
+          <p class="links"><a href="#">@priyaraman</a> · <a href="#">GitHub</a> · <a href="#">Website</a></p>
+        </div>
+      </aside>
+
+      <section class="comments" id="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments <span class="count" id="comment-count">(0)</span></h2>
+
+        <ul class="comment-list" id="comment-list" aria-live="polite"></ul>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="row">
+            <div class="field">
+              <label for="c-name">Name</label>
+              <input id="c-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+              <p class="error" id="err-name" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="c-email">Email <small>(not published)</small></label>
+              <input id="c-email" name="email" type="email" maxlength="120" autocomplete="email" required>
+              <p class="error" id="err-email" role="alert"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-body">Comment</label>
+            <textarea id="c-body" name="body" rows="5" maxlength="2000" required></textarea>
+            <p class="hint"><span id="char-count">0</span>/2000</p>
+            <p class="error" id="err-body" role="alert"></p>
+          </div>
+          <button type="submit" class="btn">Post comment</button>
+          <p class="form-status" id="form-status" role="status"></p>
+        </form>
+      </section>
+    </article>
+
+    <aside class="sidebar" aria-label="Progress">
+      <div class="progress-card">
+        <p class="eyebrow">On this page</p>
+        <ol id="side-toc"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme, Inc. · <a href="#">RSS</a> · <a href="#">Privacy</a></div>
+  </footer>
+
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Support – NetBridge Routers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">NetBridge</span>
+  </header>
+
+  <main>
+    <h1>Contact Support</h1>
+    <p class="lead">Tell us what's going on and we'll get back to you by email.</p>
+
+    <p class="response-time" id="response-time" role="note">
+      <strong>Expected response time:</strong> <span id="eta">within 1 business day</span>
+    </p>
+
+    <form id="support-form" novalidate>
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic" required aria-describedby="topic-error">
+          <option value="">Select a topic…</option>
+          <option value="connection" data-eta="within 4 business hours">No internet / connection drops</option>
+          <option value="wifi" data-eta="within 1 business day">Wi-Fi speed or coverage</option>
+          <option value="setup" data-eta="within 1 business day">Setup &amp; configuration</option>
+          <option value="firmware" data-eta="within 1 business day">Firmware update</option>
+          <option value="hardware" data-eta="within 2 business days">Hardware fault / warranty</option>
+          <option value="billing" data-eta="within 2 business days">Order or billing</option>
+          <option value="other" data-eta="within 2 business days">Other</option>
+        </select>
+        <p class="error" id="topic-error" hidden>Please choose a topic.</p>
+      </div>
+
+      <div class="field">
+        <label for="message">Describe the problem</label>
+        <textarea id="message" name="message" rows="6" required minlength="20" maxlength="2000"
+          aria-describedby="message-hint message-error"
+          placeholder="Router model, what you expected, what happened, and steps you've already tried"></textarea>
+        <p class="hint" id="message-hint"><span id="count">0</span>/2000 characters (minimum 20)</p>
+        <p class="error" id="message-error" hidden>Please describe the problem in at least 20 characters.</p>
+      </div>
+
+      <div class="field">
+        <label for="screenshot">Screenshot <span class="optional">(optional)</span></label>
+        <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/gif,image/webp"
+          aria-describedby="file-hint file-error">
+        <p class="hint" id="file-hint">PNG, JPG, GIF or WebP, up to 5 MB.</p>
+        <p class="error" id="file-error" hidden></p>
+        <div id="preview" class="preview" hidden>
+          <img id="preview-img" alt="Preview of attached screenshot">
+          <button type="button" id="remove-file" class="link-btn">Remove</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Your email</label>
+        <input type="email" id="email" name="email" required autocomplete="email"
+          aria-describedby="email-hint email-error" placeholder="you@example.com">
+        <p class="hint" id="email-hint">We'll send our reply here.</p>
+        <p class="error" id="email-error" hidden>Please enter a valid email address.</p>
+      </div>
+
+      <button type="submit" class="submit">Submit request</button>
+    </form>
+
+    <div id="success" class="success" role="status" tabindex="-1" hidden>
+      <h2>Request received</h2>
+      <p>Thanks! We'll reply to <strong id="success-email"></strong> <span id="success-eta"></span>.</p>
+      <button type="button" id="new-request" class="link-btn">Send another request</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Northgate Clinic Staff Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" fill="currentColor"/></svg>
+      <div>
+        <p class="clinic">Northgate Clinic</p>
+        <h1>Staff Portal</h1>
+      </div>
+    </header>
+
+    <p class="lead">Sign in with your staff ID to continue.</p>
+
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <form id="login" novalidate>
+      <div class="field">
+        <label for="staffId">Staff ID</label>
+        <input id="staffId" name="staffId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <p class="hint" id="staffId-err" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle" class="toggle" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="password-err" hidden></p>
+      </div>
+
+      <button type="submit" class="primary" id="submit">Sign in</button>
+    </form>
+
+    <p class="access">Don't have an account? <a href="#request-access">Request access</a></p>
+    <p class="notice">Authorized staff only. Activity may be monitored.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

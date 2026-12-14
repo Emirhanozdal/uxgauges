@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fastgrep — search code at the speed of thought</title>
+  <meta name="description" content="fastgrep is an open-source command-line tool for blazing-fast recursive text search.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#">fast<span>grep</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="https://fastgrep.dev/docs">Docs</a>
+      <a href="https://github.com/fastgrep/fastgrep">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="badge">Open source · MIT licensed</p>
+      <h1>Search code at the<br>speed of thought.</h1>
+      <p class="tagline">fastgrep is a command-line search tool that scans huge codebases in milliseconds, respects your .gitignore, and gets out of your way.</p>
+
+      <div class="install" aria-label="Install command">
+        <code id="install-cmd"><span class="prompt">$</span> curl -fsSL https://fastgrep.dev/install.sh | sh</code>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p class="alt">or <code>brew install fastgrep</code> · <code>cargo install fastgrep</code></p>
+
+      <div class="cta">
+        <a class="btn primary" href="https://fastgrep.dev/docs">Read the docs</a>
+        <a class="btn" href="https://github.com/fastgrep/fastgrep">Star on GitHub</a>
+      </div>
+    </section>
+
+    <section class="demo" aria-label="Demo">
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>~/projects/app</span></div>
+<pre><span class="prompt">$</span> fg "TODO|FIXME" --type ts
+<span class="file">src/api/client.ts</span>
+<span class="ln">42</span>:  // <mark>TODO</mark>: retry with backoff
+<span class="ln">118</span>: // <mark>FIXME</mark>: handle 429 responses
+
+<span class="file">src/ui/Table.tsx</span>
+<span class="ln">9</span>:   // <mark>TODO</mark>: virtualize rows
+
+<span class="dim">3 matches in 2 files · 48,213 files searched in 0.09s</span></pre>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Why fastgrep</h2>
+      <div class="grid">
+        <article><h3>⚡ Blazingly fast</h3><p>Parallel directory walking and SIMD-accelerated matching search whole monorepos in milliseconds.</p></article>
+        <article><h3>🧠 Smart defaults</h3><p>Skips .gitignore'd, hidden, and binary files automatically. Smart-case matching built in.</p></article>
+        <article><h3>🔎 Regex &amp; literals</h3><p>Full regular expression support with fast paths for plain strings.</p></article>
+        <article><h3>🎨 Readable output</h3><p>Grouped, colorized results with context lines, or JSON for scripting.</p></article>
+        <article><h3>🧩 Pipe-friendly</h3><p>Works on stdin, plays nicely with xargs, fzf, and your editor.</p></article>
+        <article><h3>📦 Single binary</h3><p>No runtime, no dependencies. Linux, macOS, and Windows.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 fastgrep contributors · MIT License</p>
+    <p><a href="https://fastgrep.dev/docs">Docs</a> · <a href="https://github.com/fastgrep/fastgrep">GitHub</a></p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+ "id": "signup-2-without-2",
+ "task": "signup-2",
+ "kind": "signup",
+ "cond": "without",
+ "rep": 2,
+ "model": "claude-sonnet-5-5",
+ "ms": 21337,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.0824775,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 10619,
+  "cache_read_input_tokens": 32535,
+  "output_tokens": 3674,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10619,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 297,
+    "cache_read_input_tokens": 19720,
+    "cache_creation_input_tokens": 3714,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3714
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I've built the Shipyard registration page as `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser or tested it.\n\n- **Fields:** full name, email, phone number, track (Frontend, Backend or Data as radio cards) and password. The password field has a Show/Hide toggle.\n- **Validation:**\n  - Fields are checked on blur and again on submit, with inline error messages.\n  - Name must be at least 2 characters, email must look valid, phone must be 7–15 digits, and password must be at least 8 characters.\n  - A track must be chosen.\n  - The first invalid field gets focus.\n- **After a valid submit:** the form is replaced by a thank-you message. Nothing is sent anywhere yet. `app.js` has a `TODO` where you'd POST the data to your registration endpoint over HTTPS.\n\nTo try it, open `index.html` in a browser.",
+ "stderr": ""
+}

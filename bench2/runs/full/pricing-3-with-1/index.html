@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dog Walking Pricing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section class="pricing" aria-labelledby="pricing-title">
+      <header class="intro">
+        <h1 id="pricing-title">Dog walking prices</h1>
+        <p>Simple, flat rates. Pick a single walk or save with a weekly package.</p>
+      </header>
+
+      <div class="plans">
+        <article class="plan">
+          <h2>30-minute walk</h2>
+          <p class="price"><span class="amount">$20</span> <span class="unit">per walk</span></p>
+          <ul>
+            <li>Quick neighborhood stroll</li>
+            <li>Fresh water and potty break</li>
+            <li>Photo update after the walk</li>
+          </ul>
+          <button type="button" class="book" data-plan="30-minute walk">Book 30-minute walk</button>
+        </article>
+
+        <article class="plan featured">
+          <p class="badge">Best value</p>
+          <h2>Weekly package</h2>
+          <p class="price"><span class="amount">$90</span> <span class="unit">per week</span></p>
+          <ul>
+            <li>5 walks of 30 minutes each</li>
+            <li>Same walker every time</li>
+            <li>Save $10 versus single walks</li>
+          </ul>
+          <button type="button" class="book" data-plan="Weekly package">Book weekly package</button>
+        </article>
+
+        <article class="plan">
+          <h2>60-minute walk</h2>
+          <p class="price"><span class="amount">$35</span> <span class="unit">per walk</span></p>
+          <ul>
+            <li>Long walk or park adventure</li>
+            <li>Extra playtime and exercise</li>
+            <li>Photo update after the walk</li>
+          </ul>
+          <button type="button" class="book" data-plan="60-minute walk">Book 60-minute walk</button>
+        </article>
+      </div>
+
+      <p id="confirmation" class="confirmation" role="status" aria-live="polite"></p>
+
+      <aside class="policy" aria-labelledby="policy-title">
+        <h2 id="policy-title">Cancellation policy</h2>
+        <p>Cancel or reschedule free of charge up to 24 hours before your walk. Cancellations within 24 hours are charged 50% of the walk price. Weekly packages can be paused with 48 hours' notice.</p>
+      </aside>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

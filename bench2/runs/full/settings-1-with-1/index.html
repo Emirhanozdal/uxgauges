@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account settings · Taskly</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#" aria-label="Taskly home">
+        <span class="brand__mark" aria-hidden="true">T</span> Taskly
+      </a>
+      <nav aria-label="Primary">
+        <a href="#">Projects</a>
+        <a href="#">Tasks</a>
+        <a href="#" aria-current="page">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="subnav" aria-label="Settings sections">
+      <a href="#profile">Profile</a>
+      <a href="#notifications">Notifications</a>
+      <a href="#password">Password</a>
+      <a href="#danger">Delete account</a>
+    </nav>
+
+    <main id="main">
+      <h1>Account settings</h1>
+      <p class="lead">Manage your profile, notifications and security.</p>
+
+      <!-- Profile -->
+      <section class="card" id="profile" aria-labelledby="profile-h">
+        <h2 id="profile-h">Profile</h2>
+        <form id="profile-form" novalidate>
+          <div class="avatar-row">
+            <img id="avatar-preview" class="avatar" alt="Your avatar" width="80" height="80"
+                 src="">
+            <div>
+              <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              <div class="btn-row">
+                <button type="button" class="btn" id="avatar-btn">Upload new photo</button>
+                <button type="button" class="btn btn--text" id="avatar-remove">Remove</button>
+              </div>
+              <p class="hint" id="avatar-hint">PNG, JPG, WebP or GIF. Max 2 MB.</p>
+              <p class="error" id="avatar-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required value="Jordan Rivera">
+            <p class="error" id="name-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required
+                   value="jordan@example.com" aria-describedby="email-hint">
+            <p class="hint" id="email-hint">We'll send a confirmation link if you change this.</p>
+            <p class="error" id="email-error" role="alert"></p>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary">Save profile</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notifications -->
+      <section class="card" id="notifications" aria-labelledby="notif-h">
+        <h2 id="notif-h">Notification preferences</h2>
+        <p class="hint">Changes are saved automatically.</p>
+        <ul class="toggles" id="toggles">
+          <li>
+            <div>
+              <span class="toggle__title" id="t1-l">Task assignments</span>
+              <span class="toggle__desc" id="t1-d">When someone assigns a task to you.</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true"
+                    aria-labelledby="t1-l" aria-describedby="t1-d" data-key="assignments"></button>
+          </li>
+          <li>
+            <div>
+              <span class="toggle__title" id="t2-l">Comments and mentions</span>
+              <span class="toggle__desc" id="t2-d">Replies to your comments and @mentions.</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true"
+                    aria-labelledby="t2-l" aria-describedby="t2-d" data-key="mentions"></button>
+          </li>
+          <li>
+            <div>
+              <span class="toggle__title" id="t3-l">Due date reminders</span>
+              <span class="toggle__desc" id="t3-d">A reminder 24 hours before a task is due.</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false"
+                    aria-labelledby="t3-l" aria-describedby="t3-d" data-key="reminders"></button>
+          </li>
+          <li>
+            <div>
+              <span class="toggle__title" id="t4-l">Weekly digest email</span>
+              <span class="toggle__desc" id="t4-d">A Monday summary of progress across your projects.</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false"
+                    aria-labelledby="t4-l" aria-describedby="t4-d" data-key="digest"></button>
+          </li>
+          <li>
+            <div>
+              <span class="toggle__title" id="t5-l">Product updates</span>
+              <span class="toggle__desc" id="t5-d">News about new features and improvements.</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false"
+                    aria-labelledby="t5-l" aria-describedby="t5-d" data-key="product"></button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Password -->
+      <section class="card" id="password" aria-labelledby="pw-h">
+        <h2 id="pw-h">Change password</h2>
+        <form id="password-form" novalidate>
+          <div class="field">
+            <label for="pw-current">Current password</label>
+            <input id="pw-current" type="password" autocomplete="current-password" required>
+            <p class="error" id="pw-current-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="pw-new">New password</label>
+            <input id="pw-new" type="password" autocomplete="new-password" required
+                   aria-describedby="pw-hint">
+            <p class="hint" id="pw-hint">At least 8 characters, with a letter and a number.</p>
+            <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+            <p class="error" id="pw-new-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="pw-confirm">Confirm new password</label>
+            <input id="pw-confirm" type="password" autocomplete="new-password" required>
+            <p class="error" id="pw-confirm-error" role="alert"></p>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="pw-show"> Show passwords
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn btn--primary">Update password</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Danger zone -->
+      <section class="card card--danger" id="danger" aria-labelledby="danger-h">
+        <h2 id="danger-h">Delete account</h2>
+        <p>Permanently delete your account, along with your profile and personal settings. Projects you own must be transferred first. This can't be undone.</p>
+        <button type="button" class="btn btn--danger" id="delete-btn">Delete account…</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="delete-dialog" aria-labelledby="dlg-h" aria-describedby="dlg-d">
+    <form method="dialog" id="delete-form">
+      <h2 id="dlg-h">Delete your account?</h2>
+      <p id="dlg-d">This permanently removes your account and cannot be undone. Type <strong>DELETE</strong> to confirm.</p>
+      <div class="field">
+        <label for="delete-confirm">Confirmation</label>
+        <input id="delete-confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <div class="actions actions--end">
+        <button type="button" class="btn" id="delete-cancel">Cancel</button>
+        <button type="submit" class="btn btn--danger" id="delete-confirm-btn" disabled>Delete account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

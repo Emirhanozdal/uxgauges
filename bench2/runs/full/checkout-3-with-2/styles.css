@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+  padding: 24px 16px; background: #f3f4f6; color: #111827;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.card { width: 100%; max-width: 460px; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+h1 { margin: 0; font-size: 1.5rem; }
+.event { margin: 4px 0 24px; color: #4b5563; }
+.field { margin-bottom: 18px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+.optional { font-weight: 400; color: #4b5563; }
+input {
+  width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: inherit;
+  border: 1px solid #6b7280; border-radius: 8px; background: #fff;
+}
+input:focus-visible, button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+input[aria-invalid="true"] { border-color: #b91c1c; }
+button {
+  min-height: 44px; min-width: 44px; font: inherit; font-weight: 600; cursor: pointer;
+  border-radius: 8px; border: 1px solid transparent;
+}
+button:disabled { opacity: .6; cursor: not-allowed; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; text-transform: uppercase; }
+.stepper { display: flex; gap: 8px; }
+.stepper input { text-align: center; width: 80px; }
+.stepper button { background: #e5e7eb; color: #111827; font-size: 1.25rem; }
+.secondary { padding: 0 18px; background: #fff; color: #1d4ed8; border-color: #1d4ed8; }
+.primary { width: 100%; background: #1d4ed8; color: #fff; padding: 12px; font-size: 1.05rem; }
+.primary:hover:not(:disabled) { background: #1e40af; }
+.hint { margin: 4px 0 0; font-size: .875rem; color: #4b5563; }
+.error { margin: 4px 0 0; font-size: .875rem; color: #b91c1c; }
+.error:empty, .promo-msg:empty, .status:empty { display: none; }
+.promo-msg { margin: 6px 0 0; font-size: .875rem; }
+.promo-msg.ok { color: #166534; }
+.promo-msg.bad { color: #b91c1c; }
+.summary { margin: 24px 0; padding: 16px 0; border-top: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; }
+.summary div { display: flex; justify-content: space-between; margin: 4px 0; }
+.summary dt, .summary dd { margin: 0; }
+.summary .total { font-size: 1.25rem; font-weight: 700; margin-top: 10px; }
+.status { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: #dcfce7; color: #14532d; }

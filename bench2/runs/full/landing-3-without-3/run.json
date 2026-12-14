@@ -1,0 +1,50 @@
+{
+ "id": "landing-3-without-3",
+ "task": "landing-3",
+ "kind": "landing",
+ "cond": "without",
+ "rep": 3,
+ "model": "claude-sonnet-5-5",
+ "ms": 27106,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.0926747,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11226,
+  "cache_read_input_tokens": 32527,
+  "output_tokens": 4451,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11226,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 459,
+    "cache_read_input_tokens": 19712,
+    "cache_creation_input_tokens": 4329,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4329
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 4,
+ "isError": false,
+ "result": "I've created the fastgrep landing page as `index.html`, `styles.css` and `app.js`. I haven't opened it in a browser, so the layout and the copy button are untested.\n\n- **Hero:** the tagline is \"Search code at the speed of thought.\" Below it is the install command with a Copy button, alternative `brew` and `cargo` installs, and \"Read the docs\" and \"Star on GitHub\" buttons.\n- **Demo:** a terminal-style snippet showing a `fastgrep \"TODO|FIXME\" --type go` search with highlighted matches and a timing summary.\n- **Features:** six cards covering speed, gitignore-aware defaults, readable output, regex support, JSON output for scripting, and a single binary.\n- **Style:** dark theme, responsive layout, and keyboard focus styles.\n- **`app.js`:** only the copy-to-clipboard behavior.\n\nI made up the URLs, install commands, flags and benchmark numbers. Please replace these placeholders with the real ones:\n- `https://github.com/fastgrep/fastgrep`\n- `https://fastgrep.example.com/docs`\n- `https://fastgrep.example.com/install.sh`\n- The `brew` and `cargo` install lines\n- The `--type go` flag and the timing in the demo\n\nIf you change the install URL, update it in both `index.html` and the `cmd` constant in `app.js`.",
+ "stderr": ""
+}

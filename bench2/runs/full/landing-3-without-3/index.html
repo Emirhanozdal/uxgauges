@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fastgrep — search code at the speed of thought</title>
+  <meta name="description" content="fastgrep is an open-source, blazing-fast command-line search tool. Respects .gitignore, searches in parallel, and prints readable results.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top">fast<span>grep</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="https://fastgrep.example.com/docs">Docs</a>
+      <a href="https://github.com/fastgrep/fastgrep">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="badge">Open source · MIT licensed</p>
+      <h1>Search code at the speed of thought.</h1>
+      <p class="tagline">fastgrep is a parallel, gitignore-aware command-line search tool that turns huge codebases into instant answers.</p>
+
+      <div class="install" aria-label="Install command">
+        <code id="install-cmd"><span class="prompt">$</span> curl -fsSL https://fastgrep.example.com/install.sh | sh</code>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p class="alt">or <code>brew install fastgrep</code> · <code>cargo install fastgrep</code></p>
+
+      <div class="cta">
+        <a class="btn primary" href="https://fastgrep.example.com/docs">Read the docs</a>
+        <a class="btn" href="https://github.com/fastgrep/fastgrep">Star on GitHub</a>
+      </div>
+    </section>
+
+    <section class="demo" aria-label="Demo">
+      <div class="terminal">
+        <div class="bar"><i></i><i></i><i></i><span>~/projects/api</span></div>
+<pre><span class="prompt">$</span> fastgrep "TODO|FIXME" --type go
+<span class="file">server/handler.go</span>
+<span class="ln">42</span>  // <mark>TODO</mark>: add request timeout
+<span class="ln">118</span> // <mark>FIXME</mark>: leaks the connection on error
+
+<span class="file">db/migrate.go</span>
+<span class="ln">7</span>   // <mark>TODO</mark>: support rollbacks
+
+<span class="dim">3 matches in 2 files · 18,204 files searched in 0.04s</span></pre>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Built for how you actually search</h2>
+      <div class="grid">
+        <article><h3>⚡ Blazing fast</h3><p>Multi-threaded search with SIMD-accelerated matching scans gigabytes in milliseconds.</p></article>
+        <article><h3>🙈 Smart defaults</h3><p>Respects .gitignore, skips binaries and hidden files, so results are signal, not noise.</p></article>
+        <article><h3>🎨 Readable output</h3><p>Grouped by file, syntax-aware colors, and context lines when you want them.</p></article>
+        <article><h3>🔎 Regex and literals</h3><p>Full regex support with a fast path for plain strings, plus smart-case matching.</p></article>
+        <article><h3>🧩 Scriptable</h3><p>JSON output and stable exit codes make it easy to pipe into your tools and CI.</p></article>
+        <article><h3>📦 Single binary</h3><p>No runtime, no dependencies. Works on Linux, macOS, and Windows.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>fastgrep is free and open source under the MIT license.</p>
+    <p><a href="https://fastgrep.example.com/docs">Docs</a> · <a href="https://github.com/fastgrep/fastgrep">GitHub</a> · <a href="https://github.com/fastgrep/fastgrep/issues">Issues</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

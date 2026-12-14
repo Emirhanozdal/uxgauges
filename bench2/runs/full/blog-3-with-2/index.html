@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfarer – Travel Stories &amp; Guides</title>
+  <meta name="description" content="Travel stories, guides and tips from around the world.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#posts">Skip to posts</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html">Wayfarer</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html" aria-current="page">Blog</a></li>
+          <li><a href="#">Destinations</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title">Travel stories &amp; guides</h1>
+
+    <section class="featured" aria-labelledby="featured-title">
+      <a class="featured-img" href="#" tabindex="-1" aria-hidden="true">
+        <img src="https://picsum.photos/seed/lofoten/1200/800" alt="" width="1200" height="800">
+      </a>
+      <div class="featured-body">
+        <p class="eyebrow">Featured · Adventure</p>
+        <h2 id="featured-title"><a href="#">Chasing the Midnight Sun across the Lofoten Islands</a></h2>
+        <p>Ten days of hiking, fishing villages and endless golden light above the Arctic Circle — and everything we wish we'd known before going.</p>
+        <p class="meta">By Maya Lindgren · <time datetime="2026-12-08">Dec 8, 2026</time> · 12 min read</p>
+        <a class="btn" href="#">Read the story</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="recent-title" id="posts">
+      <h2 id="recent-title">Recent posts</h2>
+
+      <div class="controls">
+        <div class="search">
+          <label for="search">Search posts</label>
+          <input id="search" type="search" placeholder="Search by title or keyword" autocomplete="off">
+        </div>
+        <div class="filters" role="group" aria-label="Filter by category" id="filters"></div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+      <div id="empty" class="empty" hidden>
+        <p>No posts match your search.</p>
+        <button type="button" class="btn btn-outline" id="reset">Clear search &amp; filters</button>
+      </div>
+      <noscript><p class="status">Enable JavaScript to browse and filter posts.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Wayfarer. Go somewhere new.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

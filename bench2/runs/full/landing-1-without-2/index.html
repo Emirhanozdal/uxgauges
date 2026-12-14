@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftwood — The sleep ring that lets you rest</title>
+<meta name="description" content="Driftwood is a titanium sleep tracking ring. Understand your nights without wearing a screen to bed.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Driftwood home"><span class="logo-mark" aria-hidden="true"></span>Driftwood</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#stories">Stories</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn btn-small" href="#preorder">Pre-order</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Sleep tracking, quietly</p>
+      <h1>Sleep deeper.<br>Wake up knowing why.</h1>
+      <p class="lead">Driftwood is a featherlight titanium ring that tracks your sleep stages, heart rate, and recovery all night, with no screen, no buzz, and no charger on your nightstand for a week.</p>
+      <div class="cta-row">
+        <a id="preorder" class="btn" href="#preorder-form" data-preorder>Pre-order for $249</a>
+        <span class="note">Ships March 2027 · 30-night sleep guarantee</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="ring-outer"><div class="ring-inner"></div></div>
+      <div class="moon"></div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <h2>Built for the night, not the day</h2>
+
+    <article class="feature">
+      <div class="feature-art art-stages" aria-hidden="true">
+        <span style="--h:30%"></span><span style="--h:60%"></span><span style="--h:85%"></span><span style="--h:45%"></span><span style="--h:70%"></span><span style="--h:35%"></span><span style="--h:55%"></span>
+      </div>
+      <div>
+        <h3>Accurate sleep staging</h3>
+        <p>Three medical-grade sensors read heart rate, HRV, skin temperature, and movement from the finger, where the signal is strongest. Driftwood separates light, deep, and REM sleep and shows you what actually restored you.</p>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-art art-battery" aria-hidden="true">
+        <div class="battery"><i></i></div>
+        <b>7 days</b>
+      </div>
+      <div>
+        <h3>A week on a single charge</h3>
+        <p>Forget nightly charging rituals. Driftwood runs seven days, then tops up in 45 minutes on its pocket-sized dock. Water resistant to 100 m, so it can stay on through showers and swims.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-art art-wake" aria-hidden="true">
+        <div class="sun"></div>
+      </div>
+      <div>
+        <h3>A gentler way to wake</h3>
+        <p>Set a wake window and Driftwood finds your lightest sleep inside it, then nudges you with a soft vibration. No blaring alarm, and no one else in the room gets woken up either.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="stories" class="stories">
+    <h2>People are sleeping better</h2>
+    <div class="quotes">
+      <figure>
+        <blockquote>“I stopped dreading my alarm. Two weeks in, my average deep sleep was up 22 minutes.”</blockquote>
+        <figcaption><strong>Maya R.</strong> · Nurse, night-shift rotation</figcaption>
+      </figure>
+      <figure>
+        <blockquote>“I've tried bands, watches, and mats. This is the first thing I forgot I was wearing.”</blockquote>
+        <figcaption><strong>Daniel K.</strong> · Marathon runner</figcaption>
+      </figure>
+      <figure>
+        <blockquote>“The weekly summary is calm and clear. No scores to obsess over, just patterns I can act on.”</blockquote>
+        <figcaption><strong>Priya S.</strong> · Product designer</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Questions, answered</h2>
+    <details>
+      <summary>When will my Driftwood ship?</summary>
+      <p>Pre-orders ship in March 2027 in the order they were placed. You're only charged when your ring leaves our warehouse.</p>
+    </details>
+    <details>
+      <summary>What sizes are available?</summary>
+      <p>Sizes 5 to 14 in three finishes: Driftwood Silver, Slate, and Dune Gold. We'll send a free sizing kit after you pre-order so you can pick with confidence, and you can swap sizes at no cost.</p>
+    </details>
+    <details>
+      <summary>Do I need a subscription?</summary>
+      <p>No. All core features, including sleep stages, trends, and smart wake, are included with the ring. An optional plan adds long-term coaching insights.</p>
+    </details>
+    <details>
+      <summary>Does it work with iPhone and Android?</summary>
+      <p>Yes. The Driftwood app supports iOS 16+ and Android 11+, and syncs with Apple Health and Health Connect.</p>
+    </details>
+    <details>
+      <summary>What if it doesn't help me sleep better?</summary>
+      <p>Try it for 30 nights. If you're not happy, return it for a full refund. No questions asked.</p>
+    </details>
+  </section>
+
+  <section id="preorder-form" class="final">
+    <h2>Your best nights are ahead</h2>
+    <p>Reserve your Driftwood with a fully refundable $1 deposit.</p>
+    <form class="signup" novalidate>
+      <label class="sr-only" for="email">Email address</label>
+      <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
+      <button class="btn" type="submit">Reserve my ring</button>
+    </form>
+    <p class="form-msg" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Driftwood Sleep Inc. Driftwood is not a medical device.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

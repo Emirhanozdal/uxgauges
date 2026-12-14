@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half — Engineering Blog</title>
+  <meta name="description" content="How we reduced CI build times from 24 to 11 minutes with caching, parallelism and smarter dependency graphs.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme<span>Engineering</span></a>
+      <nav aria-label="Primary">
+        <a href="#">Articles</a>
+        <a href="#">Open source</a>
+        <a href="#">Careers</a>
+      </nav>
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <div id="progress" aria-hidden="true"></div>
+
+  <main id="content" class="wrap layout">
+    <article class="post">
+      <header class="post-head">
+        <p class="eyebrow">Developer Productivity</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="lede">Our CI pipeline had crept up to 24 minutes. Here is how we got it to 11 without rewriting anything, and what we'd do differently.</p>
+        <p class="meta">
+          <span>By <a href="#author">Priya Raman</a></span> ·
+          <time datetime="2026-11-18">November 18, 2026</time> ·
+          <span>8 min read</span>
+        </p>
+      </header>
+
+      <nav class="toc" id="toc" aria-label="Table of contents">
+        <h2>Table of contents</h2>
+        <ol></ol>
+      </nav>
+
+      <section>
+        <h2>The problem</h2>
+        <p>A year ago, a typical pull request took <strong>24 minutes</strong> to go green. Engineers context-switched while waiting, reruns of flaky jobs doubled the pain, and our CI bill kept climbing. We set a goal: cut the median build time by 50% in one quarter.</p>
+        <table>
+          <caption>Median build time by stage (before)</caption>
+          <thead><tr><th>Stage</th><th>Time</th><th>Share</th></tr></thead>
+          <tbody>
+            <tr><td>Install dependencies</td><td>5m 40s</td><td>24%</td></tr>
+            <tr><td>Compile / bundle</td><td>9m 10s</td><td>38%</td></tr>
+            <tr><td>Tests</td><td>7m 30s</td><td>31%</td></tr>
+            <tr><td>Upload artifacts</td><td>1m 40s</td><td>7%</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Measure first</h2>
+        <p>Before touching anything, we added timing to every step. Without data we would have optimized the wrong thing: we assumed tests were the bottleneck, but compilation was.</p>
+        <pre><code class="language-bash">#!/usr/bin/env bash
+# wrap any CI step and emit its duration as a metric
+step() {
+  local name="$1"; shift
+  local start=$(date +%s)
+  "$@"
+  local status=$?
+  echo "metric build.step.${name} $(( $(date +%s) - start ))"
+  return $status
+}
+
+step install npm ci
+step build   npm run build
+step test    npm test</code></pre>
+      </section>
+
+      <section>
+        <h2>Cache dependencies properly</h2>
+        <p>We were caching <code>node_modules</code> keyed on the branch name, which meant a near-zero hit rate on new branches. Keying on the lockfile hash fixed that, and falling back to the most recent cache gave us a warm start even when dependencies changed.</p>
+        <pre><code class="language-yaml">- name: Cache dependencies
+  uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    restore-keys: |
+      npm-${{ runner.os }}-</code></pre>
+        <p class="callout"><strong>Tip:</strong> cache the package manager's download cache (<code>~/.npm</code>), not <code>node_modules</code>. It is portable across Node versions and avoids subtle native-module breakage.</p>
+      </section>
+
+      <section>
+        <h2>Build only what changed</h2>
+        <p>Our monorepo rebuilt all 42 packages on every commit. We introduced an affected-graph step that diffs against the merge base and builds only packages that changed, plus their dependents.</p>
+        <pre><code class="language-js">// scripts/affected.js
+import { execSync } from 'node:child_process';
+
+const base = execSync('git merge-base origin/main HEAD').toString().trim();
+const changed = execSync(`git diff --name-only ${base}`)
+  .toString().split('\n').filter(Boolean);
+
+const affected = new Set();
+for (const pkg of packages) {
+  if (changed.some(f => f.startsWith(pkg.dir))) {
+    affected.add(pkg.name);
+    pkg.dependents.forEach(d => affected.add(d));
+  }
+}
+console.log([...affected].join(','));</code></pre>
+      </section>
+
+      <section>
+        <h2>Parallelize the tests</h2>
+        <p>We split the test suite into four shards, balanced by historical duration rather than file count. A simple greedy algorithm got us within 5% of optimal.</p>
+        <pre><code class="language-python">def shard(tests, n):
+    """Assign each test to the currently lightest shard (longest first)."""
+    shards = [{"total": 0, "tests": []} for _ in range(n)]
+    for t in sorted(tests, key=lambda t: t.duration, reverse=True):
+        lightest = min(shards, key=lambda s: s["total"])
+        lightest["tests"].append(t.name)
+        lightest["total"] += t.duration
+    return shards</code></pre>
+      </section>
+
+      <section>
+        <h2>Results</h2>
+        <p>After six weeks, the median build dropped from 24 to 11 minutes, and the 95th percentile from 41 to 19.</p>
+        <table>
+          <caption>Before and after</caption>
+          <thead><tr><th>Metric</th><th>Before</th><th>After</th></tr></thead>
+          <tbody>
+            <tr><td>Median build</td><td>24m</td><td>11m</td></tr>
+            <tr><td>p95 build</td><td>41m</td><td>19m</td></tr>
+            <tr><td>Cache hit rate</td><td>12%</td><td>91%</td></tr>
+            <tr><td>Monthly CI cost</td><td>$8,400</td><td>$4,700</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Lessons learned</h2>
+        <ul>
+          <li><strong>Measure before optimizing.</strong> Our intuition about the bottleneck was wrong.</li>
+          <li><strong>Cache keys matter more than cache size.</strong></li>
+          <li><strong>Do less work</strong> before you try to do the same work faster.</li>
+          <li><strong>Watch for regressions.</strong> We now alert when the median grows by more than 10%.</li>
+        </ul>
+      </section>
+
+      <aside class="author" id="author" aria-labelledby="author-name">
+        <div class="avatar" aria-hidden="true">PR</div>
+        <div>
+          <p class="eyebrow">About the author</p>
+          <h2 id="author-name">Priya Raman</h2>
+          <p>Priya is a Staff Engineer on the Developer Productivity team at Acme. She has spent the last six years making builds, tests and deploys faster, and enjoys a good flame graph. Outside of work she bakes sourdough and climbs.</p>
+          <p><a href="#">@priyaraman</a> · <a href="#">GitHub</a> · <a href="#">Website</a></p>
+        </div>
+      </aside>
+
+      <section class="comments" id="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments (<span id="comment-count">0</span>)</h2>
+        <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="field">
+            <label for="c-name">Name</label>
+            <input id="c-name" name="name" type="text" maxlength="60" required autocomplete="name">
+            <p class="error" data-for="c-name"></p>
+          </div>
+          <div class="field">
+            <label for="c-email">Email <small>(never shown)</small></label>
+            <input id="c-email" name="email" type="email" required autocomplete="email">
+            <p class="error" data-for="c-email"></p>
+          </div>
+          <div class="field">
+            <label for="c-body">Comment</label>
+            <textarea id="c-body" name="body" rows="5" maxlength="1000" required></textarea>
+            <p class="hint"><span id="char-count">0</span>/1000</p>
+            <p class="error" data-for="c-body"></p>
+          </div>
+          <button type="submit">Post comment</button>
+          <p id="form-status" role="status"></p>
+        </form>
+      </section>
+    </article>
+
+    <aside class="sidebar">
+      <div class="toc-side" id="toc-side">
+        <h2>On this page</h2>
+        <ol></ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme Inc. · Built with care by the engineering team.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

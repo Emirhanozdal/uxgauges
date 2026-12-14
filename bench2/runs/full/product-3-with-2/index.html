@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forge 75 Mechanical Keyboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">KEYFORGE</a>
+    <div class="cart-status" aria-live="polite">
+      Cart: <strong id="cart-count">0</strong> <span id="cart-label">items</span>
+    </div>
+  </header>
+
+  <main class="product">
+    <section class="gallery" aria-label="Product image">
+      <div class="keyboard" id="keyboard-visual" role="img" aria-label="Illustration of the keyboard in the selected layout">
+        <div class="keys" id="keys"></div>
+      </div>
+    </section>
+
+    <section class="details">
+      <p class="eyebrow">Hot-swappable · Gasket mount · Aluminum case</p>
+      <h1>Forge 75</h1>
+      <p class="intro">A 75% board with a machined aluminum case, a tuned gasket mount and a PBT keycap set. Pick the feel you like and the layout that fits your desk.</p>
+
+      <form id="product-form" novalidate>
+        <fieldset>
+          <legend>Switch type <span class="current" id="switch-current"></span></legend>
+          <div class="options" id="switch-options"></div>
+          <p class="hint" id="switch-desc"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Layout <span class="current" id="layout-current"></span></legend>
+          <div class="options" id="layout-options"></div>
+          <p class="hint" id="layout-desc"></p>
+        </fieldset>
+
+        <div class="buy">
+          <div class="price-block">
+            <span class="price" id="price" aria-live="polite" aria-atomic="true">$0.00</span>
+            <span class="price-breakdown" id="price-breakdown"></span>
+          </div>
+          <div class="qty">
+            <label for="qty">Qty</label>
+            <input id="qty" type="number" min="1" max="10" value="1" inputmode="numeric">
+          </div>
+          <button type="submit" class="add" id="add-to-cart">Add to cart</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </form>
+
+      <section class="specs" aria-labelledby="specs-title">
+        <h2 id="specs-title">Specifications</h2>
+        <dl id="specs-list"></dl>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

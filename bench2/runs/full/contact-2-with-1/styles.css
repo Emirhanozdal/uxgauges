@@ -1,0 +1,76 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1a2230;
+  background: #f3f5f9;
+}
+
+.site-header { background: #0b3d91; padding: 14px 24px; }
+.brand { color: #fff; font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; }
+
+main {
+  max-width: 600px;
+  margin: 32px auto;
+  padding: 28px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+@media (max-width: 640px) {
+  main { margin: 0; border-radius: 0; padding: 20px 16px; }
+}
+
+h1 { margin: 0 0 4px; font-size: 1.75rem; }
+.lead { margin: 0 0 16px; color: #46526a; }
+
+.response-time {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  background: #e8f1ff;
+  border-left: 4px solid #0b3d91;
+  border-radius: 4px;
+}
+
+.field { margin-bottom: 20px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+.optional { font-weight: 400; color: #46526a; }
+
+select, textarea, input[type="email"], input[type="file"] {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #6b7690;
+  border-radius: 6px;
+}
+textarea { resize: vertical; min-height: 120px; }
+
+:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+
+.hint { margin: 6px 0 0; font-size: .875rem; color: #46526a; }
+.error { margin: 6px 0 0; font-size: .875rem; color: #b00020; font-weight: 600; }
+[aria-invalid="true"] { border-color: #b00020; }
+
+#preview { display: block; max-width: 100%; max-height: 200px; margin-top: 10px; border: 1px solid #c8cfdd; border-radius: 6px; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 24px;
+  color: #fff;
+  background: #0b3d91;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+}
+button:hover { background: #082f70; }
+button:disabled { background: #6b7690; cursor: not-allowed; }
+#submit { width: 100%; }
+
+.success { padding: 16px; background: #e6f6ea; border-left: 4px solid #1b7f3b; border-radius: 4px; }
+.success h2 { margin: 0 0 8px; }
+[hidden] { display: none !important; }

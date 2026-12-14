@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Support – Nodelink Routers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <span class="logo" aria-label="Nodelink">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.2 15.7a5.5 5.5 0 0 1 7.6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+        Nodelink
+      </span>
+      <span class="header-sub">Support Center</span>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Contact support</h1>
+      <p class="lead">Tell us what's going on and we'll get back to you by email.</p>
+
+      <form id="support-form" novalidate>
+        <div class="field">
+          <label for="topic">Topic <span class="req" aria-hidden="true">*</span></label>
+          <select id="topic" name="topic" required aria-describedby="topic-err">
+            <option value="" selected disabled>Choose a topic…</option>
+            <option value="connection">No internet / connection drops</option>
+            <option value="wifi">Slow or weak Wi-Fi</option>
+            <option value="setup">Setup &amp; installation</option>
+            <option value="firmware">Firmware update</option>
+            <option value="security">Security concern</option>
+            <option value="hardware">Hardware fault / warranty</option>
+            <option value="billing">Order or billing</option>
+            <option value="other">Something else</option>
+          </select>
+          <p class="error" id="topic-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="message">Describe the problem <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="6" maxlength="2000" required aria-describedby="message-hint message-err"
+            placeholder="Router model, what you expected, what happened, and anything you've already tried (restart, reset, cable swap)…"></textarea>
+          <div class="row-between">
+            <p class="error" id="message-err" role="alert"></p>
+            <p class="hint" id="message-hint"><span id="count">0</span> / 2000</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="screenshot">Screenshot <span class="opt">(optional)</span></label>
+          <div class="drop" id="drop">
+            <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="shot-hint shot-err">
+            <p class="hint" id="shot-hint">PNG, JPG, WebP or GIF, up to 5 MB. Error pages and admin-panel status screens help most.</p>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <img id="preview-img" alt="Preview of attached screenshot">
+            <div class="preview-meta">
+              <span id="preview-name"></span>
+              <button type="button" class="link" id="remove-shot">Remove</button>
+            </div>
+          </div>
+          <p class="error" id="shot-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email for reply <span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-err" placeholder="you@example.com">
+          <p class="error" id="email-err" role="alert"></p>
+        </div>
+
+        <button type="submit" class="btn" id="submit">Submit request</button>
+      </form>
+
+      <div class="success" id="success" role="status" tabindex="-1" hidden>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 3 3 5-6"/></svg>
+        <h2>Request received</h2>
+        <p>Your reference is <strong id="ref"></strong>. We'll reply to <strong id="sent-to"></strong> within <strong id="sent-eta"></strong>.</p>
+        <button type="button" class="btn secondary" id="again">Send another request</button>
+      </div>
+    </section>
+
+    <aside class="card side" aria-labelledby="eta-title">
+      <h2 id="eta-title">Expected response time</h2>
+      <p class="eta" id="eta" aria-live="polite">Within 24 hours</p>
+      <p class="hint" id="eta-note">Select a topic to see a more specific estimate.</p>
+      <hr>
+      <h3>Typical response times</h3>
+      <ul class="times">
+        <li><span>Connection / security</span><b>~4 hours</b></li>
+        <li><span>Wi-Fi, setup, firmware</span><b>~24 hours</b></li>
+        <li><span>Hardware / billing</span><b>1–2 business days</b></li>
+      </ul>
+      <p class="hint">Support hours: Mon–Fri, 8:00–18:00. Requests sent outside these hours are answered on the next business day.</p>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

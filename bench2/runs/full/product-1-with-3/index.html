@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormridge Waterproof Hiking Jacket</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#">TrailForge</a>
+  <nav aria-label="Primary"><a href="#">Men</a><a href="#">Women</a><a href="#">Gear</a></nav>
+  <div class="cart-indicator" aria-live="polite">Cart: <span id="cart-count">0</span></div>
+</header>
+
+<main class="product">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#">Home</a> / <a href="#">Jackets</a> / Stormridge</nav>
+
+  <section class="gallery" aria-label="Product photos">
+    <div class="gallery-main" id="gallery-main" role="img" aria-label="Main product photo placeholder">
+      <span id="gallery-label">Photo 1 of 4</span>
+    </div>
+    <div class="thumbs" role="group" aria-label="Choose photo">
+      <button class="thumb active" aria-label="Photo 1" aria-pressed="true">1</button>
+      <button class="thumb" aria-label="Photo 2" aria-pressed="false">2</button>
+      <button class="thumb" aria-label="Photo 3" aria-pressed="false">3</button>
+      <button class="thumb" aria-label="Photo 4" aria-pressed="false">4</button>
+    </div>
+  </section>
+
+  <section class="info" aria-labelledby="title">
+    <h1 id="title">Stormridge Waterproof Hiking Jacket</h1>
+    <div class="rating"><span aria-hidden="true">★★★★☆</span> <a href="#reviews">4.4 (128 reviews)</a></div>
+    <p class="price">$189.00</p>
+
+    <form id="buy-form" novalidate>
+      <fieldset>
+        <legend>Colour: <span id="colour-name">Forest Green</span></legend>
+        <div class="swatches">
+          <label><input type="radio" name="colour" value="Forest Green" checked><span class="swatch" style="--c:#2f5d3a"></span><span class="sr-only">Forest Green</span></label>
+          <label><input type="radio" name="colour" value="Slate Blue"><span class="swatch" style="--c:#3c5a80"></span><span class="sr-only">Slate Blue</span></label>
+          <label><input type="radio" name="colour" value="Burnt Orange"><span class="swatch" style="--c:#b8501f"></span><span class="sr-only">Burnt Orange</span></label>
+          <label><input type="radio" name="colour" value="Charcoal"><span class="swatch" style="--c:#33363b"></span><span class="sr-only">Charcoal</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Size <a href="#description" class="size-guide">Size guide</a></legend>
+        <div class="sizes">
+          <label><input type="radio" name="size" value="XS"><span>XS</span></label>
+          <label><input type="radio" name="size" value="S"><span>S</span></label>
+          <label><input type="radio" name="size" value="M"><span>M</span></label>
+          <label><input type="radio" name="size" value="L"><span>L</span></label>
+          <label><input type="radio" name="size" value="XL"><span>XL</span></label>
+          <label class="out"><input type="radio" name="size" value="XXL" disabled><span>XXL</span></label>
+        </div>
+        <p class="error" id="size-error" role="alert" hidden>Please select a size.</p>
+      </fieldset>
+
+      <button type="submit" class="add-btn">Add to cart</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <ul class="perks">
+      <li>Free shipping over $75</li>
+      <li>60-day returns</li>
+      <li>Lifetime repair warranty</li>
+    </ul>
+  </section>
+
+  <section class="details" id="description" aria-labelledby="desc-h">
+    <h2 id="desc-h">Description</h2>
+    <p>Built for long days in bad weather, the Stormridge uses a 3-layer 20,000 mm waterproof, breathable membrane with fully taped seams. A helmet-compatible hood, pit zips and pocket-stowable design keep you comfortable from trailhead to summit.</p>
+    <ul>
+      <li>20,000 mm waterproof / 15,000 g breathability</li>
+      <li>Fully taped seams, PFC-free DWR finish</li>
+      <li>Adjustable storm hood with stiffened brim</li>
+      <li>Two hand pockets and one chest pocket, all waterproof zips</li>
+      <li>Weight: 380 g (size M)</li>
+    </ul>
+  </section>
+
+  <section class="reviews" id="reviews" aria-labelledby="rev-h">
+    <h2 id="rev-h">Reviews</h2>
+    <p class="summary"><strong>4.4</strong> out of 5 · 128 reviews</p>
+    <article class="review">
+      <h3>Kept me dry through a full day of rain <span class="stars" aria-label="5 out of 5">★★★★★</span></h3>
+      <p class="meta">Maya R. · Verified buyer · 3 weeks ago</p>
+      <p>Wore it on a 20 km Lake District loop in steady rain. Not a drop inside, and the pit zips worked well on the climbs.</p>
+    </article>
+    <article class="review">
+      <h3>Great, runs slightly large <span class="stars" aria-label="4 out of 5">★★★★☆</span></h3>
+      <p class="meta">Daniel K. · Verified buyer · 2 months ago</p>
+      <p>Excellent jacket. I'd size down if you don't plan to layer a thick fleece underneath.</p>
+    </article>
+    <article class="review">
+      <h3>Good value <span class="stars" aria-label="4 out of 5">★★★★☆</span></h3>
+      <p class="meta">Priya S. · Verified buyer · 3 months ago</p>
+      <p>Light, packs small and the hood fits over a helmet. Wish the cuffs were a little more adjustable.</p>
+    </article>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

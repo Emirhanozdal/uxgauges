@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge75 Mechanical Keyboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#">Forge<span>Keys</span></a>
+  <div class="cart-indicator" aria-live="polite">Cart: <strong id="cart-count">0</strong> item(s)</div>
+</header>
+
+<main class="product">
+  <section class="gallery" aria-label="Product image">
+    <div class="keyboard-art" id="keyboard-art" role="img" aria-label="Illustration of the keyboard in the selected layout">
+      <div class="keys" id="keys"></div>
+    </div>
+    <p class="art-caption" id="art-caption"></p>
+  </section>
+
+  <section class="details">
+    <p class="eyebrow">Hot-swappable · Gasket mount · Aluminum case</p>
+    <h1>Forge75 Mechanical Keyboard</h1>
+    <p class="lede">A tight, typing-first board with a CNC aluminum body, PBT keycaps and a pre-lubed stabilizer set. Pick your switches and layout, and we'll assemble it.</p>
+
+    <p class="price" aria-live="polite"><span id="price">$0</span> <span class="price-note" id="price-note"></span></p>
+
+    <form id="config" novalidate>
+      <fieldset>
+        <legend>Switch type</legend>
+        <div class="options" id="switch-options"></div>
+        <p class="hint" id="switch-hint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="options" id="layout-options"></div>
+        <p class="hint" id="layout-hint"></p>
+      </fieldset>
+
+      <div class="qty-row">
+        <label for="qty">Quantity</label>
+        <div class="stepper">
+          <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+          <input id="qty" type="number" min="1" max="10" value="1" inputmode="numeric">
+          <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+
+      <ul class="breakdown" id="breakdown"></ul>
+
+      <button type="submit" class="add-btn" id="add-btn">Add to cart</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="specs" aria-labelledby="specs-title">
+    <h2 id="specs-title">Specifications</h2>
+    <dl id="spec-list"></dl>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

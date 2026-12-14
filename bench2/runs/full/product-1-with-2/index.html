@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stormline Waterproof Hiking Jacket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">Ridgeway</a>
+    <a class="cart-link" href="#cart" aria-live="polite">Cart (<span id="cart-count">0</span>)</a>
+  </header>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#">Men &amp; Women</a> / <a href="#">Jackets</a> / <span aria-current="page">Stormline</span>
+    </nav>
+
+    <section class="product">
+      <div class="gallery">
+        <div class="gallery-main" id="gallery-main" role="img" aria-label="Product photo placeholder: Stormline jacket, front view">
+          <span id="gallery-label">Front view</span>
+        </div>
+        <div class="gallery-thumbs" role="group" aria-label="Product photos">
+          <button type="button" class="thumb is-active" data-label="Front view" aria-pressed="true">Front</button>
+          <button type="button" class="thumb" data-label="Back view" aria-pressed="false">Back</button>
+          <button type="button" class="thumb" data-label="Hood detail" aria-pressed="false">Hood</button>
+          <button type="button" class="thumb" data-label="Pocket detail" aria-pressed="false">Pocket</button>
+        </div>
+      </div>
+
+      <form class="details" id="product-form" novalidate>
+        <h1>Stormline Waterproof Hiking Jacket</h1>
+        <p class="rating-summary"><a href="#reviews">★★★★☆ 4.6 (128 reviews)</a></p>
+        <p class="price">$189.00</p>
+        <p class="lead">3-layer 20,000 mm waterproof shell with taped seams. Light enough for the summit, tough enough for the storm.</p>
+
+        <fieldset>
+          <legend>Colour: <span id="colour-name">Forest Green</span></legend>
+          <div class="swatches">
+            <label class="swatch">
+              <input type="radio" name="colour" value="Forest Green" checked>
+              <span class="dot" style="--c:#2f5d3a"></span><span class="swatch-text">Forest Green</span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Storm Blue">
+              <span class="dot" style="--c:#2b4c7e"></span><span class="swatch-text">Storm Blue</span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Burnt Orange">
+              <span class="dot" style="--c:#c2561f"></span><span class="swatch-text">Burnt Orange</span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="colour" value="Charcoal">
+              <span class="dot" style="--c:#3a3d42"></span><span class="swatch-text">Charcoal</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Size <a class="size-guide" href="#description">Size guide</a></legend>
+          <div class="sizes">
+            <label class="size"><input type="radio" name="size" value="XS"><span>XS</span></label>
+            <label class="size"><input type="radio" name="size" value="S"><span>S</span></label>
+            <label class="size"><input type="radio" name="size" value="M"><span>M</span></label>
+            <label class="size"><input type="radio" name="size" value="L"><span>L</span></label>
+            <label class="size is-disabled"><input type="radio" name="size" value="XL" disabled><span>XL</span></label>
+            <label class="size"><input type="radio" name="size" value="XXL"><span>XXL</span></label>
+          </div>
+          <p class="hint">XL is sold out in this colour.</p>
+          <p class="error" id="size-error" role="alert" hidden>Please select a size.</p>
+        </fieldset>
+
+        <button type="submit" class="add-to-cart">Add to cart</button>
+        <p class="status" id="status" role="status"></p>
+
+        <ul class="perks">
+          <li>Free shipping over $75</li>
+          <li>30-day returns</li>
+          <li>2-year warranty</li>
+        </ul>
+      </form>
+    </section>
+
+    <section class="tabs-section" id="description">
+      <h2>Description</h2>
+      <p>The Stormline is built for long days in unpredictable weather. A 3-layer recycled nylon shell with a PFC-free water-repellent finish keeps rain out, while pit zips and a breathable membrane let heat escape on the climb.</p>
+      <ul>
+        <li>20,000 mm waterproof / 15,000 g breathability rating</li>
+        <li>Fully taped seams and storm-flap zip</li>
+        <li>Helmet-compatible, 3-way adjustable hood</li>
+        <li>Two hand pockets and one chest pocket, all waterproof zips</li>
+        <li>Packs into its own pocket; weighs 420 g (size M)</li>
+      </ul>
+      <h3>Size guide</h3>
+      <table>
+        <caption class="visually-hidden">Chest measurement by size</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col">Chest (cm)</th><th scope="col">Length (cm)</th></tr></thead>
+        <tbody>
+          <tr><td>XS</td><td>84–89</td><td>67</td></tr>
+          <tr><td>S</td><td>90–95</td><td>69</td></tr>
+          <tr><td>M</td><td>96–101</td><td>71</td></tr>
+          <tr><td>L</td><td>102–108</td><td>73</td></tr>
+          <tr><td>XL</td><td>109–116</td><td>75</td></tr>
+          <tr><td>XXL</td><td>117–124</td><td>77</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="reviews" id="reviews">
+      <h2>Reviews</h2>
+      <p class="rating-big"><strong>4.6</strong> out of 5 · 128 reviews</p>
+      <ul class="review-list">
+        <li>
+          <h3>Stayed dry through a full day of rain <span class="stars" aria-label="5 out of 5 stars">★★★★★</span></h3>
+          <p class="meta">Maya R. · Verified buyer · Size M</p>
+          <p>Wore it on the Lake District ridge in sideways rain. Not a drop inside, and the hood stayed put in the wind.</p>
+        </li>
+        <li>
+          <h3>Great jacket, runs slightly large <span class="stars" aria-label="4 out of 5 stars">★★★★☆</span></h3>
+          <p class="meta">Tom B. · Verified buyer · Size L</p>
+          <p>Very breathable and light. I'd size down if you plan to wear it without a thick mid-layer.</p>
+        </li>
+        <li>
+          <h3>Packs down small <span class="stars" aria-label="5 out of 5 stars">★★★★★</span></h3>
+          <p class="meta">Selin K. · Verified buyer · Size S</p>
+          <p>Lives in the top of my daypack. The orange is bright enough to spot on a foggy trail.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 Ridgeway Outdoor. Demo page.</p></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

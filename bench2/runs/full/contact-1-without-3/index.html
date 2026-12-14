@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Atelier Norden Architects</title>
+  <meta name="description" content="Get in touch with Atelier Norden, a small architecture studio. Tell us about your project.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#">Atelier Norden</a>
+    <nav aria-label="Main">
+      <a href="#">Work</a>
+      <a href="#">Studio</a>
+      <a href="#" aria-current="page">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <p class="eyebrow">Contact</p>
+      <h1>Tell us about your project.</h1>
+      <p class="lead">We are a studio of six working on houses, small public buildings and renovations. Write to us with a few lines and we will reply within two working days.</p>
+    </section>
+
+    <div class="layout">
+      <form id="contact-form" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required>
+          <p class="error" id="name-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <p class="error" id="email-error" role="alert"></p>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="type">Project type</label>
+            <select id="type" name="type" required>
+              <option value="">Select…</option>
+              <option>New house</option>
+              <option>Renovation / extension</option>
+              <option>Interior</option>
+              <option>Commercial / public</option>
+              <option>Feasibility study</option>
+              <option>Other</option>
+            </select>
+            <p class="error" id="type-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="budget">Budget range</label>
+            <select id="budget" name="budget" required>
+              <option value="">Select…</option>
+              <option>Under €100k</option>
+              <option>€100k – €250k</option>
+              <option>€250k – €500k</option>
+              <option>€500k – €1M</option>
+              <option>Over €1M</option>
+              <option>Not sure yet</option>
+            </select>
+            <p class="error" id="budget-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required minlength="10"></textarea>
+          <p class="hint">Location, site, timeline — whatever helps.</p>
+          <p class="error" id="message-error" role="alert"></p>
+        </div>
+
+        <button type="submit">Send message</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="details" aria-label="Studio details">
+        <h2>Visit the studio</h2>
+        <address>
+          Atelier Norden Architects<br>
+          14 Mill Lane, Floor 2<br>
+          Bristol BS1 4QR<br>
+          United Kingdom
+        </address>
+
+        <h2>Call</h2>
+        <p><a href="tel:+441174960123">+44 117 496 0123</a></p>
+
+        <h2>Hours</h2>
+        <p>Monday – Friday<br>9:00 – 17:30</p>
+        <p class="note">Visits by appointment.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">© <span id="year">2026</span> Atelier Norden Architects</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driftwood — The sleep ring that listens to your night</title>
+  <meta name="description" content="Driftwood is a featherlight sleep tracking ring. Understand your sleep, wake up rested. Pre-order today.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a href="#top" class="logo">Driftwood</a>
+    <nav aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+      <a href="#preorder" class="btn btn-small">Pre-order</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Shipping spring 2027</p>
+        <h1>Sleep better, <em>without thinking about it.</em></h1>
+        <p class="lead">Driftwood is a 3-gram titanium ring that tracks your sleep stages, heart rate and recovery, then turns them into one calm, useful morning summary.</p>
+        <div class="cta-row">
+          <a href="#preorder" class="btn" id="hero-preorder">Pre-order for $249</a>
+          <span class="note">Fully refundable until it ships.</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="ring"><div class="ring-inner"></div></div>
+        <div class="moon"></div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Built for the night</h2>
+
+      <article class="feature">
+        <div class="feature-text">
+          <h3>Accurate sleep staging</h3>
+          <p>Medical-grade optical sensors and a skin temperature probe detect light, deep and REM sleep with lab-validated precision. No wires, no bedside gadgets.</p>
+        </div>
+        <div class="feature-card"><span class="big">94%</span><span>agreement with clinical polysomnography*</span></div>
+      </article>
+
+      <article class="feature reverse">
+        <div class="feature-text">
+          <h3>Seven days on one charge</h3>
+          <p>A week of battery means you charge it while you shower, not every night. Water resistant to 100 m and tough enough to forget you’re wearing it.</p>
+        </div>
+        <div class="feature-card"><span class="big">7 days</span><span>of battery life, 3 g titanium body</span></div>
+      </article>
+
+      <article class="feature">
+        <div class="feature-text">
+          <h3>A gentle morning readout</h3>
+          <p>One Rest Score, a plain-language explanation and a single suggestion for tonight. Your data stays encrypted on your phone unless you choose to share it.</p>
+        </div>
+        <div class="feature-card"><span class="big">1 score</span><span>no dashboards to decode</span></div>
+      </article>
+      <p class="fineprint">*Based on internal validation study, n=120. Not a medical device.</p>
+    </section>
+
+    <section id="reviews" class="reviews">
+      <h2>Early wearers, rested</h2>
+      <div class="grid">
+        <figure>
+          <blockquote>“I stopped checking my phone at 2am because the ring showed me I was actually sleeping fine. My anxiety about sleep dropped.”</blockquote>
+          <figcaption>Maya R., product designer</figcaption>
+        </figure>
+        <figure>
+          <blockquote>“Lighter than my wedding band. After two weeks I found my caffeine cutoff by looking at the trends.”</blockquote>
+          <figcaption>Daniel K., nurse on night rotation</figcaption>
+        </figure>
+        <figure>
+          <blockquote>“The battery is the thing. I forgot what charging every night felt like.”</blockquote>
+          <figcaption>Priya S., trail runner</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>Questions, answered</h2>
+      <details>
+        <summary>When will my ring ship?</summary>
+        <p>Pre-orders ship in spring 2027, in the order they were placed. You’ll get an email with tracking.</p>
+      </details>
+      <details>
+        <summary>Do I need a subscription?</summary>
+        <p>No. All core sleep tracking and insights are included. Optional long-term trend reports may come later.</p>
+      </details>
+      <details>
+        <summary>How do I find my size?</summary>
+        <p>We’ll send a free sizing kit with your confirmation. You can swap sizes once at no cost.</p>
+      </details>
+      <details>
+        <summary>Is it compatible with my phone?</summary>
+        <p>Driftwood works with iOS 16+ and Android 11+ over Bluetooth.</p>
+      </details>
+      <details>
+        <summary>What if I change my mind?</summary>
+        <p>Cancel any time before shipping for a full refund, and enjoy a 30-day return window afterwards.</p>
+      </details>
+    </section>
+
+    <section id="preorder" class="final">
+      <h2>Wake up knowing why.</h2>
+      <p>Reserve your Driftwood with a fully refundable $1 deposit.</p>
+      <form id="preorder-form" novalidate>
+        <label for="email" class="sr">Email address</label>
+        <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
+        <button class="btn" type="submit">Reserve my ring</button>
+      </form>
+      <p id="form-msg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Driftwood Sleep Co.</span>
+    <span>Not a medical device.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

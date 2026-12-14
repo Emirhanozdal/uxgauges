@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1e2a3a;
+  background: linear-gradient(135deg, #eef2ff, #f8fafc);
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.brand { font-weight: 700; color: #4f46e5; letter-spacing: .5px; }
+h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 12px; }
+.lead { font-size: 1.1rem; color: #475569; }
+.pitch ul { padding-left: 20px; color: #334155; line-height: 1.9; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(30, 42, 58, .1);
+}
+h2 { margin-top: 0; }
+.field { margin-bottom: 16px; }
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+input, select {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+}
+input:focus, select:focus, button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  border-color: #4f46e5;
+}
+.invalid { border-color: #dc2626; }
+.error { display: block; color: #dc2626; font-size: .82rem; min-height: 1em; margin-top: 4px; }
+button {
+  width: 100%;
+  padding: 13px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #4f46e5;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #4338ca; }
+button:disabled { opacity: .6; cursor: default; }
+.success { text-align: center; padding: 24px 0; }
+.success:focus { outline: none; }
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: 1fr; gap: 28px; }
+  h1 { font-size: 1.7rem; }
+}

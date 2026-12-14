@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we cut our build times in half — Engineering Blog</title>
+  <meta name="description" content="Caching, parallelism and dependency hygiene: how our team cut CI build times from 18 minutes to 9.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">Acme<span>Engineering</span></a>
+      <nav aria-label="Primary">
+        <a href="#">Articles</a>
+        <a href="#">Topics</a>
+        <a href="#">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap layout">
+    <article>
+      <header class="post-head">
+        <p class="eyebrow">Developer Productivity</p>
+        <h1>How we cut our build times in half</h1>
+        <p class="meta">
+          By <a href="#author">Priya Raman</a> ·
+          <time datetime="2026-11-18">November 18, 2026</time> · 8 min read
+        </p>
+      </header>
+
+      <nav class="toc" aria-label="Table of contents" id="toc">
+        <h2>Table of contents</h2>
+        <ol id="toc-list"></ol>
+      </nav>
+
+      <section>
+        <h2>The problem</h2>
+        <p>Last spring our median CI build hit <strong>18 minutes</strong>. Engineers context-switched while waiting, flaky retries piled up, and merge queues backed up every afternoon. We set a goal: get under 10 minutes without cutting any test coverage.</p>
+        <p>Before changing anything, we measured. Every step now emits a timing span, so we could see where the time actually went.</p>
+        <table>
+          <caption>Where our 18 minutes went</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+          <tbody>
+            <tr><td>Dependency install</td><td>4m 10s</td><td>0m 35s</td></tr>
+            <tr><td>Compile</td><td>6m 20s</td><td>3m 05s</td></tr>
+            <tr><td>Tests</td><td>6m 30s</td><td>3m 45s</td></tr>
+            <tr><td>Packaging</td><td>1m 00s</td><td>1m 35s</td></tr>
+            <tr><th scope="row">Total</th><th>18m 00s</th><th>8m 60s</th></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Measure first</h2>
+        <p>A tiny wrapper around each CI step gave us a timeline we could chart per commit:</p>
+        <pre><code class="language-bash">#!/usr/bin/env bash
+# time-step.sh — emit a timing span for any CI step
+name="$1"; shift
+start=$(date +%s)
+"$@"
+status=$?
+end=$(date +%s)
+echo "span name=$name duration=$((end - start))s status=$status"
+exit $status</code></pre>
+      </section>
+
+      <section>
+        <h2>Cache dependencies properly</h2>
+        <p>Our cache key was the branch name, so nearly every new branch missed. Keying on the lockfile hash means any two commits with identical dependencies share a cache.</p>
+        <pre><code class="language-yaml">- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+    restore-keys: |
+      npm-${{ runner.os }}-</code></pre>
+        <p>Install time dropped from over four minutes to about 35 seconds on a cache hit.</p>
+      </section>
+
+      <section>
+        <h2>Compile only what changed</h2>
+        <p>We moved to incremental, remote-cached compilation. Unchanged packages are fetched rather than rebuilt.</p>
+        <pre><code class="language-js">// build.config.js
+module.exports = {
+  incremental: true,
+  cache: {
+    type: 'remote',
+    url: process.env.BUILD_CACHE_URL,
+    // Only trust cache writes from main
+    write: process.env.CI_BRANCH === 'main',
+  },
+  parallelism: Math.max(2, require('os').cpus().length - 1),
+};</code></pre>
+      </section>
+
+      <section>
+        <h2>Shard the tests</h2>
+        <p>Tests were one serial job. We split them across four runners, balanced by historical duration rather than file count.</p>
+        <pre><code class="language-yaml">test:
+  strategy:
+    matrix:
+      shard: [1, 2, 3, 4]
+  steps:
+    - run: npx jest --shard=${{ matrix.shard }}/4</code></pre>
+        <p class="note"><strong>Tip:</strong> Balance shards by timing data. Our first, file-count-based split left one shard taking twice as long as the others.</p>
+      </section>
+
+      <section>
+        <h2>What didn't work</h2>
+        <p>Larger runners helped less than expected: the work was I/O- and cache-bound, not CPU-bound. Packaging got slightly slower because it now waits for all shards. We accepted that trade-off.</p>
+      </section>
+
+      <section>
+        <h2>Takeaways</h2>
+        <ul>
+          <li>Measure before optimizing; the slowest stage is rarely the one you suspect.</li>
+          <li>Key caches on content, not branch names.</li>
+          <li>Balance parallel shards using real timing data.</li>
+          <li>Track build time as a metric so regressions get noticed.</li>
+        </ul>
+      </section>
+
+      <aside class="author" id="author" aria-labelledby="author-name">
+        <div class="avatar" aria-hidden="true">PR</div>
+        <div>
+          <h2 id="author-name">Priya Raman</h2>
+          <p class="role">Staff Engineer, Developer Productivity</p>
+          <p>Priya leads the build and CI platform team at Acme. She has spent the last decade making developers' feedback loops shorter, and enjoys a good flame graph. Outside of work she bakes sourdough and climbs.</p>
+        </div>
+      </aside>
+
+      <section class="comments" id="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title">Comments <span id="comment-count" class="count">(0)</span></h2>
+        <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+        <p id="no-comments" class="muted">No comments yet. Be the first to share your thoughts.</p>
+
+        <form id="comment-form" novalidate>
+          <h3>Leave a comment</h3>
+          <div class="field">
+            <label for="c-name">Name</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="60">
+            <p class="error" id="c-name-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-email">Email <span class="muted">(not published)</span></label>
+            <input id="c-email" name="email" type="email" autocomplete="email" required>
+            <p class="error" id="c-email-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-body">Comment</label>
+            <textarea id="c-body" name="body" rows="5" required maxlength="1000"></textarea>
+            <p class="hint"><span id="c-count">0</span>/1000</p>
+            <p class="error" id="c-body-err" role="alert"></p>
+          </div>
+          <button type="submit">Post comment</button>
+          <p id="form-status" class="status" role="status"></p>
+        </form>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Acme Engineering. All rights reserved.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

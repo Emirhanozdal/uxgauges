@@ -1,0 +1,50 @@
+{
+ "id": "landing-3-with-1",
+ "task": "landing-3",
+ "kind": "landing",
+ "cond": "with",
+ "rep": 1,
+ "model": "claude-sonnet-5-5",
+ "ms": 49270,
+ "timedOut": false,
+ "exit": 0,
+ "cost": 0.1057301,
+ "usage": {
+  "input_tokens": 5,
+  "cache_creation_input_tokens": 12455,
+  "cache_read_input_tokens": 57301,
+  "output_tokens": 5017,
+  "output_tokens_details": {
+   "thinking_tokens": 304
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12455,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 491,
+    "cache_read_input_tokens": 24608,
+    "cache_creation_input_tokens": 662,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 662
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "turns": 5,
+ "isError": false,
+ "result": "I've built the landing page in `index.html`, `styles.css` and `app.js`. I haven't re-run the UX check since the font fix, so I don't know yet whether the typeface warning has cleared.\n\nThe page has a header with nav, a hero with the tagline and install command, a demo section, six features, and a footer. The hero's install command is `curl -fsSL https://fastgrep.dev/install.sh | sh`. It has a Copy button, and Homebrew and Cargo alternatives sit below it. The demo is a sample `fg \"TODO|FIXME\" src/` session with highlighted matches. The docs and GitHub links appear in the nav, as hero buttons and in the footer.\n\nThe page is a dark theme that adapts to small screens. It has a skip link, visible focus outlines and 44px touch targets.\n\nThe post-write UX hook flagged three typefaces. `<code>` elements were using the browser's default monospace instead of my font stack, which made a third family. I added `code, pre { font-family: var(--mono); }` to `styles.css`, which should bring it back to two.\n\nAll the content is placeholder, so please replace it with the real details:\n- **Links:** `https://github.com/example/fastgrep` and `https://example.com/fastgrep/docs`.\n- **Install:** the install URL, the `brew` and `cargo` commands, and the `fg` binary name.\n- **Demo output and features:** the demo output, the timing and the feature claims (parallel search, SIMD fast path, MIT license).",
+ "stderr": ""
+}

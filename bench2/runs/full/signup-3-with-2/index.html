@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your account – Pantry Notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <p class="brand">Pantry Notes</p>
+      <h1>Create your account</h1>
+      <p class="lead">Save recipes, plan meals, and keep your pantry notes in one place.</p>
+    </header>
+
+    <form id="signup-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required
+               aria-describedby="email-error">
+        <p class="error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 minlength="8" required aria-describedby="password-hint password-error">
+          <button type="button" class="toggle" data-target="password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+        <p class="error" id="password-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <div class="input-wrap">
+          <input type="password" id="confirm" name="confirm" autocomplete="new-password"
+                 required aria-describedby="confirm-error">
+          <button type="button" class="toggle" data-target="confirm" aria-pressed="false">Show</button>
+        </div>
+        <p class="error" id="confirm-error" role="alert"></p>
+      </div>
+
+      <div class="check">
+        <input type="checkbox" id="weekly" name="weekly">
+        <label for="weekly">Send me weekly recipes</label>
+      </div>
+
+      <button type="submit" class="submit">Create account</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="alt">Already have an account? <a href="#">Log in</a></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #2b1d14;
+  background: #f6f0e8;
+}
+
+.checkout {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+.step { margin: 0; font-size: 14px; color: #6b5444; }
+h1 { margin: 4px 0 20px; font-size: 28px; }
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid #d9cbbb;
+  border-radius: 10px;
+}
+.summary span { display: block; font-size: 14px; color: #6b5444; }
+.summary .price { font-size: 22px; font-weight: 700; color: #2b1d14; white-space: nowrap; }
+.summary .price small { font-size: 14px; font-weight: 400; display: inline; }
+
+.field { margin-bottom: 18px; flex: 1; min-width: 0; }
+.row { display: flex; gap: 16px; }
+
+label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+
+input[type="text"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #8a7664;
+  border-radius: 8px;
+}
+input[type="text"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+button:focus-visible {
+  outline: 3px solid #1d5fd1;
+  outline-offset: 2px;
+}
+input[aria-invalid="true"] { border-color: #b3261e; border-width: 2px; }
+
+.error { min-height: 0; margin: 6px 0 0; font-size: 14px; color: #b3261e; }
+.error:empty { display: none; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 4px 0 18px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.check input { width: 22px; height: 22px; margin: 0; accent-color: #6f3f1f; }
+
+fieldset { margin: 0 0 18px; padding: 16px 16px 0; border: 1px solid #d9cbbb; border-radius: 10px; }
+fieldset[hidden] { display: none; }
+legend { padding: 0 6px; font-weight: 600; }
+
+button {
+  width: 100%;
+  min-height: 52px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  background: #6f3f1f;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:hover { background: #5a3118; }
+button:disabled { background: #8a7664; cursor: progress; }
+
+.note { margin: 12px 0 0; font-size: 14px; color: #6b5444; text-align: center; }
+.status { margin: 12px 0 0; text-align: center; font-weight: 600; }
+.status:empty { display: none; }
+.status.ok { color: #1b6b3a; }

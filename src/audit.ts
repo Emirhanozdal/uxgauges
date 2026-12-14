@@ -103,10 +103,14 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
       await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     }
-    const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 }).catch((e) => { if (!/timeout/i.test(String(e)) || page.url() === 'about:blank') throw e; return null; });
+    let navFailure = '';
+    page.on('requestfailed', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) navFailure = r.failure()?.errorText ?? ''; });
+    const res = await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 }).catch((e) => { if (!/timeout/i.test(String(e)) || page.url() === 'about:blank') throw new Error(`Could not load ${url}: ${String(e instanceof Error ? e.message : e).replace(/ at \S+$/, '')}`); return null; });
     await new Promise((r) => setTimeout(r, settle));
     if (cdp) { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); }
-    if (/^(chrome-error:|about:blank)/.test(page.url())) throw new Error(`Could not load ${url}`);
+    // A wall that answers 403 with an empty body leaves Chrome on its own error page: report the status, not a failed load.
+    if (res && [401, 403, 429, 503].includes(res.status()) && /^chrome-error:/.test(page.url())) throw new BlockedError(url, `the site answered ${res.status()}`);
+    if (/^(chrome-error:|about:blank)/.test(page.url())) throw new Error(`Could not load ${url}${navFailure ? `: ${navFailure}` : ''}`);
     if (hasSession(browser) && page.url().split('#')[0] !== url.split('#')[0] && (await page.evaluate(SIGN_IN_SHOWN))) throw new Error(`The session did not hold: ${url} went to ${page.url()}, which asks to sign in. Renew the session file or check the login script.`);
     const why = (await page.evaluate(BLOCKED)) as string;
     if (why || (res && [401, 403, 429, 503].includes(res.status()))) throw new BlockedError(url, why || `the site answered ${res!.status()}`);

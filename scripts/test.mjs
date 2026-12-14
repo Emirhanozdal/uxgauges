@@ -168,6 +168,7 @@ const fixesMod = await import('../dist/index.mjs');
 const hung = [];
 const server = createServer((req, res) => {
   const name = req.url.split('?')[0].replace(/^\/fixtures\//, '');
+  if (name === 'walled') { res.statusCode = 403; res.end(); return; } // an empty 403: Chrome shows its own error page
   if (name === 'hang.png') { hung.push(res); return; } // never answered: the page's load event never fires
   try { res.setHeader('content-type', name.endsWith('.txt') ? 'text/plain' : 'text/html'); if (name.startsWith('review')) res.setHeader('content-security-policy', "connect-src 'self'; default-src 'self' 'unsafe-inline' data:"); res.end(readFileSync(`scripts/fixtures/${name}`)); } catch { res.statusCode = 404; res.end('<!doctype html><title>Not found</title><p>Not found</p>'); }
 }).listen(0);
@@ -375,6 +376,11 @@ try {
   check('agents: the icon-only button has no accessible name', () => { assert.ok(ag['a.control-names'].value > 0, JSON.stringify(ag['a.control-names'])); assert.ok(ag['a.control-names'].evidence.some((e) => /^button.*no accessible name/.test(e)), JSON.stringify(ag['a.control-names'])); });
   check('agents: an unlabelled select and textarea are unnamed whatever they contain; a bare submit is named', () => { const ev = ag['a.control-names'].evidence.join(' | '); assert.ok(/select#qty/.test(ev) && /textarea#note/.test(ev), ev); assert.ok(!/input/.test(ev), ev); });
   check('agents: a link named by ::after content and a link in a skipped content-visibility section are named; an icon-font glyph and visibility:hidden text are not names', () => { const ev = ag['a.control-names'].evidence.join(' | '); assert.ok(!/#backlink|#cvlink/.test(ev), ev); assert.ok(/#iconfont/.test(ev) && /#hiddentext/.test(ev), ev); });
+  const walled = await audit(base + 'walled', { settle: 100, mobile: false, probes: false, pages: false }).then(() => 'measured', (e) => e);
+  check('load: an empty 403 is reported as an access wall, not as a failed load', () => assert.ok(/access wall.*answered 403/.test(String(walled?.message ?? walled)), String(walled?.message ?? walled)));
+  const closedPort = await new Promise((r) => { const t = createServer().listen(0, () => { const { port } = t.address(); t.close(() => r(port)); }); });
+  const refused = await audit(`http://127.0.0.1:${closedPort}/`, { settle: 100, mobile: false, probes: false, pages: false }).then(() => 'measured', (e) => e);
+  check('load: a page that cannot be reached says why', () => assert.ok(/Could not load http:\/\/127\.0\.0\.1:\d+\/: net::ERR_CONNECTION_REFUSED/.test(String(refused?.message ?? refused)), String(refused?.message ?? refused)));
   const agm = (await audit(base + 'agents-modal.html', { settle: 200, mobile: false, probes: false, pages: false }));
   check('agents: a modal dialog hiding the page is reported, not measured as the page', () => { const r = byId(agm)['a.control-names'], e = r.error ?? JSON.stringify(r); assert.ok(/modal dialog.*hid 5 of 7 controls/.test(e), e); });
   check('agents: a pointer overlay under a stretched card link is not counted', () => assert.ok(!ag['a.semantic-controls'].evidence.some((e) => /overlay/.test(e)), JSON.stringify(ag['a.semantic-controls'])));

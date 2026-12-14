@@ -99,8 +99,30 @@ Reported here, not fixed in this study.
 
 1. **Probe timeout on CNN.** The interaction probes took longer than their 120 s limit on edition.cnn.com in both runs, so h1.response-time, h1.busy-state, h3.escape and h3.focus-return were `error` both times. Consistent, so it does not lower agreement, but those four rules never measure that page.
 2. **Navigation during a probe on Zoom sign-up.** In run A the Escape probe failed with "Execution context was destroyed, most likely because of a navigation"; in run B the same probe passed. A page navigating while the probe runs should be retried or reported as n/a rather than error.
-3. **A 36.7 s LCP on Slack.** In run B the phone LCP was a carousel video drawn at 36.7 s, against the headline at 1.8 s in run A. The measurement window may let a late carousel frame become the largest paint after the page has settled; worth checking against the browser's own LCP stop conditions (input, or the page being hidden).
+3. **A 36.7 s LCP on Slack.** In run B the phone LCP was a carousel video drawn at 36.7 s, against the headline at 1.8 s in run A. Later found not to be a tool error (see "After the fixes").
 4. **Near-empty first screen on BBC News in run A.** Contour density 0.59% against 4.14% in run B, with feature congestion (1.83 against 4.63) and subband entropy (1.77 against 3.11) also much lower. That fits a screenshot taken before the content painted, or an overlay covering the page; screenshots were not kept, so the cause is not confirmed.
+
+### After the fixes
+
+The four issues were then addressed in the tool and the four pages measured twice more with the fixed build
+(`validation/retest/after-fixes/`, 2026-12-14, a few minutes apart):
+
+| Page | Issue | Fix | After |
+|---|---|---|---|
+| edition.cnn.com | probes ran past 120 s | probe copies served from the run's cache wait for the load event or a quiet network, whichever comes first, at most 15 s (the page's load event never fires) | all four probe rules measured or n/a in both runs; 64 s per run |
+| zoom.us/signup | probe error after a navigation | a control that reloads or replaces the page is skipped instead of failing the probe | h3.escape and h3.focus-return pass in both runs |
+| bbc.com/news | near-empty first screen | when a fixed layer covers at least 80% of the first screen, the four clutter metrics report why they were not measured | no layer was shown in these two runs; clutter metrics within 0.002 to 0.5 of each other |
+| slack.com | 36.7 s LCP | see below | 2.18 s in one run, 36.55 s in the other |
+
+slack.com was misdiagnosed above. The 36.6 s element is the page's main billboard video, not a later carousel slide:
+on the throttled phone load its first frame arrives after about 32 s and the page's load event never fires within
+60 s. That is a real largest contentful paint (a lab tool with a 45 s load limit would report it too), so it is not a
+tool error. The difference between runs comes from whether the video has painted by the time the page is measured.
+The change made for it (candidates after the load event plus 5 s are left out) still helps pages whose content swaps
+after load, and it does nothing here because there is no load event.
+
+h1.busy-state still moves between n/a and a verdict on cnn.com and bbc.com: whether a clicked control's request is
+still pending depends on timing, as described above.
 
 Pages also follow the machine's locale: Figma served Turkish in both runs. That does not change agreement but does change what the language rules read.
 

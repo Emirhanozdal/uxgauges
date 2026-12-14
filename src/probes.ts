@@ -113,8 +113,17 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
       }
       void req.continue().catch(() => {});
     });
-    // A copy served from the run's cache needs no wait for the network to go quiet.
-    await page.goto(url, { waitUntil: cache.size ? 'load' : 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+    if (!cache.size) await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+    else {
+      // A copy served from the run's cache waits for the load event or for the network to go quiet, whichever comes
+      // first, at most 15 s: on pages whose load event never fires (a request that hangs), waiting for it alone cost
+      // every copy its full timeout and ran the probes past their limit (edition.cnn.com in the retest).
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+      await Promise.race([
+        page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => {}),
+        page.waitForNetworkIdle({ idleTime: 500, concurrency: 2, timeout: 15000 }).catch(() => {}),
+      ]);
+    }
     await sleep(settle);
     armed = true;
     await page.setOfflineMode(true);

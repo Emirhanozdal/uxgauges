@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>A page whose load event never fires</title></head>
+<body>
+<main>
+  <h1>Status</h1>
+  <!-- This image never finishes loading (the test server holds the request open), so the load event never fires. -->
+  <img src="hang.png" alt="Live map" width="200" height="120">
+  <button aria-expanded="false" aria-controls="a" onclick="t(this)">Details</button><div id="a" hidden>More about the outage.</div>
+  <button aria-expanded="false" aria-controls="b" onclick="t(this)">History</button><div id="b" hidden>Past incidents.</div>
+  <button aria-expanded="false" aria-controls="c" onclick="t(this)">Regions</button><div id="c" hidden>Europe, Asia.</div>
+</main>
+<script>function t(b) { const d = document.getElementById(b.getAttribute('aria-controls')); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); }</script>
+</body>
+</html>

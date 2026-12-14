@@ -28,6 +28,15 @@ export class BlockedError extends Error {
     this.name = 'BlockedError';
   }
 }
+/** Share of a 10x10 grid (cell centres) over the viewport whose topmost element sits in a fixed-position layer. */
+const COVERED = `(() => {
+  let hit = 0;
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
+    let e = document.elementFromPoint((i + 0.5) * innerWidth / 10, (j + 0.5) * innerHeight / 10);
+    for (; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') { hit++; break; }
+  }
+  return hit / 100;
+})()`;
 const BLOCKED = `(() => {
   const body = document.body ? document.body.innerText : '';
   // Walls are short pages; a long page that mentions "captcha" or "access denied" is content, not a wall.
@@ -101,6 +110,9 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     await page.evaluate(axeScript());
     await page.evaluate(pageScript());
     await page.evaluate(() => scrollTo(0, 0));
+    // A fixed layer over most of the first screen (an interstitial ad, a full-screen consent wall) means the screenshot
+    // shows the layer, not the page: sample a 10x10 grid and look for a fixed-position element on top.
+    const covered = at === 'desktop' ? ((await page.evaluate(COVERED).catch(() => 0)) as number) : 0;
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure(a), at)) as Measurement;
@@ -140,7 +152,11 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
       zoom = (await page.evaluate(() => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure('zoom')).catch(() => null)) as Measurement | null;
       await page.setViewport(VIEWPORTS.desktop);
     }
-    if (shot && pixels) {
+    if (shot && pixels && covered >= 0.8) {
+      // Measured twice on bbc.com/news, the clutter metrics read 0.59% and 4.14% contour density: once an empty
+      // backdrop, once a full-screen video ad. Neither is the page.
+      for (const id of PIXEL_RULES) m.errors[id] = `not measured: a fixed layer covered ${Math.round(covered * 100)}% of the first screen when it was captured`;
+    } else if (shot && pixels) {
       try { Object.assign(m.values, pixelValues(analyzePng(shot, VIEWPORTS[at].width))); }
       catch (e) { for (const id of PIXEL_RULES) m.errors[id] = `pixel metrics failed: ${e instanceof Error ? e.message : String(e)}`; }
     }

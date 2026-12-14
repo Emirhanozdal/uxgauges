@@ -138,8 +138,10 @@ check('stats: PPI interval is narrower than labels alone when the tool is good',
 
 // fixtures through Chrome
 const fixesMod = await import('../dist/index.mjs');
+const hung = [];
 const server = createServer((req, res) => {
   const name = req.url.split('?')[0].replace(/^\/fixtures\//, '');
+  if (name === 'hang.png') { hung.push(res); return; } // never answered: the page's load event never fires
   try { res.setHeader('content-type', 'text/html'); if (name.startsWith('review')) res.setHeader('content-security-policy', "connect-src 'self'; default-src 'self' 'unsafe-inline' data:"); res.end(readFileSync(`scripts/fixtures/${name}`)); } catch { res.statusCode = 404; res.end('<!doctype html><title>Not found</title><p>Not found</p>'); }
 }).listen(0);
 const base = `http://127.0.0.1:${server.address().port}/fixtures/`;
@@ -334,6 +336,13 @@ try {
   check('probe: both forms show an error', () => assert.equal(pr['h9.error-shown'].value, 1, show('h9.error-shown')));
   check('probe: only the good form places its error by the field', () => assert.equal(pr['h9.error-placed'].value, 0.5, show('h9.error-placed')));
   check('probe: the bad form loses what was typed', () => assert.equal(pr['h9.error-kept'].value, 0.5, show('h9.error-kept')));
+  // A page whose load event never fires: the probes must still finish inside their limit (edition.cnn.com in the retest).
+  const hg = await audit(base + 'hang.html', { settle: 300, mobile: false, pages: false });
+  const hgRule = (id) => hg.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === id);
+  check('probe: a page whose load event never fires is still probed', () => { const r = hgRule('h1.response-time'); assert.notEqual(r.status, 'error', r.error); assert.equal(r.n, 3, JSON.stringify(r)); });
+  // A fixed layer over the first screen: the clutter metrics would measure the layer, so they are not reported.
+  const ist = await audit(base + 'interstitial.html', { settle: 200, mobile: false, probes: false, pages: false });
+  check('pixels: a full-screen fixed layer stops the clutter metrics, with the reason', () => { const r = ist.heuristics.flatMap((h) => h.rules).find((x) => x.rule.id === 'h8.contour-density'); assert.equal(r.status, 'error', JSON.stringify(r)); assert.ok(/fixed layer covered 100%/.test(r.error), r.error); });
   // A carousel slide drawn long after load is not the page's largest contentful paint.
   const lc = byId(await audit(base + 'lcp-carousel.html', { settle: 9000, probes: false, pages: false }));
   check('p.lcp: a larger slide drawn more than 5 s after load is left out', () => { assert.ok(lc['p.lcp'].value < 2, JSON.stringify(lc['p.lcp'])); assert.ok(lc['p.lcp'].evidence.some((e) => /left out/.test(e)), JSON.stringify(lc['p.lcp'])); });
@@ -399,7 +408,7 @@ try {
     rmSync(dir, { recursive: true, force: true });
   }
   check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
-} finally { server.close(); }
+} finally { for (const r of hung) r.destroy(); server.closeAllConnections?.(); server.close(); }
 check('plugin: its skill is the published one, and its hook passes the exit code through', () => {
   assert.equal(readFileSync('plugin/skills/ux-heuristics/SKILL.md', 'utf8'), readFileSync('skill/SKILL.md', 'utf8'));
   const cmd = JSON.parse(readFileSync('plugin/hooks/hooks.json', 'utf8')).hooks.PostToolUse[0].hooks[0].command;

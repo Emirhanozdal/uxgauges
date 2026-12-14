@@ -145,17 +145,23 @@ const CATEGORIES = {
   affordance: /clickable|tappable|affordance|looks? like a button/,
   brief: /design brief|clear message/,
 };
-const categoriesOf = (text) => { const t = text.toLowerCase(); return Object.keys(CATEGORIES).filter((k) => CATEGORIES[k].test(t)); };
+// Whole comment, or only its "expected standard" sentence (before "In the current"): the fix text often names other
+// topics in passing, so the narrower reading is more precise and the wider one finds more.
+const standardOf = (text) => text.split(/In the current/i)[0];
+const categoriesOf = (text, narrow = false) => { const t = (narrow ? standardOf(text) : text).toLowerCase(); return Object.keys(CATEGORIES).filter((k) => CATEGORIES[k].test(t)); };
 const humanComments = (r) => { const c = pyList(r.comments), s = pyList(r.comments_source); return c.filter((_, i) => s[i] === 'human'); };
-const cat3 = three.map((sc) => sc.map((r) => { const set = new Set(); for (const c of humanComments(r)) for (const k of categoriesOf(c)) set.add(k); return set; }));
+const catSets = (narrow) => three.map((sc) => sc.map((r) => { const set = new Set(); for (const c of humanComments(r)) for (const k of categoriesOf(c, narrow)) set.add(k); return set; }));
+const cat3 = catSets(false), cat3n = catSets(true);
 const allHuman = rows.flatMap(humanComments);
-out.named = { comments: allHuman.length, uncategorised: allHuman.filter((c) => !categoriesOf(c).length).length, categories: {} };
+out.named = { comments: allHuman.length, uncategorised: allHuman.filter((c) => !categoriesOf(c).length).length, uncategorisedNarrow: allHuman.filter((c) => !categoriesOf(c, true).length).length,
+  humanTaggedStartingWithLLM: allHuman.filter((c) => /^\s*(Comment \d+\s*)?LLM\b/.test(c)).length, categories: {} };
 for (const k of Object.keys(CATEGORIES)) {
   const units = cat3.map((sc) => sc.map((set) => (set.has(k) ? 1 : 0)));
   const prevalence = units.flat().reduce((a, b) => a + b, 0) / units.flat().length;
   const a = krippendorffAlpha(units, 'nominal').alpha;
   const ci = bootstrap(units.length, (idx) => krippendorffAlpha(idx.map((i) => units[i]), 'nominal').alpha, { reps: REPS });
-  out.named.categories[k] = { prevalence, alpha: a, ci: [ci[0], ci[1]] };
+  const unitsN = cat3n.map((sc) => sc.map((set) => (set.has(k) ? 1 : 0)));
+  out.named.categories[k] = { prevalence, alpha: a, ci: [ci[0], ci[1]], narrowPrevalence: unitsN.flat().reduce((x, y) => x + y, 0) / unitsN.flat().length, narrowAlpha: krippendorffAlpha(unitsN, 'nominal').alpha };
 }
 const counts = three.map((sc) => sc.map((r) => humanComments(r).length));
 out.named.countAlphaInterval = krippendorffAlpha(counts, 'interval').alpha;
@@ -176,6 +182,22 @@ for (const c of ['usability_rating', 'design_quality_rating', 'aesthetics_rating
   out.raterSpecific[c] = { n: own.length, ownRatingVsOwnCount: spearman(own, ownN), othersRatingVsOwnCount: spearman(othersMean, ownN), ownRatingVsOthersCount: spearman(own, othersN), ownRatingVsOthersRating: spearman(own, othersMean) };
 }
 
+
+// Two kinds of rater row. On 969 screens exactly one row has every human comment starting with "LLM"; 2,283 such
+// comments, the number of human critiques the paper reports for its first, one-rater release. Read as: that row is
+// the original rater, the other two were added later. Agreement within and across the two groups.
+const isOriginal = (r) => { const h = humanComments(r); return h.length > 0 && h.every((c) => /^\s*(Comment \d+\s*)?LLM\b/.test(c)); };
+const grouped = three.filter((sc) => sc.filter(isOriginal).length === 1).map((sc) => { const o = sc.find(isOriginal); return [o, ...sc.filter((r) => r !== o)]; });
+out.groups = { screens: grouped.length, rowsMarkedOriginal: rows.filter(isOriginal).length, ratings: {} };
+for (const [c] of COLS) {
+  const oa = [], aa = [];
+  for (const [o, a, b] of grouped) { oa.push([num(o, c), num(a, c)], [num(o, c), num(b, c)]); aa.push([num(a, c), num(b, c)]); }
+  const fit = (p) => { p = p.filter(([x, y]) => x !== null && y !== null); const ci = bootstrap(p.length, (idx) => krippendorffAlpha(idx.map((i) => p[i]), 'interval').alpha, { reps: REPS }); return { alpha: krippendorffAlpha(p, 'interval').alpha, ci: [ci[0], ci[1]], pairs: p.length }; };
+  const mo = grouped.map(([o]) => num(o, c)).filter((x) => x !== null), ma = grouped.flatMap(([, a, b]) => [num(a, c), num(b, c)]).filter((x) => x !== null);
+  const m = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
+  out.groups.ratings[c] = { originalAdded: fit(oa), addedAdded: fit(aa), meanOriginal: m(mo), meanAdded: m(ma) };
+}
+
 writeFileSync('.internal/uicrit/results.json', JSON.stringify(out, null, 1));
 const f = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toFixed(d));
 console.log([
@@ -189,9 +211,13 @@ console.log([
   `Boxes up to half the screen only: ${f(out.boxes.small.matchRate, 3)} same screen vs ${f(out.boxes.small.chanceMatchRate, 3)} chance (${out.boxes.small.pairs} pairs).`,
   `Rater pairs sharing at least one matched box: ${f(out.boxes.raterPairsWithACommonBox * 100, 1)}% of ${out.boxes.raterPairsCompared}.`, '',
   `Named problems: ${out.named.comments} human comments, ${out.named.uncategorised} in no category. Alpha (nominal) on whether each rater named the category on a 3-rater screen:`, '',
-  '| Category | Share of rater-screens naming it | alpha (95% CI) |', '|---|---|---|',
-  ...Object.entries(out.named.categories).map(([k, x]) => `| ${k} | ${f(x.prevalence * 100, 1)}% | ${f(x.alpha, 3)} (${f(x.ci[0], 3)} to ${f(x.ci[1], 3)}) |`), '',
+  `Comments tagged human whose text starts with "LLM": ${out.named.humanTaggedStartingWithLLM}. Uncategorised with the standard sentence only: ${out.named.uncategorisedNarrow}.`, '',
+  '| Category | Share naming it (whole comment) | alpha (95% CI) | Share (standard sentence only) | alpha |', '|---|---|---|---|---|',
+  ...Object.entries(out.named.categories).map(([k, x]) => `| ${k} | ${f(x.prevalence * 100, 1)}% | ${f(x.alpha, 3)} (${f(x.ci[0], 3)} to ${f(x.ci[1], 3)}) | ${f(x.narrowPrevalence * 100, 1)}% | ${f(x.narrowAlpha, 3)} |`), '',
   `Number of human comments per rater, alpha interval: ${f(out.named.countAlphaInterval, 3)}`, '',
+  `Rater groups: ${out.groups.rowsMarkedOriginal} rows read as the original rater; ${out.groups.screens} 3-rater screens with exactly one.`, '',
+  '| Rating | alpha original-added (95% CI) | alpha added-added (95% CI) | Mean original | Mean added |', '|---|---|---|---|---|',
+  ...Object.entries(out.groups.ratings).map(([c, x]) => `| ${c} | ${f(x.originalAdded.alpha, 3)} (${f(x.originalAdded.ci[0], 3)} to ${f(x.originalAdded.ci[1], 3)}) | ${f(x.addedAdded.alpha, 3)} (${f(x.addedAdded.ci[0], 3)} to ${f(x.addedAdded.ci[1], 3)}) | ${f(x.meanOriginal, 2)} | ${f(x.meanAdded, 2)} |`), '',
   '| Rating | Own rating vs own comment count | Others\' rating vs own count | Own rating vs others\' count | Own vs others\' rating |', '|---|---|---|---|---|',
   ...Object.entries(out.raterSpecific).map(([c, x]) => `| ${c} | ${f(x.ownRatingVsOwnCount, 3)} | ${f(x.othersRatingVsOwnCount, 3)} | ${f(x.ownRatingVsOthersCount, 3)} | ${f(x.ownRatingVsOthersRating, 3)} |`),
 ].join('\n'));

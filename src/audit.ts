@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
 import { hasSession, login, newContext, SIGN_IN_SHOWN, useSession, type Session } from './session';
 import type { Measurement, Raw } from './measure';
-import { AGENTS, robotsDisallows, isLlmsTxt } from './robots';
+import { siteFiles } from './robots';
 export { robotsDisallows } from './robots';
 import { buildReport, type Report } from './report';
 import { runProbes } from './probes';
@@ -29,24 +29,6 @@ export class BlockedError extends Error {
     super(`${url} served a bot check or access wall instead of the page (${why}), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.`);
     this.name = 'BlockedError';
   }
-}
-
-/** /llms.txt and /robots.txt of the page's origin, read with a short timeout. */
-async function siteFiles(pageUrl: string): Promise<Record<string, Raw | null>> {
-  let u: URL; try { u = new URL(pageUrl); } catch { return {}; }
-  if (!/^https?:$/.test(u.protocol)) return {};
-  const get = async (path: string) => { try { const r = await fetch(u.origin + path, { signal: AbortSignal.timeout(5000), redirect: 'follow' }); return r.ok ? { type: r.headers.get('content-type') ?? '', text: (await r.text()).slice(0, 500_000) } : null; } catch { return null; } };
-  const [llms, robots] = await Promise.all([get('/llms.txt'), get('/robots.txt')]);
-  const llmsOk = !!llms && isLlmsTxt(llms.type, llms.text);
-  const out: Record<string, Raw | null> = {
-    'a.llms-txt': { value: llmsOk ? 1 : 0, evidence: [llmsOk ? `${u.origin}/llms.txt: ${llms!.text.trim().split('\n')[0].slice(0, 80)}` : `${u.origin}/llms.txt not found`] },
-  };
-  if (!robots || /html/i.test(robots.type)) out['a.robots-agents'] = { value: 0, evidence: ['no robots.txt'] };
-  else {
-    const blocked = AGENTS.filter((a) => robotsDisallows(robots.text, a, u.pathname || '/'));
-    out['a.robots-agents'] = { value: blocked.length, n: AGENTS.length, evidence: [blocked.length ? `disallowed for ${u.pathname}: ${blocked.join(', ')}` : `none of ${AGENTS.length} AI agents is disallowed for ${u.pathname}`] };
-  }
-  return out;
 }
 
 /** Share of a 10x10 grid (cell centres) over the viewport whose topmost element sits in a fixed-position layer. */

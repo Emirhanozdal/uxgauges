@@ -1,7 +1,7 @@
 # uxgauges
 
-Measures a web page against Nielsen's 10 usability heuristics, legibility, deceptive patterns, performance and trust,
-and reads the results through ISO 9241-110, Shneiderman, Norman and the W3C cognitive accessibility objectives. Every rule says what it
+Measures a web page against Nielsen's 10 usability heuristics, legibility, deceptive patterns, performance, trust and
+agent experience, and reads the results through ISO 9241-110, Shneiderman, Norman and the W3C cognitive accessibility objectives. Every rule says what it
 measures, the threshold it is held to and where that threshold comes from, and the report says how much of each
 heuristic was actually assessed.
 
@@ -98,15 +98,20 @@ Action, code scanning, ignore entries with reasons and the options are described
 
 ## Beyond Nielsen
 
-Besides the ten heuristics and legibility, the report has three more groups: **trust and credibility** (contact,
+Besides the ten heuristics and legibility, the report has four more groups: **trust and credibility** (contact,
 about and privacy links, HTTPS, signs of upkeep), **deceptive patterns** (refusing cookies as
 easily as accepting, no pre-ticked marketing consent, no confirmshaming, urgency and scarcity messages) and
-**performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings). Internationalisation rules check
+**performance** (LCP, CLS and Total Blocking Time from a phone load on Lighthouse's mobile settings) and **agent
+experience**: browser agents act through the accessibility tree, so controls without an accessible name and
+clickable-looking elements without a control role are scored, and the page's schema.org types, the site's `/llms.txt`
+and which published AI agent tokens its robots.txt disallows for the page are reported. Internationalisation rules check
 right-to-left pages and whether labels still fit when translation makes them 40% longer; Fitts's index for the main
 action, the largest menu's choices, label placement and form length are reported without a score. `--lens` reads the
 same results through ISO 9241-110:2020, Shneiderman's eight golden rules, Norman's design principles or the eight
 objectives of the W3C note on cognitive accessibility, Making Content Usable for People with Cognitive and Learning
-Disabilities (`--lens iso9241-110,shneiderman,norman,coga` or `--lens all`), with a score and coverage per principle.
+Disabilities, or for agents: whether an agent can read the page, act on it, see what happened, get past what stands in
+the way, and find the site's own description (`--lens iso9241-110,shneiderman,norman,coga,agents` or `--lens all`),
+with a score and coverage per principle.
 The cognitive lens gathers the rules on plain wording, clutter, distraction, memory load and recovery from mistakes:
 the conditions under which a tired, hurried or distracted visitor still gets through, not only a visitor with a
 cognitive disability.

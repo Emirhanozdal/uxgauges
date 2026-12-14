@@ -96,7 +96,7 @@ const HELP = `Usage: uxgauges <url> [<url> ...] [options]
        uxgauges mcp                  (Model Context Protocol server over stdio)
        uxgauges scan [paths] [--json] [--sarif file] [--github] [--fail-on error|warning|none]   (source files, no browser)
 
-Measures a page against the uxgauges rule catalogue (Nielsen's 10 heuristics, legibility, deceptive patterns, performance and trust) at desktop and phone width.
+Measures a page against the uxgauges rule catalogue (Nielsen's 10 heuristics, legibility, deceptive patterns, performance, trust and agent experience) at desktop and phone width.
 
 Report
   --json                 JSON instead of Markdown
@@ -106,7 +106,7 @@ Report
   --fast                 desktop only, no probes, no other pages, no screenshot clutter metrics: about 3 s
   --no-probes            skip the interaction probes
   --no-pages             do not visit other pages of the site
-  --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman, coga (comma-separated, or all)
+  --lens <ids>           also read the result through other frameworks: iso9241-110, shneiderman, norman, coga, agents (comma-separated, or all)
   --repeat <n>           measure n times and report each rule's median (for pages whose content changes)
   --judge                answer the judged questions with Claude (API credentials and usage)
   --runs <n>             judged runs, default 5

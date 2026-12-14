@@ -1090,6 +1090,58 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     return { value: now - newest, evidence: [`newest year on the page: ${newest}${where ? ` in ${say(where)}` : ''}`] };
   });
 
+  // ── Agent experience: what a browser agent reads (the accessibility tree) and what it can act on.
+  const ROLE_CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=combobox], [role=textbox], [role=searchbox], [role=slider], [role=spinbutton], [contenteditable=true]';
+  /** Accessible name, simplified from Accessible Name and Description Computation 1.2: labelledby, label, labels, alt, text, value, title, placeholder. */
+  const accName = (el: Element): string => {
+    const by = el.getAttribute('aria-labelledby');
+    if (by) { const t = clean(by.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ')); if (t) return t; }
+    const lab = el.getAttribute('aria-label'); if (lab && clean(lab)) return clean(lab);
+    if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+      const ls = Array.from(el.labels ?? []).map((l) => clean(l.textContent ?? '')).join(' ').trim(); if (ls) return ls;
+      if (el instanceof HTMLInputElement && /^(submit|button|reset)$/.test(el.type) && el.value) return clean(el.value);
+      if (el instanceof HTMLInputElement && el.type === 'image' && el.alt) return clean(el.alt);
+    }
+    const text = clean((el as HTMLElement).innerText ?? el.textContent ?? ''); if (text) return text;
+    const img = el.querySelector('img[alt]:not([alt=""]), svg[aria-label], [role=img][aria-label]'); if (img) return clean(img.getAttribute('alt') || img.getAttribute('aria-label') || '');
+    const svgTitle = el.querySelector('svg title'); if (svgTitle && clean(svgTitle.textContent ?? '')) return clean(svgTitle.textContent ?? '');
+    return clean(el.getAttribute('title') || el.getAttribute('placeholder') || '');
+  };
+  rule('a.control-names', () => {
+    const ctrls = all.filter((el) => el.matches(ROLE_CONTROL) && shown(el) && !(el as HTMLElement).closest('[aria-hidden=true], [inert]'));
+    if (ctrls.length < 3) return null;
+    const bad = ctrls.filter((el) => !accName(el));
+    return { value: bad.length / ctrls.length, n: ctrls.length, evidence: bad.length ? top(bad).map((el) => `${say(el)} has no accessible name`) : [`all ${ctrls.length} controls have an accessible name`] };
+  });
+  rule('a.semantic-controls', () => {
+    // Clickable-looking elements (pointer cursor, outermost) that are neither a native control nor carry a control role:
+    // in the accessibility tree they are plain text or groups, so an agent reading it does not see something to act on.
+    let ok = 0;
+    const bad: Element[] = [];
+    for (const el of all) {
+      if (!shown(el)) continue;
+      if (el.matches(ROLE_CONTROL)) { ok++; continue; }
+      if (css(el).cursor !== 'pointer' || (el.parentElement && css(el.parentElement).cursor === 'pointer')) continue;
+      if (el.closest(ROLE_CONTROL) || el.querySelector(ROLE_CONTROL) || el.matches('label, iframe, video, audio, img')) continue;
+      bad.push(el);
+    }
+    if (ok + bad.length < 5) return null;
+    return { value: bad.length / (ok + bad.length), n: ok + bad.length, evidence: bad.length ? top(bad).map((el) => `${say(el)} looks clickable but has no control role`) : [`${ok} controls, none of them role-less`] };
+  });
+  rule('a.structured-data', () => {
+    const types: string[] = [];
+    let broken = 0;
+    for (const sc of Array.from(document.querySelectorAll('script[type="application/ld+json"]'))) {
+      try {
+        const walk = (v: unknown): void => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { const o = v as Record<string, unknown>; if (o['@type']) types.push(...([] as unknown[]).concat(o['@type']).map(String)); for (const k of Object.keys(o)) if (k !== '@type' && k !== '@context') walk(o[k]); } };
+        walk(JSON.parse(sc.textContent ?? ''));
+      } catch { broken++; }
+    }
+    for (const el of Array.from(document.querySelectorAll('[itemscope][itemtype]'))) types.push((el.getAttribute('itemtype') ?? '').split('/').pop() ?? '');
+    const uniq = [...new Set(types.filter(Boolean))];
+    return { value: uniq.length, evidence: [uniq.length ? `schema.org types: ${uniq.slice(0, 8).join(', ')}` : 'no JSON-LD or microdata', ...(broken ? [`${broken} JSON-LD block${broken === 1 ? '' : 's'} could not be parsed`] : [])] };
+  });
+
   // ── Internationalisation
   rule('i.direction', () => {
     const lang = (document.documentElement.lang || '').toLowerCase().split('-')[0];

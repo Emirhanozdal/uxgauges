@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
 import { hasSession, login, newContext, SIGN_IN_SHOWN, useSession, type Session } from './session';
-import type { Measurement } from './measure';
+import type { Measurement, Raw } from './measure';
 import { buildReport, type Report } from './report';
 import { runProbes } from './probes';
 import { analyzePng, backgroundLuminance } from './pixels-node';
@@ -28,6 +28,48 @@ export class BlockedError extends Error {
     this.name = 'BlockedError';
   }
 }
+
+/** AI crawler and agent user-agent tokens as their operators publish them. */
+const AGENTS = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Meta-ExternalAgent', 'Bytespider'];
+
+/** Whether robots.txt disallows `path` for `agent` (RFC 9309: the most specific matching group, the longest matching rule, allow wins ties). */
+export function robotsDisallows(txt: string, agent: string, path: string): boolean {
+  const groups: { agents: string[]; rules: { allow: boolean; pat: string }[] }[] = [];
+  let cur: (typeof groups)[number] | null = null, lastWasAgent = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim(); const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/); if (!m) continue;
+    const key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === 'user-agent') { if (!cur || !lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(val.toLowerCase()); lastWasAgent = true; }
+    else if ((key === 'allow' || key === 'disallow') && cur) { if (val || key === 'allow') cur.rules.push({ allow: key === 'allow', pat: val }); lastWasAgent = false; }
+    else lastWasAgent = false;
+  }
+  const a = agent.toLowerCase();
+  const group = groups.find((g) => g.agents.includes(a)) ?? groups.find((g) => g.agents.includes('*'));
+  if (!group) return false;
+  const re = (pat: string) => new RegExp('^' + pat.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$'));
+  let best: { allow: boolean; len: number } | null = null;
+  for (const r of group.rules) { if (!r.pat) continue; if (re(r.pat).test(path) && (!best || r.pat.length > best.len || (r.pat.length === best.len && r.allow))) best = { allow: r.allow, len: r.pat.length }; }
+  return !!best && !best.allow;
+}
+
+/** /llms.txt and /robots.txt of the page's origin, read with a short timeout. */
+async function siteFiles(pageUrl: string): Promise<Record<string, Raw | null>> {
+  let u: URL; try { u = new URL(pageUrl); } catch { return {}; }
+  if (!/^https?:$/.test(u.protocol)) return {};
+  const get = async (path: string) => { try { const r = await fetch(u.origin + path, { signal: AbortSignal.timeout(5000), redirect: 'follow' }); return r.ok ? { type: r.headers.get('content-type') ?? '', text: (await r.text()).slice(0, 500_000) } : null; } catch { return null; } };
+  const [llms, robots] = await Promise.all([get('/llms.txt'), get('/robots.txt')]);
+  const llmsOk = !!llms && !/html/i.test(llms.type) && !/^\s*</.test(llms.text) && llms.text.trim().length > 0;
+  const out: Record<string, Raw | null> = {
+    'a.llms-txt': { value: llmsOk ? 1 : 0, evidence: [llmsOk ? `${u.origin}/llms.txt: ${llms!.text.trim().split('\n')[0].slice(0, 80)}` : `${u.origin}/llms.txt not found`] },
+  };
+  if (!robots || /html/i.test(robots.type)) out['a.robots-agents'] = { value: 0, evidence: ['no robots.txt'] };
+  else {
+    const blocked = AGENTS.filter((a) => robotsDisallows(robots.text, a, u.pathname || '/'));
+    out['a.robots-agents'] = { value: blocked.length, n: AGENTS.length, evidence: [blocked.length ? `disallowed for ${u.pathname}: ${blocked.join(', ')}` : `none of ${AGENTS.length} AI agents is disallowed for ${u.pathname}`] };
+  }
+  return out;
+}
+
 /** Share of a 10x10 grid (cell centres) over the viewport whose topmost element sits in a fixed-position layer. */
 const COVERED = `(() => {
   let hit = 0;
@@ -116,6 +158,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     const shot = at === 'desktop' ? await page.screenshot({ type: 'png' }) : null;
     const nav = at === 'desktop' ? ((await page.evaluate(NAV_SIGNATURE).catch(() => null)) as NavSignature | null) : null;
     const m = (await page.evaluate((a) => (window as unknown as { __uxgauges: { measure: (a: string) => Promise<Measurement> } }).__uxgauges.measure(a), at)) as Measurement;
+    if (at === 'desktop') Object.assign(m.values, await siteFiles(page.url()));
     if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
       // Text over images and gradients: screenshot with that text made transparent, then the text colour against the
       // 10th, 50th and 90th percentile of what is behind it; the worst of the three decides.

@@ -1,0 +1,3 @@
+# Agent fixture
+
+> A test site for agent checks.

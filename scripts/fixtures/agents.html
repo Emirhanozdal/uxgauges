@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Agent experience fixture</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Trail jacket","offers":{"@type":"Offer","price":"120"}}</script>
+</head>
+<body>
+<main>
+  <h1>Trail jacket</h1>
+  <button>Add to cart</button>
+  <a href="#reviews">Reviews</a>
+  <label>Size <select><option>M</option></select></label>
+  <!-- No accessible name: an icon-only button with nothing an agent can read. -->
+  <button><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></button>
+  <!-- Clickable-looking, but no control role: the accessibility tree shows text. -->
+  <div style="cursor:pointer" onclick="void 0">Save for later</div>
+</main>
+</body>
+</html>

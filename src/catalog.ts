@@ -1,7 +1,7 @@
 // The rule catalogue: what each check measures, which threshold it is held to, and where that threshold comes from.
 // A rule turns one measured value into a score between 0 and 1 by straight-line interpolation between `bad` and `good`.
 
-export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D' | 'P' | 'T';
+export type HeuristicId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'H7' | 'H8' | 'H9' | 'H10' | 'L' | 'D' | 'P' | 'T' | 'A';
 
 /**
  * How firm the threshold is.
@@ -68,6 +68,7 @@ export const HEURISTICS: Record<HeuristicId, string> = {
   D: 'Deceptive patterns',
   P: 'Performance',
   T: 'Trust and credibility',
+  A: 'Agent experience',
 };
 
 const r = (rule: Rule) => rule;
@@ -190,6 +191,11 @@ export const RULES: Rule[] = [
   r({ id: 't.freshness', heuristic: 'T', title: 'Signs the site is kept up to date', measures: 'Years between today and the newest year written on the page (copyright line, dated items). Reported, not scored: a page can be current without saying so.', unit: 'years', good: 0, bad: 0, basis: 'research', source: 'Fogg et al. (CHI 2001): sites that look recently updated are rated more credible', at: 'desktop', kind: 'descriptive' }),
 
   // Internationalisation
+  r({ id: 'a.control-names', heuristic: 'A', title: 'Controls have names an agent can read', measures: 'Share of visible links, buttons, fields and other controls with no accessible name (labelledby, label, text, alt, title or placeholder). Browser agents act through the accessibility tree, where an unnamed control is a blank.', unit: 'share', good: 0, bad: 0.1, basis: 'standard', source: 'WAI-ARIA 1.2; Accessible Name and Description Computation 1.2; WCAG 2.2 SC 4.1.2 Name, Role, Value', at: 'desktop' }),
+  r({ id: 'a.semantic-controls', heuristic: 'A', title: 'Clickable things are real controls', measures: 'Share of clickable-looking elements (pointer cursor) that are neither a native control nor carry a control role, so the accessibility tree shows them as text or groups, not as something to act on.', unit: 'share', good: 0, bad: 0.1, basis: 'standard', source: 'WAI-ARIA 1.2 widget roles; HTML Living Standard, interactive content; WCAG 2.2 SC 4.1.2', at: 'desktop' }),
+  r({ id: 'a.structured-data', heuristic: 'A', title: 'Structured data', measures: 'Distinct schema.org types the page declares in JSON-LD or microdata. Reported, not scored: it helps agents and search read what the page is about, but its absence is not a usability fault.', unit: 'count', good: 0, bad: 0, basis: 'guideline', source: 'schema.org; W3C JSON-LD 1.1', at: 'desktop', kind: 'descriptive' }),
+  r({ id: 'a.llms-txt', heuristic: 'A', title: 'llms.txt', measures: 'Whether the site serves /llms.txt, a Markdown summary written for language models (1 = yes). Reported, not scored: a proposal, not a standard.', unit: 'score', good: 0, bad: 0, basis: 'guideline', source: 'llms.txt proposal (Howard, 2024), llmstxt.org', at: 'desktop', kind: 'descriptive' }),
+  r({ id: 'a.robots-agents', heuristic: 'A', title: 'AI agents in robots.txt', measures: 'How many of the published AI crawler and agent user agents robots.txt disallows for this page. Reported, not scored: blocking them is a choice, not a fault.', unit: 'count', good: 0, bad: 0, basis: 'standard', source: 'RFC 9309 Robots Exclusion Protocol; agent tokens published by OpenAI, Anthropic, Perplexity, Google, Apple and Common Crawl', at: 'desktop', kind: 'descriptive' }),
   r({ id: 'i.direction', heuristic: 'H2', title: 'Right-to-left languages are set right to left', measures: 'On pages in Arabic, Hebrew, Persian or Urdu, whether the html element or body carries dir="rtl" (1 = yes).', unit: 'score', good: 1, bad: 0, basis: 'standard', source: 'HTML Living Standard, the dir attribute; W3C Internationalization, "Structural markup and right-to-left text in HTML"', at: 'desktop' }),
   r({ id: 'i.expansion', heuristic: 'L', title: 'Labels survive longer translations', measures: 'Share of buttons, navigation links and field labels whose text overflows or is cut off when their words are made 40% longer, as translation often makes them.', unit: 'share', good: 0.05, bad: 0.3, basis: 'guideline', source: 'W3C Internationalization, "Text size in translation" (short strings grow most; IBM guidance of 40% and more for strings over 70 characters, far more for short ones)', at: 'desktop' }),
 

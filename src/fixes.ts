@@ -43,6 +43,8 @@ export const FIXES: Record<string, string> = {
   'h7.zoom': 'Remove maximum-scale and user-scalable=no from the viewport meta tag.',
   'h7.tab-order': 'Remove positive tabindex values and make the DOM order match the visual order; trap focus only inside open modal dialogs.',
   'h8.fold-elements': 'Cut or group what the first screen shows: fewer separate text blocks, images and controls, with secondary items moved lower or behind disclosure.',
+  'a.control-names': 'Give every control a name an agent can read: visible text, a <label> for fields, aria-label on icon-only buttons, alt on images inside links.',
+  'a.semantic-controls': 'Use <button> or <a href> for things people click, or give the element a control role (role="button" with tabindex="0" and key handling), so it shows as a control in the accessibility tree.',
   'h8.contour-density': 'Reduce visual edges on the first screen: fewer borders, dividers and busy images; group items on shared backgrounds instead of outlining each.',
   'h8.feature-congestion': 'Reduce competing colour and contrast on the first screen: fewer saturated accents, calmer background images, more uniform surfaces.',
   'h8.subband-entropy': 'Simplify textures and detailed imagery on the first screen; use plainer backgrounds behind text.',

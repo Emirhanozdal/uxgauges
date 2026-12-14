@@ -56,6 +56,16 @@ export const LENSES: Lens[] = [
       { name: 'Support adaptation and personalization', says: 'text can be enlarged and reflowed, and the page works with assistive settings', rules: ['h7.zoom', 'l.text-clipped', 'l.text-overlap', 'h2.lang', 'h5.target-size', 'h1.focus-visible'] },
     ],
   },
+  {
+    id: 'agents', name: 'Agent experience', source: 'Browser agents act through the accessibility tree and the DOM (WAI-ARIA 1.2, Accessible Name Computation 1.2, WCAG 2.2 SC 1.3.5, 2.1.1, 4.1.2); site files per RFC 9309 and the llms.txt proposal. The grouping is ours',
+    principles: [
+      { name: 'An agent can read the page', says: 'controls have names and roles, the page has structure and a language', rules: ['a.control-names', 'a.semantic-controls', 'h6.unlabelled-fields', 'h6.icon-only', 'h6.link-purpose', 'h6.label-in-name', 'h7.bypass', 'h2.lang', 'h1.page-title'] },
+      { name: 'An agent can act on it', says: 'controls work without a pointer, fields say what they want, forms explain errors', rules: ['h7.pointer-only', 'h7.tab-order', 'h5.autocomplete', 'h5.input-types', 'h5.constraints', 'h5.required-marked', 'h9.error-shown', 'h9.error-placed', 'h9.error-kept'] },
+      { name: 'An agent can see what happened', says: 'state changes are exposed in the DOM, not only drawn', rules: ['h1.busy-state', 'h1.current-location', 'h1.response-time', 'h3.focus-return'] },
+      { name: 'Nothing stands in the way', says: 'no layers, walls or tricks between the agent and the task', rules: ['h8.overlays', 'd.cookie-reject', 'd.preselected', 'd.confirmshaming', 'h3.new-window', 'h3.dialog-close', 'h3.escape'] },
+      { name: 'The site describes itself', says: 'machine-readable entry points for agents and search', rules: ['a.structured-data', 'a.llms-txt', 'a.robots-agents'] },
+    ],
+  },
 ];
 
 export interface LensResult { lens: Lens; principles: { name: string; says: string; score: number | null; coverage: number; rules: RuleResult[] }[] }

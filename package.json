@@ -48,6 +48,10 @@
       "types": "./dist/types/report.d.ts",
       "default": "./dist/report.mjs"
     },
+    "./robots": {
+      "types": "./dist/types/robots.d.ts",
+      "default": "./dist/robots.mjs"
+    },
     "./page.js": "./dist/page.js",
     "./pixels": {
       "types": "./dist/types/pixels-web.d.ts",

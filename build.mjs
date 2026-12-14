@@ -19,6 +19,7 @@ await Promise.all([
   build({ bundle: true, entryPoints: ['src/page.ts'], outfile: 'dist/page.js', format: 'iife', target: 'chrome116', minify: true, banner: { js: notice }, logLevel: 'warning' }),
   build({ ...node, entryPoints: ['src/index.ts'], outfile: 'dist/index.mjs' }),
   build({ bundle: true, entryPoints: ['src/report.ts'], outfile: 'dist/report.mjs', platform: 'neutral', format: 'esm', target: 'es2022', logLevel: 'warning' }),
+  build({ bundle: true, entryPoints: ['src/robots.ts'], outfile: 'dist/robots.mjs', platform: 'neutral', format: 'esm', target: 'es2022', logLevel: 'warning' }),
   build({ bundle: true, entryPoints: ['src/pixels-web.ts'], outfile: 'dist/pixels.mjs', platform: 'browser', format: 'esm', target: 'chrome116', banner: { js: notice }, logLevel: 'warning' }),
   build({ ...node, entryPoints: ['src/cli.ts'], outfile: 'dist/cli.mjs', banner: { js: '#!/usr/bin/env node' } }),
 ]);

@@ -1098,6 +1098,34 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
    * they contain; buttons, links and the other roles that allow it take it from their content.
    */
   const NO_NAME_FROM_CONTENT = /^(textbox|searchbox|combobox|listbox|slider|spinbutton)$/;
+  /**
+   * Name from content when innerText has none: innerText is empty for content that content-visibility skips (off
+   * screen) and leaves out CSS generated content, both of which the accessibility tree keeps. Walks the subtree,
+   * leaving out display:none, visibility:hidden and aria-hidden parts, and adds ::before and ::after strings. Icon-font
+   * glyphs (private use characters) are not a name: they read as nothing.
+   */
+  const pseudo = (n: Element, which: '::before' | '::after') => {
+    const c = getComputedStyle(n, which).content;
+    if (!c || c === 'none' || c === 'normal') return '';
+    const strings = [...c.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('');
+    return strings || (/counters?\(/.test(c) ? '#' : '');
+  };
+  const nameFromContent = (el: Element): string => {
+    const walk = (n: Node): string => {
+      if (n.nodeType === Node.TEXT_NODE) return (n as Text).data;
+      if (n.nodeType !== Node.ELEMENT_NODE) return '';
+      const e = n as Element;
+      if (e !== el && e.getAttribute('aria-hidden') === 'true') return '';
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none') return '';
+      const own = e !== el && e.getAttribute('aria-label');
+      if (own && clean(own)) return ` ${own} `;
+      if (e instanceof HTMLImageElement) return ` ${e.alt ?? ''} `;
+      const inner = cs.visibility === 'hidden' ? Array.from(e.children).map(walk).join('') : Array.from(e.childNodes).map(walk).join('');
+      return cs.visibility === 'hidden' ? inner : `${pseudo(e, '::before')}${inner}${pseudo(e, '::after')}`;
+    };
+    return clean(walk(el).replace(/[-]/g, ''));
+  };
   const accName = (el: Element): string => {
     const by = el.getAttribute('aria-labelledby');
     if (by) { const t = clean(by.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ')); if (t) return t; }
@@ -1112,13 +1140,19 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       }
     }
     if (field) return clean(el.getAttribute('title') || el.getAttribute('placeholder') || '');
-    const text = clean((el as HTMLElement).innerText ?? el.textContent ?? ''); if (text) return text;
+    const text = clean((el as HTMLElement).innerText ?? '') || nameFromContent(el); if (text) return text;
     const img = el.querySelector('img[alt]:not([alt=""]), svg[aria-label], [role=img][aria-label]'); if (img) return clean(img.getAttribute('alt') || img.getAttribute('aria-label') || '');
     const svgTitle = el.querySelector('svg title'); if (svgTitle && clean(svgTitle.textContent ?? '')) return clean(svgTitle.textContent ?? '');
     return clean(el.getAttribute('title') || '');
   };
   rule('a.control-names', () => {
-    const ctrls = all.filter((el) => el.matches(ROLE_CONTROL) && shown(el) && !(el as HTMLElement).closest('[aria-hidden=true], [inert]'));
+    const shownCtrls = all.filter((el) => el.matches(ROLE_CONTROL) && shown(el));
+    const ctrls = shownCtrls.filter((el) => !(el as HTMLElement).closest('[aria-hidden=true], [inert]'));
+    // An open modal dialog that hides the rest of the page leaves only its own controls in the tree: measuring those
+    // would describe the dialog, not the page.
+    const modal = Array.from(document.querySelectorAll('[aria-modal=true], dialog[open]')).find((d) => shown(d) && (d.getAttribute('aria-modal') === 'true' || (d as HTMLDialogElement).matches(':modal')));
+    const hiddenCount = shownCtrls.length - ctrls.length;
+    if (modal && hiddenCount >= 3 && hiddenCount >= ctrls.length) throw new Error(`not measured: an open modal dialog (${say(modal)}) hid ${hiddenCount} of ${shownCtrls.length} controls from the accessibility tree when the page was measured`);
     if (ctrls.length < 3) return null;
     const bad = ctrls.filter((el) => !accName(el));
     return { value: bad.length / ctrls.length, n: ctrls.length, evidence: bad.length ? top(bad).map((el) => `${say(el)} has no accessible name`) : [`all ${ctrls.length} controls have an accessible name`] };

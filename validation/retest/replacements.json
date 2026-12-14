@@ -1,0 +1,5 @@
+{
+  "ecommerce": ["https://www.muji.us/", "https://www.everlane.com/", "https://www.glossier.com/", "https://www.bellroy.com/", "https://www.gymshark.com/"],
+  "news": ["https://www.theatlantic.com/"],
+  "form": ["https://login.mailchimp.com/signup/", "https://www.typeform.com/signup/"]
+}

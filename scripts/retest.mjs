@@ -1,5 +1,5 @@
 // Test-retest reliability: the same pages measured twice, compared rule by rule.
-//   node scripts/retest.mjs run a|b      measure every page in validation/retest/pages.json (candidates.json for run a)
+//   node scripts/retest.mjs run a|b [replacements.json]   measure every page in validation/retest/pages.json (candidates.json for run a)
 //   node scripts/retest.mjs analyse      compare run-a with run-b, write validation/retest/results.{json,md}
 // No dependencies beyond scripts/stats.mjs.
 import { execFile } from 'node:child_process';
@@ -9,7 +9,10 @@ import { krippendorffAlpha, spearman, bootstrap } from './stats.mjs';
 
 const DIR = 'validation/retest';
 const LIMIT_MS = 180_000; // a measurement that takes longer is skipped and logged
-const STATUSES = ['pass', 'warn', 'fail', 'n/a'];
+// Judged rules are 'skipped' without --judge and 'info' rules are reported, never scored: both are left out of the
+// status comparison (their status cannot change), though info rules still count in the measured values.
+const UNSCORED = new Set(['skipped', 'info']);
+const scored = (s1, s2) => !UNSCORED.has(s1) && !UNSCORED.has(s2);
 
 export const slug = (url) => url.replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
@@ -25,13 +28,15 @@ function measure(url, out) {
   });
 }
 
-async function run(which) {
-  const list = which === 'a' && !existsSync(`${DIR}/pages.json`)
+async function run(which, extra) {
+  // extra: a candidates file of replacements, measured and appended to the run's log
+  const list = extra ? Object.entries(JSON.parse(readFileSync(extra, 'utf8'))).flatMap(([type, urls]) => urls.map((url) => ({ type, url })))
+    : which === 'a' && !existsSync(`${DIR}/pages.json`)
     ? Object.entries(JSON.parse(readFileSync(`${DIR}/candidates.json`, 'utf8'))).flatMap(([type, urls]) => urls.map((url) => ({ type, url })))
     : JSON.parse(readFileSync(`${DIR}/pages.json`, 'utf8')).pages;
   const dir = `${DIR}/run-${which}`;
   mkdirSync(dir, { recursive: true });
-  const log = [];
+  const log = extra && existsSync(`${dir}/log.json`) ? JSON.parse(readFileSync(`${dir}/log.json`, 'utf8')) : [];
   for (const p of list) {
     const r = await measure(p.url, `${dir}/${slug(p.url)}.json`);
     log.push({ ...p, ...r, at: new Date().toISOString() });
@@ -105,9 +110,8 @@ export function analyse(pages) {
     for (const key of new Set([...ra.keys(), ...rb.keys()])) {
       const x = ra.get(key), y = rb.get(key);
       const s1 = x?.status ?? 'absent', s2 = y?.status ?? 'absent';
-      sa.push(s1); sb.push(s2);
       const e = perRule.get(key) ?? { heuristic: (x ?? y).heuristic, a: [], b: [], va: [], vb: [], changed: [] };
-      e.a.push(s1); e.b.push(s2);
+      if (scored(s1, s2)) { sa.push(s1); sb.push(s2); e.a.push(s1); e.b.push(s2); }
       if (x?.value !== null && x?.value !== undefined && y?.value !== null && y?.value !== undefined) { e.va.push(x.value); e.vb.push(y.value); }
       if (s1 !== s2) e.changed.push({ url: p.url, type: p.type, a: s1, b: s2, va: x?.value ?? null, vb: y?.value ?? null, ea: (x?.evidence ?? []).slice(0, 2), eb: (y?.evidence ?? []).slice(0, 2) });
       perRule.set(key, e);
@@ -116,7 +120,9 @@ export function analyse(pages) {
   const agree = sa.filter((s, i) => s === sb[i]).length;
   out.overall.statusAgreement = agree / sa.length;
   out.overall.statusKappa = cohenKappa(sa, sb);
-  out.overall.statusAlphaNominal = krippendorffAlpha(sa.map((s, i) => [STATUSES.indexOf(s), STATUSES.indexOf(sb[i])]), 'nominal').alpha;
+  const cats = [...new Set([...sa, ...sb])];
+  out.overall.statusAlphaNominal = krippendorffAlpha(sa.map((s, i) => [cats.indexOf(s), cats.indexOf(sb[i])]), 'nominal').alpha;
+  out.overall.statusCounts = { a: Object.fromEntries(cats.map((c) => [c, sa.filter((x) => x === c).length])), b: Object.fromEntries(cats.map((c) => [c, sb.filter((x) => x === c).length])) };
   out.overall.comparisons = sa.length;
   // Only pages where both runs applied the rule: agreement on the verdict itself, not on whether it applied.
   const app = sa.map((s, i) => [s, sb[i]]).filter(([x, y]) => ['pass', 'warn', 'fail'].includes(x) && ['pass', 'warn', 'fail'].includes(y));
@@ -125,18 +131,19 @@ export function analyse(pages) {
   out.overall.appliedKappa = cohenKappa(app.map((x) => x[0]), app.map((x) => x[1]));
   const ci = bootstrap(pairs.length, (idx) => {
     const A = [], B = [];
-    for (const i of idx) { const ra = rules(pairs[i].a), rb = rules(pairs[i].b); for (const key of new Set([...ra.keys(), ...rb.keys()])) { A.push(ra.get(key)?.status ?? 'absent'); B.push(rb.get(key)?.status ?? 'absent'); } }
+    for (const i of idx) { const ra = rules(pairs[i].a), rb = rules(pairs[i].b); for (const key of new Set([...ra.keys(), ...rb.keys()])) { const s1 = ra.get(key)?.status ?? 'absent', s2 = rb.get(key)?.status ?? 'absent'; if (scored(s1, s2)) { A.push(s1); B.push(s2); } } }
     return cohenKappa(A, B);
   }, { reps: 1000 });
   out.overall.statusKappaCI = [ci[0], ci[1]];
   out.overall.pagesWithAnyChange = pairs.filter((p) => { const ra = rules(p.a), rb = rules(p.b); return [...new Set([...ra.keys(), ...rb.keys()])].some((k) => ra.get(k)?.status !== rb.get(k)?.status); }).length;
   for (const [key, e] of perRule) {
+    if (!e.a.length && e.va.length < 5) continue;
     const numeric = e.va.length >= 5;
     const iccR = numeric ? icc(e.va.map((v, i) => [v, e.vb[i]])) : null;
     out.rules[key] = {
       heuristic: e.heuristic, pages: e.a.length, changed: e.changed.length,
-      agreement: (e.a.length - e.changed.length) / e.a.length,
-      kappa: cohenKappa(e.a, e.b),
+      agreement: e.a.length ? (e.a.length - e.changed.length) / e.a.length : null,
+      kappa: e.a.length ? cohenKappa(e.a, e.b) : null,
       numericPages: e.va.length,
       icc21: iccR?.icc21 ?? null,
       spearman: numeric ? spearman(e.va, e.vb) : null,
@@ -166,9 +173,9 @@ export function markdown(r, meta) {
     `${r.pages} pages measured twice. ${meta}`, '',
     '### Rule status', '',
     '| Measure | Value |', '|---|---|',
-    `| Rule results compared (rule x viewport x page) | ${r.overall.comparisons} |`,
+    `| Rule results compared (scored rule x viewport x page; judged and report-only rules left out) | ${r.overall.comparisons} |`,
     `| Same status in both runs | ${f(r.overall.statusAgreement * 100, 1)}% |`,
-    `| Cohen's kappa, status (pass, warn, fail, n/a) | ${f(r.overall.statusKappa, 3)} (95% CI ${f(r.overall.statusKappaCI[0], 3)} to ${f(r.overall.statusKappaCI[1], 3)}, bootstrap over pages) |`,
+    `| Cohen's kappa, status (pass, warn, fail, n/a, error) | ${f(r.overall.statusKappa, 3)} (95% CI ${f(r.overall.statusKappaCI[0], 3)} to ${f(r.overall.statusKappaCI[1], 3)}, bootstrap over pages) |`,
     `| Krippendorff's alpha, nominal | ${f(r.overall.statusAlphaNominal, 3)} |`,
     `| Results applied in both runs | ${r.overall.appliedComparisons} |`,
     `| Same verdict when applied in both (pass, warn, fail) | ${f(r.overall.appliedAgreement * 100, 1)}% (kappa ${f(r.overall.appliedKappa, 3)}) |`,
@@ -188,9 +195,9 @@ export function markdown(r, meta) {
   ].join('\n');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, arg] = process.argv.slice(2);
-  if (cmd === 'run' && ['a', 'b'].includes(arg)) await run(arg);
+  if (cmd === 'run' && ['a', 'b'].includes(arg)) await run(arg, process.argv[4]);
   else if (cmd === 'analyse') {
     const { pages } = read(`${DIR}/pages.json`);
     const r = analyse(pages);

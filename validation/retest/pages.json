@@ -1,0 +1,285 @@
+{
+ "note": "Pages measured in both runs. Chosen from validation/retest/candidates.json, then validation/retest/replacements.json for types that lost pages to bot walls in run A. Excluded pages are those the tool refused (bot check or access wall); none were excluded for any other reason.",
+ "pages": [
+  {
+   "type": "government",
+   "url": "https://www.gov.uk/"
+  },
+  {
+   "type": "government",
+   "url": "https://www.usa.gov/"
+  },
+  {
+   "type": "government",
+   "url": "https://www.canada.ca/en.html"
+  },
+  {
+   "type": "government",
+   "url": "https://www.nhs.uk/"
+  },
+  {
+   "type": "government",
+   "url": "https://www.irs.gov/"
+  },
+  {
+   "type": "government",
+   "url": "https://european-union.europa.eu/index_en"
+  },
+  {
+   "type": "government",
+   "url": "https://www.australia.gov.au/"
+  },
+  {
+   "type": "news",
+   "url": "https://www.bbc.com/news"
+  },
+  {
+   "type": "news",
+   "url": "https://www.theguardian.com/international"
+  },
+  {
+   "type": "news",
+   "url": "https://www.npr.org/"
+  },
+  {
+   "type": "news",
+   "url": "https://www.aljazeera.com/"
+  },
+  {
+   "type": "news",
+   "url": "https://www.lemonde.fr/"
+  },
+  {
+   "type": "news",
+   "url": "https://edition.cnn.com/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.ikea.com/us/en/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.allbirds.com/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.patagonia.com/home/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.decathlon.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://stripe.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://www.notion.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://linear.app/"
+  },
+  {
+   "type": "saas",
+   "url": "https://slack.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://www.figma.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://vercel.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://www.atlassian.com/"
+  },
+  {
+   "type": "saas",
+   "url": "https://www.dropbox.com/"
+  },
+  {
+   "type": "docs",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+  },
+  {
+   "type": "docs",
+   "url": "https://docs.python.org/3/tutorial/index.html"
+  },
+  {
+   "type": "docs",
+   "url": "https://react.dev/learn"
+  },
+  {
+   "type": "docs",
+   "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"
+  },
+  {
+   "type": "docs",
+   "url": "https://kubernetes.io/docs/home/"
+  },
+  {
+   "type": "docs",
+   "url": "https://go.dev/doc/"
+  },
+  {
+   "type": "docs",
+   "url": "https://docs.github.com/en"
+  },
+  {
+   "type": "docs",
+   "url": "https://tailwindcss.com/docs/installation"
+  },
+  {
+   "type": "blog",
+   "url": "https://overreacted.io/"
+  },
+  {
+   "type": "blog",
+   "url": "https://jvns.ca/"
+  },
+  {
+   "type": "blog",
+   "url": "https://paulgraham.com/articles.html"
+  },
+  {
+   "type": "blog",
+   "url": "https://blog.cloudflare.com/"
+  },
+  {
+   "type": "blog",
+   "url": "https://martinfowler.com/"
+  },
+  {
+   "type": "blog",
+   "url": "https://danluu.com/"
+  },
+  {
+   "type": "blog",
+   "url": "https://www.smashingmagazine.com/articles/"
+  },
+  {
+   "type": "blog",
+   "url": "https://simonwillison.net/"
+  },
+  {
+   "type": "form",
+   "url": "https://gitlab.com/users/sign_up"
+  },
+  {
+   "type": "form",
+   "url": "https://www.dropbox.com/register"
+  },
+  {
+   "type": "form",
+   "url": "https://zoom.us/signup"
+  },
+  {
+   "type": "form",
+   "url": "https://discord.com/register"
+  },
+  {
+   "type": "form",
+   "url": "https://stripe.com/contact/sales"
+  },
+  {
+   "type": "form",
+   "url": "https://wordpress.com/start/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.muji.us/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.everlane.com/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.glossier.com/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.bellroy.com/"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.gymshark.com/"
+  },
+  {
+   "type": "form",
+   "url": "https://www.typeform.com/signup/"
+  }
+ ],
+ "excluded": [
+  {
+   "type": "government",
+   "url": "https://www.gov.ie/en/",
+   "reason": "https://www.gov.ie/en/ served a bot check or access wall instead of the page (the site answered 403)",
+   "at": "2026-12-14T07:22:41.236Z"
+  },
+  {
+   "type": "news",
+   "url": "https://apnews.com/",
+   "reason": "https://apnews.com/ served a bot check or access wall instead of the page (the page says \"Bir dakika lütfen\")",
+   "at": "2026-12-14T07:24:36.783Z"
+  },
+  {
+   "type": "news",
+   "url": "https://www.reuters.com/",
+   "reason": "https://www.reuters.com/ served a bot check or access wall instead of the page (the page shows a captcha)",
+   "at": "2026-12-14T07:28:22.171Z"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.uniqlo.com/us/en/",
+   "reason": "https://www.uniqlo.com/us/en/ served a bot check or access wall instead of the page (the page says \"Access Denied\")",
+   "at": "2026-12-14T07:30:05.001Z"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.lego.com/en-us",
+   "reason": "https://www.lego.com/en-us served a bot check or access wall instead of the page (the page says \"Bir dakika lütfen\")",
+   "at": "2026-12-14T07:30:09.471Z"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.warbyparker.com/",
+   "reason": "https://www.warbyparker.com/ served a bot check or access wall instead of the page (the site answered 403)",
+   "at": "2026-12-14T07:30:13.920Z"
+  },
+  {
+   "type": "ecommerce",
+   "url": "https://www.etsy.com/",
+   "reason": "https://www.etsy.com/ served a bot check or access wall instead of the page (the page shows a captcha)",
+   "at": "2026-12-14T07:30:53.944Z"
+  },
+  {
+   "type": "form",
+   "url": "https://github.com/signup",
+   "reason": "https://github.com/signup served a bot check or access wall instead of the page (the page shows a captcha)",
+   "at": "2026-12-14T07:44:10.668Z"
+  },
+  {
+   "type": "form",
+   "url": "https://airtable.com/signup",
+   "reason": "https://airtable.com/signup served a bot check or access wall instead of the page (the page shows a bot challenge)",
+   "at": "2026-12-14T07:45:02.992Z"
+  },
+  {
+   "type": "news",
+   "url": "https://www.theatlantic.com/",
+   "reason": "https://www.theatlantic.com/ served a bot check or access wall instead of the page (the site answered 403)",
+   "at": "2026-12-14T07:52:35.889Z"
+  },
+  {
+   "type": "form",
+   "url": "https://login.mailchimp.com/signup/",
+   "reason": "https://login.mailchimp.com/signup/ served a bot check or access wall instead of the page (the page shows a captcha)",
+   "at": "2026-12-14T07:52:46.709Z"
+  }
+ ]
+}

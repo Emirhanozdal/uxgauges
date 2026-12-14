@@ -1,0 +1,461 @@
+[
+ {
+  "type": "government",
+  "url": "https://www.gov.uk/",
+  "ok": true,
+  "ms": 10687,
+  "at": "2026-12-14T07:20:49.175Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.usa.gov/",
+  "ok": true,
+  "ms": 13312,
+  "at": "2026-12-14T07:21:02.488Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.canada.ca/en.html",
+  "ok": true,
+  "ms": 25384,
+  "at": "2026-12-14T07:21:27.872Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.nhs.uk/",
+  "ok": true,
+  "ms": 10481,
+  "at": "2026-12-14T07:21:38.353Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.irs.gov/",
+  "ok": true,
+  "ms": 24758,
+  "at": "2026-12-14T07:22:03.111Z"
+ },
+ {
+  "type": "government",
+  "url": "https://european-union.europa.eu/index_en",
+  "ok": true,
+  "ms": 16980,
+  "at": "2026-12-14T07:22:20.092Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.australia.gov.au/",
+  "ok": true,
+  "ms": 17075,
+  "at": "2026-12-14T07:22:37.167Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.gov.ie/en/",
+  "ok": false,
+  "ms": 4069,
+  "reason": "https://www.gov.ie/en/ served a bot check or access wall instead of the page (the site answered 403), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:22:41.236Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.bbc.com/news",
+  "ok": true,
+  "ms": 25312,
+  "at": "2026-12-14T07:23:06.549Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.theguardian.com/international",
+  "ok": true,
+  "ms": 26926,
+  "at": "2026-12-14T07:23:33.476Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.npr.org/",
+  "ok": true,
+  "ms": 57300,
+  "at": "2026-12-14T07:24:30.776Z"
+ },
+ {
+  "type": "news",
+  "url": "https://apnews.com/",
+  "ok": false,
+  "ms": 6007,
+  "reason": "https://apnews.com/ served a bot check or access wall instead of the page (the page says \"Bir dakika lütfen\"), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:24:36.783Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.aljazeera.com/",
+  "ok": true,
+  "ms": 29243,
+  "at": "2026-12-14T07:25:06.026Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.lemonde.fr/",
+  "ok": true,
+  "ms": 22922,
+  "at": "2026-12-14T07:25:28.948Z"
+ },
+ {
+  "type": "news",
+  "url": "https://edition.cnn.com/",
+  "ok": true,
+  "ms": 167884,
+  "at": "2026-12-14T07:28:16.832Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.reuters.com/",
+  "ok": false,
+  "ms": 5339,
+  "reason": "https://www.reuters.com/ served a bot check or access wall instead of the page (the page shows a captcha), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:28:22.171Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.ikea.com/us/en/",
+  "ok": true,
+  "ms": 27883,
+  "at": "2026-12-14T07:28:50.054Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.allbirds.com/",
+  "ok": true,
+  "ms": 42971,
+  "at": "2026-12-14T07:29:33.025Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.patagonia.com/home/",
+  "ok": true,
+  "ms": 28333,
+  "at": "2026-12-14T07:30:01.358Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.uniqlo.com/us/en/",
+  "ok": false,
+  "ms": 3643,
+  "reason": "https://www.uniqlo.com/us/en/ served a bot check or access wall instead of the page (the page says \"Access Denied\"), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:30:05.001Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.lego.com/en-us",
+  "ok": false,
+  "ms": 4470,
+  "reason": "https://www.lego.com/en-us served a bot check or access wall instead of the page (the page says \"Bir dakika lütfen\"), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:30:09.471Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.warbyparker.com/",
+  "ok": false,
+  "ms": 4449,
+  "reason": "https://www.warbyparker.com/ served a bot check or access wall instead of the page (the site answered 403), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:30:13.920Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.decathlon.com/",
+  "ok": true,
+  "ms": 36096,
+  "at": "2026-12-14T07:30:50.016Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.etsy.com/",
+  "ok": false,
+  "ms": 3928,
+  "reason": "https://www.etsy.com/ served a bot check or access wall instead of the page (the page shows a captcha), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:30:53.944Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://stripe.com/",
+  "ok": true,
+  "ms": 25205,
+  "at": "2026-12-14T07:31:19.150Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.notion.com/",
+  "ok": true,
+  "ms": 30984,
+  "at": "2026-12-14T07:31:50.134Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://linear.app/",
+  "ok": true,
+  "ms": 19131,
+  "at": "2026-12-14T07:32:09.265Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://slack.com/",
+  "ok": true,
+  "ms": 136645,
+  "at": "2026-12-14T07:34:25.911Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.figma.com/",
+  "ok": true,
+  "ms": 34581,
+  "at": "2026-12-14T07:35:00.492Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://vercel.com/",
+  "ok": true,
+  "ms": 42852,
+  "at": "2026-12-14T07:35:43.344Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.atlassian.com/",
+  "ok": true,
+  "ms": 37103,
+  "at": "2026-12-14T07:36:20.447Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.dropbox.com/",
+  "ok": true,
+  "ms": 107200,
+  "at": "2026-12-14T07:38:07.647Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+  "ok": true,
+  "ms": 19879,
+  "at": "2026-12-14T07:38:27.526Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://docs.python.org/3/tutorial/index.html",
+  "ok": true,
+  "ms": 11995,
+  "at": "2026-12-14T07:38:39.522Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://react.dev/learn",
+  "ok": true,
+  "ms": 31325,
+  "at": "2026-12-14T07:39:10.847Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+  "ok": true,
+  "ms": 17161,
+  "at": "2026-12-14T07:39:28.009Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://kubernetes.io/docs/home/",
+  "ok": true,
+  "ms": 18957,
+  "at": "2026-12-14T07:39:46.966Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://go.dev/doc/",
+  "ok": true,
+  "ms": 14269,
+  "at": "2026-12-14T07:40:01.235Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://docs.github.com/en",
+  "ok": true,
+  "ms": 16650,
+  "at": "2026-12-14T07:40:17.885Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://tailwindcss.com/docs/installation",
+  "ok": true,
+  "ms": 68568,
+  "at": "2026-12-14T07:41:26.453Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://overreacted.io/",
+  "ok": true,
+  "ms": 11760,
+  "at": "2026-12-14T07:41:38.213Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://jvns.ca/",
+  "ok": true,
+  "ms": 12981,
+  "at": "2026-12-14T07:41:51.195Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://paulgraham.com/articles.html",
+  "ok": true,
+  "ms": 11251,
+  "at": "2026-12-14T07:42:02.446Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://blog.cloudflare.com/",
+  "ok": true,
+  "ms": 14606,
+  "at": "2026-12-14T07:42:17.052Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://martinfowler.com/",
+  "ok": true,
+  "ms": 64653,
+  "at": "2026-12-14T07:43:21.705Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://danluu.com/",
+  "ok": true,
+  "ms": 10024,
+  "at": "2026-12-14T07:43:31.729Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://www.smashingmagazine.com/articles/",
+  "ok": true,
+  "ms": 14901,
+  "at": "2026-12-14T07:43:46.630Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://simonwillison.net/",
+  "ok": true,
+  "ms": 18306,
+  "at": "2026-12-14T07:44:04.936Z"
+ },
+ {
+  "type": "form",
+  "url": "https://github.com/signup",
+  "ok": false,
+  "ms": 5732,
+  "reason": "https://github.com/signup served a bot check or access wall instead of the page (the page shows a captcha), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:44:10.668Z"
+ },
+ {
+  "type": "form",
+  "url": "https://gitlab.com/users/sign_up",
+  "ok": true,
+  "ms": 21203,
+  "at": "2026-12-14T07:44:31.871Z"
+ },
+ {
+  "type": "form",
+  "url": "https://www.dropbox.com/register",
+  "ok": true,
+  "ms": 26239,
+  "at": "2026-12-14T07:44:58.111Z"
+ },
+ {
+  "type": "form",
+  "url": "https://airtable.com/signup",
+  "ok": false,
+  "ms": 4881,
+  "reason": "https://airtable.com/signup served a bot check or access wall instead of the page (the page shows a bot challenge), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:45:02.992Z"
+ },
+ {
+  "type": "form",
+  "url": "https://zoom.us/signup",
+  "ok": true,
+  "ms": 31361,
+  "at": "2026-12-14T07:45:34.353Z"
+ },
+ {
+  "type": "form",
+  "url": "https://discord.com/register",
+  "ok": true,
+  "ms": 42211,
+  "at": "2026-12-14T07:46:16.565Z"
+ },
+ {
+  "type": "form",
+  "url": "https://stripe.com/contact/sales",
+  "ok": true,
+  "ms": 15500,
+  "at": "2026-12-14T07:46:32.066Z"
+ },
+ {
+  "type": "form",
+  "url": "https://wordpress.com/start/",
+  "ok": true,
+  "ms": 32091,
+  "at": "2026-12-14T07:47:04.158Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.muji.us/",
+  "ok": true,
+  "ms": 71604,
+  "at": "2026-12-14T07:48:38.802Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.everlane.com/",
+  "ok": true,
+  "ms": 91040,
+  "at": "2026-12-14T07:50:09.843Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.glossier.com/",
+  "ok": true,
+  "ms": 45087,
+  "at": "2026-12-14T07:50:54.931Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.bellroy.com/",
+  "ok": true,
+  "ms": 38788,
+  "at": "2026-12-14T07:51:33.719Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.gymshark.com/",
+  "ok": true,
+  "ms": 57982,
+  "at": "2026-12-14T07:52:31.701Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.theatlantic.com/",
+  "ok": false,
+  "ms": 4188,
+  "reason": "https://www.theatlantic.com/ served a bot check or access wall instead of the page (the site answered 403), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:52:35.889Z"
+ },
+ {
+  "type": "form",
+  "url": "https://login.mailchimp.com/signup/",
+  "ok": false,
+  "ms": 10819,
+  "reason": "https://login.mailchimp.com/signup/ served a bot check or access wall instead of the page (the page shows a captcha), so it was not measured. Measure it from a browser where it loads normally, for example with the Layerbench extension, or run against your own deployment.",
+  "at": "2026-12-14T07:52:46.709Z"
+ },
+ {
+  "type": "form",
+  "url": "https://www.typeform.com/signup/",
+  "ok": true,
+  "ms": 22480,
+  "at": "2026-12-14T07:53:09.190Z"
+ }
+]

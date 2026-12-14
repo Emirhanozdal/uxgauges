@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Language switch that reloads the page</title></head>
+<body>
+<main>
+  <h1>Account</h1>
+  <!-- A menu that Escape closes and that returns focus: measurable. -->
+  <button id="menu" aria-expanded="false" aria-controls="m">Menu</button>
+  <ul id="m" role="menu" hidden><li role="none"><a role="menuitem" href="#a">Profile</a></li></ul>
+  <!-- A language switch that opens a list, then reloads the page (as a locale change does): not measurable, must be skipped. -->
+  <button id="lang" aria-expanded="false" aria-controls="l">Language</button>
+  <ul id="l" role="menu" hidden><li role="none"><a role="menuitem" href="#tr">Türkçe</a></li></ul>
+</main>
+<script>
+  const menu = document.getElementById('menu'), m = document.getElementById('m');
+  menu.onclick = () => { m.hidden = false; menu.setAttribute('aria-expanded', 'true'); m.querySelector('a').focus(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { m.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.focus(); } });
+  const lang = document.getElementById('lang'), l = document.getElementById('l');
+  lang.onclick = () => { l.hidden = false; lang.setAttribute('aria-expanded', 'true'); setTimeout(() => location.reload(), 900); };
+</script>
+</body>
+</html>

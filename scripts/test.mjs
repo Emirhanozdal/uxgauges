@@ -334,6 +334,13 @@ try {
   check('probe: both forms show an error', () => assert.equal(pr['h9.error-shown'].value, 1, show('h9.error-shown')));
   check('probe: only the good form places its error by the field', () => assert.equal(pr['h9.error-placed'].value, 0.5, show('h9.error-placed')));
   check('probe: the bad form loses what was typed', () => assert.equal(pr['h9.error-kept'].value, 0.5, show('h9.error-kept')));
+  // A carousel slide drawn long after load is not the page's largest contentful paint.
+  const lc = byId(await audit(base + 'lcp-carousel.html', { settle: 9000, probes: false, pages: false }));
+  check('p.lcp: a larger slide drawn more than 5 s after load is left out', () => { assert.ok(lc['p.lcp'].value < 2, JSON.stringify(lc['p.lcp'])); assert.ok(lc['p.lcp'].evidence.some((e) => /left out/.test(e)), JSON.stringify(lc['p.lcp'])); });
+  // A control that reloads the page mid-probe (a locale switch) is skipped, not turned into an error for every rule.
+  const rl = await audit(base + 'reload.html', { settle: 300, mobile: false, pages: false });
+  const rlById = byId(rl);
+  check('probe: a control that reloads the page is skipped, the others are measured', () => { const e = rl.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h3.escape'); assert.notEqual(e.status, 'error', e.error); assert.equal(rlById['h3.escape'].n, 1, JSON.stringify(e)); assert.equal(rlById['h3.escape'].value, 1, JSON.stringify(e)); });
   // The guard against a page that tries every way out: nothing it does may reach the server.
   {
     const seen = [];

@@ -1026,9 +1026,19 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
 
   // ── Performance
   rule('p.lcp', () => {
-    const last = lcpEntries[lcpEntries.length - 1] as (PerformanceEntry & { element?: Element; size?: number }) | undefined;
+    type Lcp = PerformanceEntry & { element?: Element; size?: number };
+    // Candidates count until 5 s after the load event, as a lab trace ends once the page has been quiet for a while:
+    // a larger element drawn later (the next slide of a carousel, content swapped in on a timer) is not the main content
+    // arriving, and a visitor would usually have scrolled or tapped by then, which ends LCP in the browser.
+    const loaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.loadEventEnd ?? 0;
+    const window_ = loaded > 0 ? loaded + 5000 : Infinity;
+    const inTime = (lcpEntries as Lcp[]).filter((e) => e.startTime <= window_);
+    const last = inTime[inTime.length - 1] ?? (lcpEntries[0] as Lcp | undefined);
     if (!last) return null;
-    return { value: Math.round(last.startTime / 10) / 100, evidence: [`${last.element ? say(last.element) : 'the largest element'} drawn at ${Math.round(last.startTime)} ms (one load on slow 4G with a CPU four times slower)`] };
+    const late = (lcpEntries as Lcp[]).filter((e) => e.startTime > window_);
+    const evidence = [`${last.element ? say(last.element) : 'the largest element'} drawn at ${Math.round(last.startTime)} ms (one load on slow 4G with a CPU four times slower)`];
+    if (late.length) { const l = late[late.length - 1]; evidence.push(`${l.element ? say(l.element) : 'a larger element'} drawn later, at ${Math.round(l.startTime)} ms, more than 5 s after the load event, is left out`); }
+    return { value: Math.round(last.startTime / 10) / 100, evidence };
   });
   rule('p.cls', () => {
     // Largest session window: shifts less than 1 s apart, at most 5 s long, without recent input.

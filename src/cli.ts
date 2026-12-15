@@ -130,7 +130,7 @@ Continuous integration (measured rules only; judged answers are never gated)
   --sarif <file>         write SARIF 2.1.0
   --github               GitHub annotations, and a job summary when GITHUB_STEP_SUMMARY is set
   --summary <file>       write the short CI summary (Markdown) to a file`;
-if (!url || flag('--help')) { console.log(HELP); await exit(url ? 0 : 1); }
+if (!url || flag('--help')) { console.log(HELP); await exit(url || flag('--help') ? 0 : 1); }
 const full = /^https?:\/\//i.test(url!) ? url! : `https://${url}`;
 
 const readJson = <T>(file: string, what: string): T => { try { return JSON.parse(readFileSync(file, 'utf8')) as T; } catch (e) { throw new Error(`Could not read the ${what} ${file}: ${e instanceof Error ? e.message : String(e)}`); } };

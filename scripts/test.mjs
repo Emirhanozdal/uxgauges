@@ -344,6 +344,13 @@ try {
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);
+  {
+    // The frozen public surface (docs/stability.md): within a major version nothing listed in surface.json may go.
+    const { surface, reportFields, missing } = await import('./surface.mjs');
+    if (process.env.WRITE_SURFACE) { const f = JSON.parse(readFileSync('surface.json', 'utf8')); f.report = [...new Set([...(f.report ?? []), ...reportFields(rv)])].sort(); writeFileSync('surface.json', `${JSON.stringify(f, null, 2)}\n`); }
+    const gone = missing(JSON.parse(readFileSync('surface.json', 'utf8')), await surface(rv));
+    check('surface: rule ids, report fields, CLI options, MCP inputs, Action inputs and exports in surface.json are all still there', () => assert.deepEqual(gone, []));
+  }
   check('review: pixel rules run under a strict CSP', () => assert.ok(r['h8.contour-density'].value !== undefined, `${r['h8.contour-density'].status} ${r['h8.contour-density'].error ?? ''}`));
   check('review: a reCAPTCHA form is not a bot wall', () => assert.ok(rv.heuristics.length));
   check('review: × closes the dialog', () => assert.equal(r['h3.dialog-close'].status, 'pass', r['h3.dialog-close'].evidence.join(' | ')));

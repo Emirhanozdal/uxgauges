@@ -78,6 +78,30 @@ What this shows:
 - Where one particular visitor looks still varies. Use the estimate to put findings in order, not to say where any
   one visitor will look.
 
+## Phone screens
+
+The report also shows the estimate on its phone picture, made with the same model. The model was fitted to desktop
+web pages only, so it was checked on the 495 phone app screens in UEyes (1080×1920), none of which it had seen:
+
+| Estimate, on the 495 phone screens | AUC | sAUC | NSS |
+|---|---|---|---|
+| Centre prior alone | 0.576 | 0.491 | 0.237 |
+| Where people looked on the other phone screens, averaged (5-fold) | 0.702 | 0.509 | 0.713 |
+| **The shipped model** | **0.756** | **0.636** | **0.986** |
+| The same, with screens scaled to 390 pixels wide, as the report takes them | 0.755 | 0.635 | 0.980 |
+| Trees fitted to phone screens only (5-fold) | 0.772 | 0.645 | 1.079 |
+| Trees fitted to all three sets (5-fold) | 0.765 | 0.642 | 1.035 |
+
+What this shows:
+
+- On phone screens the shipped model does as well as on UEyes web pages (0.756 against 0.757), and the picture adds
+  as much: sAUC 0.636.
+- Picture width does not matter here: at 390 pixels the scores are the same.
+- Fitting on phone screens gains 0.016 AUC, and fitting on all three sets costs a little on desktop pages (unseen FiWI
+  0.803 against 0.807, UEyes web 0.756 against 0.757). One model is kept for both.
+- These are app screens, not phone web pages, and both data sets show people a still screenshot. Scrolling on a phone
+  is not covered.
+
 ## Reproduce
 
 Both data sets are read without unpacking.
@@ -94,6 +118,10 @@ node validation/attention/ueyes-list.mjs validation/attention/ueyes-files.json  
 node path/to/validation/attention/ueyes.mjs                                       # writes ueyes-feat.jsonl
 node validation/attention/train.mjs fiwi.jsonl ueyes-feat.jsonl                   # the scores above
 node validation/attention/train.mjs fiwi.jsonl ueyes-feat.jsonl --write           # fit on all and write the model
+# phone screens (about 55 MB more), at their own size and at 390 pixels wide:
+UEYES_CATEGORY=mobile node path/to/validation/attention/ueyes.mjs                 # writes ueyes-mobile-feat.jsonl
+UEYES_CATEGORY=mobile UEYES_WIDTH=390 node path/to/validation/attention/ueyes.mjs # writes ueyes-mobile-feat-w390.jsonl
+node validation/attention/mobile.mjs fiwi.jsonl ueyes-feat.jsonl ueyes-mobile-feat.jsonl ueyes-mobile-feat-w390.jsonl
 ```
 
 Training samples cells at random from a fixed seed, so the same inputs give the same model.

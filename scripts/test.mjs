@@ -362,8 +362,8 @@ try {
     });
     {
       const both = await audit(base + 'behaviour.html', { settle: 300, probes: false, pages: false, visual: true });
-      check('visual: a phone-width picture comes with the desktop one, without an attention estimate, and phone rules are listed against it', () => {
-        const ph = both.visual?.phone; assert.ok(ph && ph.width === 390 && /^data:image\/jpeg/.test(ph.image) && !ph.attention, 'phone picture');
+      check('visual: a phone-width picture comes with the desktop one, with its own attention estimate, and phone rules are listed against it', () => {
+        const ph = both.visual?.phone; assert.ok(ph && ph.width === 390 && /^data:image\/jpeg/.test(ph.image) && ph.attention?.w === 96 && Math.max(...ph.attention.v) === 1, 'phone picture');
         const html = toHtml(both); assert.ok(html.includes('id="view-phone"') && html.includes('data-view="phone"'), 'phone view');
         assert.ok(findings(both).every((f) => f.at === f.r.rule.at), 'findings carry their viewport');
       });

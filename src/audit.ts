@@ -151,7 +151,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     if (at === 'desktop') { const f = await siteFiles(page.url()); Object.assign(m.values, f.values); Object.assign(m.errors, f.errors); }
     // Before anything else measures again: the marks are those of this measurement.
     let vis: Visual | null = null;
-    if (visual) vis = await capture(page, at === 'desktop').catch(() => null);
+    if (visual) vis = await capture(page).catch(() => null);
     if (at === 'desktop') { const uniq = [...new Set(loadErrors)]; m.values['p.script-errors'] = { value: loadErrors.length, evidence: uniq.length ? uniq.slice(0, 6) : ['no uncaught script errors while the page loaded'] }; }
     if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
       // Text over images and gradients: screenshot with that text made transparent, then the text colour against the

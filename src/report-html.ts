@@ -1,6 +1,6 @@
 // A self-contained HTML report: the page as a picture, at desktop and at phone width, with the elements behind each
-// failing or warning rule marked on the picture of the viewport the rule is measured at, and at desktop an attention
-// estimate (src/attention.ts) to put first what sits where people look.
+// failing or warning rule marked on the picture of the viewport the rule is measured at, and an attention estimate
+// (src/attention.ts) for each picture to put first what sits where people look.
 import { FIXES } from './fixes';
 import { fmt, target, type Report, type RuleResult, type Visual } from './report';
 
@@ -105,7 +105,7 @@ footer{padding:12px 16px;color:var(--dim);font-size:12px}
 <main><aside>
 ${v ? `<div class="tools">${phone ? '<div class="tabs" role="group" aria-label="Viewport"><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></div>' : ''}<label><input type="checkbox" id="marks" checked> Marked elements</label><label id="attl"><input type="checkbox" id="att"> Attention estimate</label></div>` : ''}
 ${list.length ? `<ol>${items}</ol>` : '<p class="none">No rule fails or warns.</p>'}
-<footer>${v ? `The attention estimate comes from a model fitted to eye tracking on 643 web pages from two studies (FiWI, 2014; UEyes, 2023): saliency, contrast, colour, edges and position on the screen. On pages it was not fitted to, it ranks a spot people looked at above a random one 76 to 81% of the time. It is a prediction from pixels, not a record of visitors, and it is not part of any score.${phone ? ' It is shown at desktop width only: the pages it was fitted to were desktop pages.' : ''} ` : ''}Scores and rule results are in the Markdown and JSON reports.</footer>
+<footer>${v ? `The attention estimate comes from a model fitted to eye tracking on 643 web pages from two studies (FiWI, 2014; UEyes, 2023): saliency, contrast, colour, edges and position on the screen. On pages it was not fitted to, it ranks a spot people looked at above a random one 76 to 81% of the time${phone ? ', and 76% on 495 phone screens' : ''}. It is a prediction from pixels, not a record of visitors, and it is not part of any score. ` : ''}Scores and rule results are in the Markdown and JSON reports.</footer>
 </aside>
 <section>${v ? picture(v, 'desktop', 'at desktop width') + (phone ? picture(phone, 'phone', 'at phone width').replace('<div class="view"', '<div class="view" hidden') : '') : '<p class="none">Measured without a picture: run with --html to keep one.</p>'}</section></main>
 <script>

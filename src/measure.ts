@@ -1102,13 +1102,14 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
    * Name from content when innerText has none: innerText is empty for content that content-visibility skips (off
    * screen) and leaves out CSS generated content, both of which the accessibility tree keeps. Walks the subtree,
    * leaving out display:none, visibility:hidden and aria-hidden parts, and adds ::before and ::after strings. Icon-font
-   * glyphs (private use characters) are not a name: they read as nothing.
+   * glyphs (private use characters) are not a name: Chrome puts the glyph in the name, but it reads as nothing.
    */
   const pseudo = (n: Element, which: '::before' | '::after') => {
     const c = getComputedStyle(n, which).content;
     if (!c || c === 'none' || c === 'normal') return '';
     const strings = [...c.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('');
-    return strings || (/counters?\(/.test(c) ? '#' : '');
+    // Only quoted strings: Chrome's accessibility tree leaves counter() values out of the name.
+    return strings;
   };
   const nameFromContent = (el: Element): string => {
     const walk = (n: Node): string => {

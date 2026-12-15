@@ -31,13 +31,14 @@
     <a href="#story2" style="position:absolute;inset:0;z-index:1">Second story</a>
   </article>
   <!-- Named by CSS generated content (a back-link whose text is drawn by ::after): named. -->
-  <style>.backlink .t{display:none}.backlink::after{content:"a"}.icon-font::before{content:"\e900"}</style>
+  <style>.backlink .t{display:none}.backlink::after{content:"a"}.icon-font::before{content:"\e900"}.ctrlink .t{display:none}.ctrlink::after{content:counter(list-item, lower-alpha)}</style>
   <a href="#cite" class="backlink" id="backlink"><span class="t">2</span></a>
   <!-- An icon-font glyph is not a name: unnamed. -->
   <button class="icon-font" id="iconfont"></button>
   <!-- Off screen in a content-visibility:auto section, where innerText is empty: still named. -->
   <div style="content-visibility:auto;contain-intrinsic-size:auto 40px;margin-top:3000px"><a href="#far" id="cvlink"><p><span>Far card</span></p></a></div>
   <!-- Text inside a visibility:hidden child is not a name: unnamed. -->
+  <a href="#cite2" class="ctrlink" id="ctrlink"><span class="t">2</span></a>
   <a href="#hid" id="hiddentext"><span style="visibility:hidden">Hidden</span></a>
   <div itemscope itemtype="https://schema.org/Event https://schema.org/Thing"><span itemprop="name">Launch</span></div>
 </main>

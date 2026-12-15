@@ -1,7 +1,7 @@
 {
   "name": "uxgauges",
   "mcpName": "io.github.Emirhanozdal/uxgauges",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Measures a web page against Nielsen's 10 usability heuristics and further frameworks (ISO 9241-110, deceptive patterns, trust, performance) with cited, evidence-backed rules, and reports how much of each was assessed. CLI, library, MCP server and CI gate.",
   "keywords": [
     "ux",

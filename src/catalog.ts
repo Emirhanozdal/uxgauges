@@ -230,4 +230,4 @@ export const PLANNED: Planned[] = [
 
 /** Set when the thresholds have been checked against independent ratings; reports note it until then. */
 export const VALIDATED = false;
-export const CATALOG_VERSION = '0.1.3';
+export const CATALOG_VERSION = '0.1.4';

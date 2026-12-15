@@ -73,6 +73,26 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     try { axe = await window.axe.run(document, { runOnly: { type: 'tag', values: WCAG_TAGS }, rules: { 'target-size': { enabled: true }, 'label-content-name-mismatch': { enabled: true } }, elementRef: false }); }
     catch (e) { axeError = e instanceof Error ? e.message : String(e); }
   } else axeError = 'axe-core is not loaded in the page';
+  // Media playing with sound on: listen for 400 ms to tell a silent audio track from sound. Only media from this origin
+  // (or served for cross-origin use) can be listened to; the rest is taken to have sound. The audio still reaches the
+  // speakers through the same graph.
+  const quiet = new Set<HTMLMediaElement>();
+  if (at === 'desktop') {
+    const playing = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter((md) => !md.paused && !md.muted && md.volume > 0);
+    const readable = (md: HTMLMediaElement) => { try { return new URL(md.currentSrc, location.href).origin === location.origin || !!md.crossOrigin; } catch { return false; } };
+    if (playing.some(readable)) {
+      try {
+        const ctx = new AudioContext();
+        await ctx.resume().catch(() => {});
+        const taps = playing.filter(readable).map((md) => { const src = ctx.createMediaElementSource(md); const an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an); an.connect(ctx.destination); return { md, an, peak: 0 }; });
+        for (let i = 0; i < 8; i++) {
+          await new Promise((r) => setTimeout(r, 50));
+          for (const t of taps) { const buf = new Float32Array(t.an.fftSize); t.an.getFloatTimeDomainData(buf); for (const v of buf) t.peak = Math.max(t.peak, Math.abs(v)); }
+        }
+        if (ctx.state === 'running') for (const t of taps) if (t.peak < 0.001) quiet.add(t.md);
+      } catch { /* no Web Audio: every playing media counts as sound */ }
+    }
+  }
   const sx = scrollX, sy = scrollY;
   scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   const W = innerWidth, H = innerHeight;
@@ -385,7 +405,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     // pause, stop or mute it (native controls, or a button for it next to the media).
     const span = (md: HTMLMediaElement) => { const f = /#t=([\d.]*),([\d.]+)/.exec(md.currentSrc); return f ? Number(f[2]) - Number(f[1] || 0) : md.duration; };
     const control = (md: HTMLMediaElement) => md.controls || [md.parentElement, md.parentElement?.parentElement].some((box) => box && Array.from(box.querySelectorAll('button, [role=button]')).some((b) => /pause|stop|mute|sound off|duraklat|durdur|sessiz|sesi kapat/i.test(`${(b as HTMLElement).innerText} ${b.getAttribute('aria-label') ?? ''} ${b.id} ${typeof b.className === 'string' ? b.className : ''}`)));
-    const loud = media.filter((md) => !md.paused && !md.muted && md.volume > 0 && !(Number.isFinite(span(md)) && span(md) <= 3) && !control(md));
+    // A video with no audio track, or whose audio was heard to be silent (measured above), plays without sound.
+    const silent = (md: HTMLMediaElement) => { const v = md as HTMLMediaElement & { webkitAudioDecodedByteCount?: number; webkitVideoDecodedByteCount?: number }; return quiet.has(md) || (md instanceof HTMLVideoElement && v.webkitAudioDecodedByteCount === 0 && (v.webkitVideoDecodedByteCount ?? 0) > 0); };
+    const loud = media.filter((md) => !md.paused && !md.muted && md.volume > 0 && !silent(md) && !(Number.isFinite(span(md)) && span(md) <= 3) && !control(md));
     return { value: loud.length, n: media.length, evidence: top(loud).map(say) };
   });
 
@@ -704,7 +726,27 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       ?? all.find((el) => el.matches('a, button, [role=button]') && shown(el) && /^(search|ara|arama|suche|rechercher|buscar|cerca)(?![\p{L}\p{N}])/iu.test(nameOf(el)));
     return { value: found ? 1 : 0, n: internal.size, evidence: [found ? say(found) : `no search on a page linking to ${internal.size} pages of the site`] };
   });
-  rule('h7.bypass', () => axeYes('bypass'));
+  rule('h7.bypass', () => {
+    // WCAG 2.4.1: a way past repeated blocks to the main content. A main landmark, a heading, a skip link to a target on
+    // the page, or a control that hides the block each give one; a page whose main content comes before any link needs
+    // none. axe-core leaves many of these cases to a person ("needs review"), so they are decided here.
+    if (!(document.documentElement instanceof HTMLHtmlElement)) return null;
+    const ax = axeRule('bypass');
+    if (ax.fail) return { value: 0, evidence: axeWhere(ax.fail) };
+    const ways: string[] = [];
+    if (document.querySelector('main, [role=main]')) ways.push('a main landmark');
+    if (document.querySelector('h1, h2, h3, h4, h5, h6, [role=heading]')) ways.push('headings');
+    const skip = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')).find((a) => { const id = decodeURIComponent(a.getAttribute('href')!.slice(1)); return !!id && !!document.getElementById(id); });
+    if (skip) ways.push(`a link to a place on the page (${say(skip)})`);
+    const hider = Array.from(document.querySelectorAll('button, a[href], [role=button]')).find((b) => /skip|jump|hide|toggle|collapse|atla|gizle/i.test(clean((b as HTMLElement).innerText || b.getAttribute('aria-label') || '')));
+    if (hider) ways.push(`a control that skips or hides a block (${say(hider)})`);
+    if (ways.length) return { value: 1, evidence: [`a way past repeated blocks: ${ways.join(', ')}`] };
+    // No way past: fine only when the main content comes before the first link or control.
+    const focusable = document.querySelector('a[href], button, input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])');
+    const firstText = textItems.find((t) => t.chars >= 40);
+    if (!focusable || !firstText || (focusable.compareDocumentPosition(firstText.el) & Node.DOCUMENT_POSITION_PRECEDING)) return { value: 1, evidence: ['the main content comes before any link or control, so there is nothing to bypass'] };
+    return { value: 0, evidence: [`${say(focusable)} and what follows it come before the main content, with no landmark, heading or skip link to get past them`] };
+  });
   rule('h7.pointer-only', () => {
     const native = 'a[href], button, input, select, textarea, label, summary, iframe, video, audio, [tabindex], [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [role=radio], [role=option], [role=switch], [role=slider], [contenteditable]';
     let ok = 0;
@@ -857,6 +899,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   const rgbOfHex = (h: string) => { const v = h.replace('#', ''); const full = v.length === 3 ? v.split('').map((c) => c + c).join('') : v.slice(0, 6); return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)); };
   rule('l.contrast', () => {
     const r = axeShare('color-contrast');
+    // Text with no letters or digits (rules, decoration) says nothing in a language: WCAG's contrast minimum does not
+    // cover it, so a page with only such text passes rather than having nothing to check.
+    if (!r && textItems.length && textItems.every((t) => !/[\p{L}\p{N}]/u.test(t.nodes.map((n) => n.data).join('')))) return { value: 0, n: 0, evidence: ['the only visible text has no letters or digits, which the contrast minimum does not cover'] };
     if (!r) return r;
     const { fail } = axeRule('color-contrast');
     const fixes = (fail?.nodes ?? []).slice(0, 6).flatMap((n) => {

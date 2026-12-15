@@ -1,6 +1,6 @@
 # W3C ACT test cases
 
-Run 2026-12-05 on the ACT Rules Community test cases (https://act-rules.github.io/testcases.json), catalogue as in this commit. A case agrees when our outcome matches the expected one; on inapplicable cases, passing also agrees, since ACT only requires that nothing is flagged. Any element off the perfect value counts as a failure, as ACT judges a page by its worst element.
+Run 2026-12-15 on the ACT Rules Community test cases (https://act-rules.github.io/testcases.json), catalogue as in this commit. A case agrees when our outcome matches the expected one; on inapplicable cases, passing also agrees, since ACT only requires that nothing is flagged. Any element off the perfect value counts as a failure, as ACT judges a page by its worst element.
 
 | Our rule | ACT rule | Scope | Agree | Expected passed | Expected failed | Expected inapplicable |
 |---|---|---|---|---|---|---|
@@ -8,9 +8,9 @@ Run 2026-12-05 on the ACT Rules Community test cases (https://act-rules.github.i
 | h2.lang | b5c3f8 HTML page has lang attribute | same | 5/5 | 1/1 | 4/4 | 0/0 |
 | h2.lang | bf051a HTML page lang attribute has valid language tag | same | 6/6 | 2/2 | 4/4 | 0/0 |
 | h7.zoom | b4f0c3 Meta viewport allows for zoom | same | 11/11 | 3/3 | 4/4 | 4/4 |
-| h7.bypass | cf77f2 Bypass Blocks of Repeated Content | same | 12/13 | 12/12 | 0/1 | 0/0 |
-| l.contrast | afw4f7 Text has minimum contrast | same | 27/28 | 8/9 | 8/8 | 11/11 |
-| h3.autoplay-sound | 80f0bf Audio or video element avoids automatically playing audio | same | 7/8 | 3/3 | 2/2 | 2/3 |
+| h7.bypass | cf77f2 Bypass Blocks of Repeated Content | same | 13/13 | 12/12 | 1/1 | 0/0 |
+| l.contrast | afw4f7 Text has minimum contrast | same | 28/28 | 9/9 | 8/8 | 11/11 |
+| h3.autoplay-sound | 80f0bf Audio or video element avoids automatically playing audio | same | 8/8 | 3/3 | 2/2 | 3/3 |
 | h1.focus-visible | oj04fd Element in sequential focus order has visible focus | same | 9/9 | 4/4 | 1/1 | 4/4 |
 | h7.tab-order | a1b64e Focusable element has no keyboard trap via standard navigation | same | 6/10 | 1/3 | 1/3 | 4/4 |
 | h7.tab-order | 80af7b Focusable element has no keyboard trap | related | 9/16 | 1/6 | 4/6 | 4/4 |
@@ -32,9 +32,6 @@ Scope: same = the rules ask the same question; stricter, narrower, related or di
 
 ## Disagreements
 
-- h7.bypass on cf77f2 "Failed Example 1": expected failed, got passed; passes (https://act-rules.github.io/testcases/cf77f2/6ba1c44dcaeca3d9380aaf3406cbe26ac17f2dcf.html)
-- l.contrast on afw4f7 "Passed Example 7": expected passed, got inapplicable (https://act-rules.github.io/testcases/afw4f7/0b212e48dbb2517256ee6f8235ad550ac8d5ba64.html)
-- h3.autoplay-sound on 80f0bf "Inapplicable Example 2": expected inapplicable, got failed; video (https://act-rules.github.io/testcases/80f0bf/6a0fc31d6bea6ceced58d1ef97713935e4fd2717.html)
 - h7.tab-order on a1b64e "Passed Example 2": expected passed, got inapplicable (https://act-rules.github.io/testcases/a1b64e/ba90626132a018fc6a67d46d180671b677dddafc.html)
 - h7.tab-order on a1b64e "Passed Example 3": expected passed, got inapplicable (https://act-rules.github.io/testcases/a1b64e/75e4f70135811d2e1f18cf87a7ad4af38dbfa2c9.html)
 - h7.tab-order on a1b64e "Failed Example 2": expected failed, got passed; order: button "Button1" → button "Button2" (https://act-rules.github.io/testcases/a1b64e/7875e6fcdb270f7bb8deb00820a3a4a02f2769cf.html)

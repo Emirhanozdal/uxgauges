@@ -1,15 +1,24 @@
-// Node: an estimate of where people look on a page, from its screenshot. A logistic model over per-cell picture
-// features (spectral residual saliency at three scales, brightness, texture, edges, colour) and screen position,
-// fitted to the fixations of 11 people on the 148 web pages of FiWI (Shen and Zhao 2014). docs/attention.md has how
-// well it predicts fixations on pages it was not fitted to.
+// Node: an estimate of where people look on a page, from its screenshot. Per-cell picture features (spectral residual
+// saliency at three scales, brightness, texture, edges, colour) and screen position go into a model fitted to eye
+// tracking on web pages. The model is data (attention-model.json), written by validation/attention/train.mjs;
+// docs/attention.md has the data it was fitted to and how well it predicts fixations on pages it was not fitted to.
 import { inflateSync } from 'node:zlib';
 import { attentionPng } from './pixels-node';
+import MODEL from './attention-model.json';
 
 /** Grid columns; rows follow from the picture's shape (cells are square). */
 export const GRID = 96;
 const BASE = ['sr48', 'sr96', 'sr192', 'mean', 'std', 'edge', 'sat', 'a', 'b', 'chromaVar', 'hEdge', 'vEdge'] as const;
-// Per base feature: as is, blurred (2 cells), and its difference from the surround (6 cells); then 20 position terms; then the intercept.
-const W = [-0.0633, -0.0198, 0.0366, 0.0195, -0.0627, 0.0006, 0.2596, 0.0601, -0.062, 0.0242, 0.0905, -0.0091, 0.0772, 0.3325, -0.0045, -0.0445, 0.0516, 0.1717, -0.0164, 0.0254, -0.0301, -0.0009, -0.0218, 0.0065, 0.0273, 0.0212, -0.0071, -0.0113, 0.1883, 0.0677, -0.0591, 0.2563, -0.0192, -0.0073, -0.1526, -0.0187, 0.3893, 0.2953, 0.0191, 0.0517, -0.0705, 0.2608, 0.499, 0.4313, 0.3449, 0.0138, 0.0665, 0.344, 0.3906, 0.3056, 0.0096, -0.0269, 0.0061, -0.0459, -0.0606, -0.1151, -4.7628];
+
+/**
+ * logistic: weights for the picture columns, 20 radial position terms and the intercept.
+ * trees: boosted trees over the picture columns, x and y; each tree as parallel arrays of feature (-1 at a leaf),
+ * threshold (go left when the value is at most it), left and right child, and leaf value.
+ */
+export type AttentionModel =
+  | { kind: 'logistic'; version: string; weights: number[] }
+  | { kind: 'trees'; version: string; base: number; trees: { f: number[]; t: number[]; l: number[]; r: number[]; v: number[] }[] };
+export const ATTENTION_MODEL = MODEL as unknown as AttentionModel & { trainedOn?: string[]; scores?: unknown };
 
 /** 8-bit, non-interlaced PNG (what Chrome writes) to RGB. */
 export function decodePng(buf: Uint8Array): { w: number; h: number; d: Uint8Array } {
@@ -99,7 +108,7 @@ function blur(v: ArrayLike<number>, gw: number, gh: number, s: number): Float64A
  * position terms stay at their value at the fold below it; there the estimate halves with each further screen, a
  * choice the fitting data cannot check.
  */
-export function attentionMap(png: Uint8Array, cssWidth: number, screen: number): { w: number; h: number; v: number[] } {
+export function attentionMap(png: Uint8Array, cssWidth: number, screen: number, model: AttentionModel = ATTENTION_MODEL): { w: number; h: number; v: number[] } {
   const { gw, gh, f } = cellFeatures(png, cssWidth);
   const cell = cssWidth / gw, first = Math.max(1, Math.min(gh, Math.round(screen / cell)));
   const z = (v: ArrayLike<number>) => {
@@ -107,17 +116,28 @@ export function attentionMap(png: Uint8Array, cssWidth: number, screen: number):
     let s = 0; for (let i = 0; i < first * gw; i++) s += (v[i] - m) ** 2; s = Math.sqrt(s / (first * gw)) || 1;
     return Float64Array.from(v, (x) => (x - m) / s);
   };
-  const logit = new Float64Array(gw * gh).fill(W[W.length - 1]);
-  let j = 0;
+  const pic: Float64Array[] = [];
   for (const k of BASE) {
     const v = f[k], bg = blur(v, gw, gh, 6);
-    for (const col of [z(v), z(blur(v, gw, gh, 2)), z(Float64Array.from(v, (x, i) => Math.abs(x - bg[i])))]) { const wj = W[j++]; for (let c = 0; c < col.length; c++) logit[c] += wj * col[c]; }
+    pic.push(z(v), z(blur(v, gw, gh, 2)), z(Float64Array.from(v, (x, i) => Math.abs(x - bg[i]))));
   }
-  for (let py = 0; py < 4; py++) for (let px = 0; px < 5; px++) {
-    const cx = (px + 0.5) / 5, cy = (py + 0.5) / 4, wj = W[j++];
-    for (let c = 0; c < gw * gh; c++) {
-      const x = ((c % gw) + 0.5) / gw, y = Math.min(first, Math.floor(c / gw) + 0.5) / first;
-      logit[c] += wj * Math.exp(-(((x - cx) / 0.2) ** 2 + ((y - cy) / 0.25) ** 2) / 2);
+  const N = gw * gh, X = Float64Array.from({ length: N }, (_, c) => ((c % gw) + 0.5) / gw);
+  // Position is relative to the first screen, held at the fold below it.
+  const Y = Float64Array.from({ length: N }, (_, c) => Math.min(first, Math.floor(c / gw) + 0.5) / first);
+  const m = model;
+  let logit: Float64Array;
+  if (m.kind === 'trees') {
+    const cols = [...pic, X, Y];
+    logit = new Float64Array(N).fill(m.base);
+    for (const t of m.trees) for (let c = 0; c < N; c++) { let id = 0; while (t.f[id] >= 0) id = cols[t.f[id]][c] <= t.t[id] ? t.l[id] : t.r[id]; logit[c] += t.v[id]; }
+  } else {
+    const W = m.weights;
+    logit = new Float64Array(N).fill(W[W.length - 1]);
+    let j = 0;
+    for (const col of pic) { const wj = W[j++]; for (let c = 0; c < N; c++) logit[c] += wj * col[c]; }
+    for (let py = 0; py < 4; py++) for (let px = 0; px < 5; px++) {
+      const cx = (px + 0.5) / 5, cy = (py + 0.5) / 4, wj = W[j++];
+      for (let c = 0; c < N; c++) logit[c] += wj * Math.exp(-(((X[c] - cx) / 0.2) ** 2 + ((Y[c] - cy) / 0.25) ** 2) / 2);
     }
   }
   const p = Array.from(logit, (s, c) => { const row = Math.floor(c / gw) + 0.5; return (1 / (1 + Math.exp(-s))) * (row > first ? 0.5 ** ((row - first) / first) : 1); });

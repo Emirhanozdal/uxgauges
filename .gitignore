@@ -11,3 +11,4 @@ validation/ratings
 .uxgauges/
 validation/public/
 bench/runs/
+validation/attention/ueyes-files.json

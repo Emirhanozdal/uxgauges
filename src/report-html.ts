@@ -89,7 +89,7 @@ footer{padding:12px 16px;color:var(--dim);font-size:12px}
 <main><aside>
 ${v ? `<div class="tools"><label><input type="checkbox" id="marks" checked> Marked elements</label><label><input type="checkbox" id="att"> Attention estimate</label></div>` : ''}
 ${list.length ? `<ol>${items}</ol>` : '<p class="none">No rule fails or warns.</p>'}
-<footer>${v ? 'The attention estimate is spectral residual saliency (Hou and Zhang, 2007) of the picture: where contrast, colour and shape stand out, which is where the eye tends to go first. It is a prediction from pixels, not a record of visitors, and it is not part of any score. ' : ''}Scores and rule results are in the Markdown and JSON reports.</footer>
+<footer>${v ? 'The attention estimate is spectral residual saliency (Hou and Zhang, 2007), where contrast and shape stand out, weighted toward the top left, where the eye starts on a web page. Checked against eye tracking on 148 pages (FiWI), it predicts where people look better than chance but far from perfectly. It is a prediction from pixels, not a record of visitors, and it is not part of any score. ' : ''}Scores and rule results are in the Markdown and JSON reports.</footer>
 </aside>
 <section>${v ? `<div class="pic" id="pic" style="width:min(100%,${v.width}px);aspect-ratio:${v.width}/${v.height}"><img src="${v.image}" alt="The measured page"><canvas id="heat"></canvas><svg id="ov" viewBox="0 0 ${v.width} ${v.height}" preserveAspectRatio="none"></svg></div>${v.pageHeight > v.height ? `<p class="dim">The picture shows the first ${v.height}px of a ${v.pageHeight}px page.</p>` : ''}` : '<p class="none">Measured without a picture: run with --html to keep one.</p>'}</section></main>
 <script>

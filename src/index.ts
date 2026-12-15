@@ -4,7 +4,7 @@ export type { Measurement, Measured, Raw, AxeSummary, MeasureOptions } from './m
 export { buildReport, scoreRule, toMarkdown, medianReport } from './report';
 export type { Report, RuleResult, HeuristicResult, Status, Visual } from './report';
 export { toHtml, findings, attentionOf } from './report-html';
-export { audit, pageScript, BlockedError, LAUNCH_ARGS, robotsDisallows } from './audit';
+export { audit, pageScript, BlockedError, LAUNCH_ARGS, robotsDisallows, withPrior } from './audit';
 export { readSession, parseHeaders, type Session, type LoginScript } from './session';
 export type { AuditOptions } from './audit';
 export { judge, judgedRules } from './judge';

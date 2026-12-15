@@ -29,7 +29,9 @@ export interface Visual {
   areas?: string[];
   controls: { say: string; box: number[] }[];
   /** Where people are expected to look, from a model fitted to eye tracking on web pages (FiWI and UEyes): `w` by `h` cells, 0 to 1, row by row. An estimate of where the eye goes first, not a measurement (docs/attention.md). */
-  attention: { w: number; h: number; v: number[] };
+  attention?: { w: number; h: number; v: number[] };
+  /** The same at phone width, for the rules measured there; without an attention estimate (it was fitted to desktop pages). */
+  phone?: Visual;
 }
 export interface Report {
   tool: string; catalog: string; validated: boolean; url: string; title: string; at: string;

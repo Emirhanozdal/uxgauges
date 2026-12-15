@@ -360,6 +360,14 @@ try {
       const html = toHtml(bhRep); assert.ok(html.includes('Every control does something') && html.includes('"b":[[') && html.split('</script>').length === 2, 'html');
       assert.equal(findings(bhRep)[0].r.status, 'fail');
     });
+    {
+      const both = await audit(base + 'behaviour.html', { settle: 300, probes: false, pages: false, visual: true });
+      check('visual: a phone-width picture comes with the desktop one, without an attention estimate, and phone rules are listed against it', () => {
+        const ph = both.visual?.phone; assert.ok(ph && ph.width === 390 && /^data:image\/jpeg/.test(ph.image) && !ph.attention, 'phone picture');
+        const html = toHtml(both); assert.ok(html.includes('id="view-phone"') && html.includes('data-view="phone"'), 'phone view');
+        assert.ok(findings(both).every((f) => f.at === f.r.rule.at), 'findings carry their viewport');
+      });
+    }
     check('behaviour: an uncaught script error is counted, with its message', () => { assert.equal(bh['p.script-errors'].value, 1, s(bh, 'p.script-errors')); assert.ok(/notDefinedAnywhere/.test(s(bh, 'p.script-errors'))); assert.equal(ok['p.script-errors'].value, 0, s(ok, 'p.script-errors')); });
   }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.

@@ -93,7 +93,7 @@ const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 
 const SHOT_SCREENS = 5;
 /** The whole page as a picture (up to five screens), the boxes behind each rule's evidence and the controls, and an attention estimate. */
-async function capture(page: Page): Promise<Visual> {
+async function capture(page: Page, attention = true): Promise<Visual> {
   const b = (await page.evaluate(() => (window as unknown as { __uxgauges: { boxes: () => { marks: Record<string, number[][]>; controls: { say: string; box: number[] }[]; width: number; height: number } } }).__uxgauges.boxes())) as { marks: Record<string, number[][]>; controls: { say: string; box: number[] }[]; width: number; height: number };
   const vp = page.viewport() ?? VIEWPORTS.desktop;
   const height = Math.min(b.height, vp.height * SHOT_SCREENS);
@@ -104,7 +104,7 @@ async function capture(page: Page): Promise<Visual> {
   const clip = { x: 0, y: 0, width: vp.width, height };
   const png = await page.screenshot({ type: 'png', clip, captureBeyondViewport: true });
   const jpeg = await page.screenshot({ type: 'jpeg', quality: 70, clip, captureBeyondViewport: true, encoding: 'base64' });
-  return { image: `data:image/jpeg;base64,${jpeg}`, width: vp.width, height, pageHeight: b.height, marks: b.marks, controls: b.controls, attention: attentionMap(png, vp.width, vp.height) };
+  return { image: `data:image/jpeg;base64,${jpeg}`, width: vp.width, height, pageHeight: b.height, marks: b.marks, controls: b.controls, ...(attention ? { attention: attentionMap(png, vp.width, vp.height) } : {}) };
 }
 
 async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number, pixels = true, visual = false): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null; visual: Visual | null }> {
@@ -151,7 +151,7 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     if (at === 'desktop') { const f = await siteFiles(page.url()); Object.assign(m.values, f.values); Object.assign(m.errors, f.errors); }
     // Before anything else measures again: the marks are those of this measurement.
     let vis: Visual | null = null;
-    if (visual && at === 'desktop') vis = await capture(page).catch(() => null);
+    if (visual) vis = await capture(page, at === 'desktop').catch(() => null);
     if (at === 'desktop') { const uniq = [...new Set(loadErrors)]; m.values['p.script-errors'] = { value: loadErrors.length, evidence: uniq.length ? uniq.slice(0, 6) : ['no uncaught script errors while the page loaded'] }; }
     if (shot && m.contrastUnsure?.length && !m.errors['l.contrast']) {
       // Text over images and gradients: screenshot with that text made transparent, then the text colour against the
@@ -215,7 +215,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     useSession(browser, session);
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle, opts.pixels !== false, opts.visual === true)];
-    if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle));
+    if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle, true, opts.visual === true));
     // Other pages are visited once the home page's navigation is known, alongside the probes.
     const pagesRun = opts.pages === false ? Promise.resolve(null) : runs[0].then((d) => (d.nav ? crossPages(browser, d.nav, settle, BLOCKED) : null)).then((v) => ({ v }), (e: unknown) => ({ e: e instanceof Error ? e.message : String(e) }));
     const [shots, probes, pages] = await Promise.all([Promise.all(runs), opts.probes === false ? null : runProbes(browser, url, settle), pagesRun]);
@@ -252,18 +252,20 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     }
     if (session) desk.notes = [...(desk.notes ?? []), 'Measured signed in: every page the audit opened carried the given session.'];
     const report = buildReport(measured);
-    const vis = shots[0].visual;
+    const vis = shots[0].visual, phoneVis = shots[1]?.visual ?? null;
     if (vis) {
       // Probe and cross-page results name controls in their evidence; place them by that name.
       for (const h of report.heuristics) for (const r of h.rules) {
         if (!['fail', 'warn'].includes(r.status)) continue;
+        const vis = r.rule.at === 'mobile' ? phoneVis : shots[0].visual!;
+        if (!vis) continue;
         const raw = measured.find((m) => m.at === r.rule.at)?.values[r.rule.id];
         if (raw?.regions?.length) { vis.marks[r.rule.id] = raw.regions; (vis.areas ??= []).push(r.rule.id); continue; }
         if (vis.marks[r.rule.id]) continue;
         const found = vis.controls.filter((c) => (raw?.at ? raw.at.includes(c.say) : r.evidence.some((e) => e.startsWith(`${c.say}:`) || e.startsWith(`${c.say} `)))).map((c) => c.box);
         if (found.length) vis.marks[r.rule.id] = found.slice(0, 40);
       }
-      report.visual = { ...vis, controls: [] };
+      report.visual = { ...vis, controls: [], ...(phoneVis ? { phone: { ...phoneVis, controls: [] } } : {}) };
     }
     return report;
   } finally {

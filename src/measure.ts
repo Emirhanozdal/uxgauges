@@ -533,14 +533,18 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     // another colour is not flagged. A pointer cursor means the element is meant to be clicked (a.semantic-controls).
     const CTRL = 'a[href], button, input, select, textarea, summary, label, [onclick], [tabindex]:not([tabindex="-1"]), [contenteditable=true], [role=button], [role=link], [role=tab], [role=menuitem], [role=option], [role=checkbox], [role=radio], [role=switch], [role=combobox]';
     const ownText = (el: Element) => clean(Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => (n as Text).data).join(''));
-    const bodyColor = css(document.body).color;
+    // A link look counts only where it sets links apart from the text around them, as WCAG asks of links in running
+    // text: an underline the text lacks, or a colour at least 3:1 from it.
+    const cr = (a: string, b: string) => { const x = rgba(a), y = rgba(b); if (!x || !y) return 1; const p = lum(x), q = lum(y); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+    const apart = (el: Element, around: Element) => { const s = css(el), t = css(around); return (s.textDecorationLine.includes('underline') && !t.textDecorationLine.includes('underline')) || cr(s.color, t.color) >= 3; };
     const tally = <T>(xs: T[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>())].sort((a, b) => b[1] - a[1])[0];
-    // Links inside running text: their colour and decoration are what the page has taught visitors a link looks like.
-    const inText = links.filter((a) => a.closest('p, li, td, dd, blockquote') && clean(a.innerText).length >= 2 && !a.querySelector('img, svg'));
+    // Links inside running text that stand out from it: their colour and decoration are what the page has taught
+    // visitors a link looks like.
+    const inText = links.filter((a) => { const para = a.closest('p, li, td, dd, blockquote'); return !!para && clean(a.innerText).length >= 2 && !a.querySelector('img, svg') && apart(a, para); });
     const linkSig = (el: Element) => { const s = css(el); return `${s.color}|${s.textDecorationLine.includes('underline') ? 'u' : ''}`; };
     const lt = inText.length >= 3 ? tally(inText.map(linkSig)) : undefined;
     const linkLook = lt && lt[1] >= Math.max(3, inText.length * 0.5) ? lt[0] : null;
-    const linkDistinct = !!linkLook && (linkLook.endsWith('|u') || linkLook.split('|')[0] !== bodyColor);
+    const linkDistinct = !!linkLook;
     const btns = buttonLike.filter((b) => (rgba(css(b).backgroundColor)?.[3] ?? 0) > 0.5);
     const btnSig = (el: Element) => { const s = css(el); return `${s.backgroundColor}|${s.borderTopLeftRadius}|${s.color}`; };
     const bt = btns.length >= 2 ? tally(btns.map(btnSig)) : undefined;
@@ -556,7 +560,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       if (text.length < 2) continue;
       looked++;
       const parent = el.parentElement;
-      if (linkDistinct && linkSig(el) === linkLook && parent && (css(parent).color !== css(el).color || (linkLook!.endsWith('|u') && !css(parent).textDecorationLine.includes('underline'))) && text.length <= 80) {
+      // Only words inside running text: an inline element whose parent has text of its own around it, as a link sits in a sentence.
+      const inSentence = !!parent && css(el).display.startsWith('inline') && /[\p{L}\p{N}]/u.test(Array.from(parent.childNodes).filter((n) => n.nodeType === 3).map((n) => (n as Text).data).join(''));
+      if (linkDistinct && inSentence && linkSig(el) === linkLook && apart(el, parent!) && text.length <= 80) {
         bad.push(`${say(el)} ("${text.slice(0, 40)}") is styled like this page's links but is not one`);
       } else if (btnLook && btnSig(el) === btnLook && text.length <= 40) {
         const h = el.getBoundingClientRect().height;

@@ -14,6 +14,10 @@ export interface Raw {
   n?: number;
   /** For judged rules in a robustness audit: whether the answer held when reworded, padded and asked of a second model. */
   robust?: boolean;
+  /** For probe rules: the controls at fault, named as in the evidence, so a host can place them on the page. */
+  at?: string[];
+  /** Areas of the page the evidence is about, [x, y, w, h] in page pixels, where no one element is (an empty band). */
+  regions?: number[][];
 }
 /** null: the rule does not apply to this page (no forms, no navigation). */
 export type Measured = Record<string, Raw | null>;
@@ -57,6 +61,21 @@ export function highlight(ruleId?: string): number {
   });
   els[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   return els.length;
+}
+
+/** Where the elements behind each rule's evidence are, in page pixels [x, y, w, h], and where the controls are, named as the probes name them. */
+export function boxes(): { marks: Record<string, number[][]>; controls: { say: string; box: number[] }[]; width: number; height: number } {
+  const box = (el: Element) => { const r = el.getBoundingClientRect(); return r.width >= 2 && r.height >= 2 ? [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)] : null; };
+  const marks: Record<string, number[][]> = {};
+  for (const [id, els] of lastMarks) { const b = els.filter((e) => e.isConnected).map(box).filter((x): x is number[] => !!x); if (b.length) marks[id] = b; }
+  const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+  // The same name the interaction probes give a control in their evidence, so probe results can be placed on the page.
+  const say = (el: HTMLElement) => { const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.') : ''; const t = clean(el.innerText || (el as HTMLInputElement).value || el.getAttribute('aria-label') || '').slice(0, 40); return el.tagName.toLowerCase() + (el.id ? '#' + el.id : cls ? '.' + cls : '') + (t ? ' "' + t + '"' : ''); };
+  const controls: { say: string; box: number[] }[] = [];
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [tabindex]:not([tabindex="-1"]), [onclick]')).slice(0, 1500)) {
+    const b = box(el); if (b) controls.push({ say: say(el), box: b });
+  }
+  return { marks, controls, width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight };
 }
 
 export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureOptions = {}): Promise<Measurement> {
@@ -860,7 +879,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     if (crossing.length) return { value: 0, evidence: [`${say(crossing[0].el)} reaches across the bottom of the first screen`] };
     const above = boxes.filter((b) => b.bottom <= lo).sort((a, b) => b.bottom - a.bottom)[0];
     const next = boxes.filter((b) => b.top >= hi).sort((a, b) => a.top - b.top)[0];
-    return { value: 1, evidence: [`nothing between ${Math.round(above?.bottom ?? 0)}px and ${Math.round(next.top)}px: the first screen (${H}px) ends in empty space and the page goes on to ${Math.round(pageH)}px`] };
+    return { value: 1, regions: [[0, Math.round(above?.bottom ?? 0), W, Math.round(next.top - (above?.bottom ?? 0))]], evidence: [`nothing between ${Math.round(above?.bottom ?? 0)}px and ${Math.round(next.top)}px: the first screen (${H}px) ends in empty space and the page goes on to ${Math.round(pageH)}px`] };
   });
   rule('h8.overlays', () => {
     const fixed = all.filter((el) => shown(el) && isLayer(el) && inFold(el.getBoundingClientRect())).filter((el, _i, l) => !l.some((o) => o !== el && o.contains(el)));

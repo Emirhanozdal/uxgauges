@@ -5,6 +5,7 @@ pub mod congestion;
 pub mod entropy;
 pub mod image;
 mod kernels;
+pub mod saliency;
 
 use wasm_bindgen::prelude::*;
 
@@ -71,4 +72,16 @@ pub fn background_luminance(png: &[u8], boxes: &[f64]) -> Result<Vec<[f64; 3]>, 
 pub fn backgrounds(png: &[u8], boxes: &[f64]) -> Result<String, JsValue> {
     let v = background_luminance(png, boxes).map_err(|e| JsValue::from_str(&e))?;
     Ok(format!("[{}]", v.iter().map(|t| format!("[{},{},{}]", t[0], t[1], t[2])).collect::<Vec<_>>().join(",")))
+}
+
+/// For JavaScript: spectral residual saliency of a screenshot on a grid `cols` cells across, after bringing it to
+/// `css_width` pixels across, as JSON {"w","h","v"} with values 0 to 1 row by row.
+#[wasm_bindgen]
+pub fn attention(png: &[u8], css_width: u32, cols: u32) -> Result<String, JsValue> {
+    let img = image::decode_png(png).map_err(|e| JsValue::from_str(&e))?;
+    let css = css_width as usize;
+    let factor = if css > 0 && img.w > css + css / 10 { ((img.w as f64) / css as f64).round() as usize } else { 1 };
+    let img = image::shrink(img, factor);
+    let (w, h, v) = saliency::spectral_residual(&img, cols as usize);
+    Ok(format!("{{\"w\":{},\"h\":{},\"v\":[{}]}}", w, h, v.iter().map(|x| format!("{:.3}", x)).collect::<Vec<_>>().join(",")))
 }

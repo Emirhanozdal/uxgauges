@@ -9,6 +9,7 @@ import { serve } from './mcp';
 import { scanFiles, scanSarif, scanText } from './scan';
 import { fixPlan, fixPlanMarkdown } from './plan';
 import { applyLens, lensMarkdown, LENSES } from './lenses';
+import { toHtml } from './report-html';
 /** Exit once stdout and stderr have flushed: process.exit straight after a large write to a pipe cuts the output short. */
 /** Nothing after it runs: the returned promise never settles, and the process ends from the flush callbacks. */
 function exit(code: number): Promise<never> {
@@ -71,7 +72,7 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session', '--color-scheme'];
+const VALUED = ['--html', '--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session', '--color-scheme'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -79,7 +80,7 @@ const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i -
 // and the exit code is the worst of them. Files written per run would overwrite each other, so those flags need one address.
 const urls = args.filter((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
 if (urls.length > 1) {
-  const clash = ['--out', '--sarif', '--plan', '--summary', '--baseline'].filter(flag);
+  const clash = ['--out', '--html', '--sarif', '--plan', '--summary', '--baseline'].filter(flag);
   if (clash.length) { console.error(`${clash.join(', ')} write one file per page: pass one address at a time.`); await exit(1); }
   const { spawnSync } = await import('node:child_process');
   const rest = args.filter((a) => !urls.includes(a));
@@ -101,6 +102,8 @@ Measures a page against the uxgauges rule catalogue (Nielsen's 10 heuristics, le
 Report
   --json                 JSON instead of Markdown
   --out <file>           write the report to a file instead of stdout
+  --html <file>          also write an HTML report: the page as a picture with each failing and warning rule's
+                         elements marked, and an attention estimate to show which sit where the eye goes first
   --desktop-only         skip the phone-width measurement
   --color-scheme <s>     light (default) or dark: the colour scheme pages are told the visitor prefers
   --brief                only what to fix: failing and warning rules as ordered tasks with their elements and fixes
@@ -151,15 +154,18 @@ try {
   if (opt('--save-session') && !opt('--login')) throw new Error('--save-session needs --login.');
   const repeat = Math.max(1, Math.min(9, Number(opt('--repeat')) || 1));
   const fast = flag('--fast');
-  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, colorScheme: opt('--color-scheme') === 'dark' ? 'dark' : 'light', login: opt('--login'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
+  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, colorScheme: opt('--color-scheme') === 'dark' ? 'dark' : 'light', login: opt('--login'), visual: !!opt('--html'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
   // Repeats run one after another, so a site is not hit by several loads at once; judged questions are asked once.
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));
   const report = medianReport(reports);
+  const visual = report.visual;
+  delete report.visual; // the picture goes in the HTML report only
   const lenses = (opt('--lens') ?? '').split(',').filter(Boolean).flatMap((id) => (id === 'all' ? LENSES.map((l) => l.id) : [id])).map((id) => applyLens(report, id));
   const text = flag('--brief') ? fixPlanMarkdown(fixPlan(report)) : flag('--json') ? JSON.stringify(lenses.length ? { ...report, lenses: lenses.map((l) => ({ id: l.lens.id, principles: l.principles.map((p) => ({ name: p.name, score: p.score, coverage: p.coverage, rules: p.rules.map((r) => ({ id: r.rule.id, status: r.status })) })) })) } : report, null, 2) : [toMarkdown(report), ...lenses.map(lensMarkdown)].join('\n');
   const out = opt('--out');
   if (out) { writeFileSync(out, text); console.error(`Wrote ${out}`); } else console.log(text);
+  if (opt('--html')) { writeFileSync(opt('--html')!, toHtml({ ...report, visual })); console.error(`Wrote ${opt('--html')}`); }
   if (opt('--plan')) { writeFileSync(opt('--plan')!, JSON.stringify(fixPlan(report), null, 1)); console.error(`Wrote ${opt('--plan')} (${fixPlan(report).tasks.length} tasks)`); }
 
   // Gate only when asked: a plain run never fails on findings.

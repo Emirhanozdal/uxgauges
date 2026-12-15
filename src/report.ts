@@ -19,10 +19,23 @@ export interface HeuristicResult {
   /** A language model's 0-4 rating, with every run; never part of the score. */
   judgedRating?: JudgedRating;
 }
+/** The page as a picture with the elements behind each rule's evidence, and an attention estimate; with the visual option. */
+export interface Visual {
+  /** A JPEG data URL of the page from the top, `width` by `height` page pixels. */
+  image: string; width: number; height: number; pageHeight: number;
+  /** Rule id to boxes [x, y, w, h] in page pixels. */
+  marks: Record<string, number[][]>;
+  /** Rules whose marks are areas of the page rather than elements. */
+  areas?: string[];
+  controls: { say: string; box: number[] }[];
+  /** Spectral residual saliency (Hou and Zhang 2007) of the picture: `w` by `h` cells, 0 to 1, row by row. An estimate of where the eye goes first, not a measurement. */
+  attention: { w: number; h: number; v: number[] };
+}
 export interface Report {
   tool: string; catalog: string; validated: boolean; url: string; title: string; at: string;
   viewports: { at: 'desktop' | 'mobile' | 'zoom'; width: number; height: number; ms: number }[];
   axeVersion?: string; heuristics: HeuristicResult[]; axe: (AxeSummary & { at: string })[]; notes: string[];
+  visual?: Visual;
 }
 
 const kindOf = (r: Rule) => r.kind ?? (r.good === r.bad ? 'descriptive' : 'scored');
@@ -107,13 +120,13 @@ export function medianReport(reports: Report[]): Report {
   return base;
 }
 
-const fmt = (r: Rule, v: number | undefined) => {
+export const fmt = (r: Rule, v: number | undefined) => {
   if (v === undefined) return '';
   if (r.unit === 'share') return `${Math.round(v * 1000) / 10}%`;
   if (r.unit === 'score') return v >= 1 ? 'yes' : v <= 0 ? 'no' : 'partly';
   return `${Math.round(v * 100) / 100}${r.unit === 'count' || r.unit === 'index' ? '' : ` ${r.unit}`}`;
 };
-const target = (r: Rule) => {
+export const target = (r: Rule) => {
   if (kindOf(r) === 'descriptive') return 'reported, not scored';
   if (kindOf(r) === 'judged') return 'judged, not scored';
   if (r.unit === 'score') return 'expected: yes';

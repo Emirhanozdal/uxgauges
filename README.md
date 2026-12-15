@@ -21,7 +21,9 @@ Needs Node 20 or later and Chrome or Chromium (set `CHROME_PATH` if it is not fo
 The same measurements run in the browser, on the tab you have open, in the
 [Layerbench extension](https://chromewebstore.google.com/detail/hniehiihcddbbeiehahcedmpbmhcfaan) (UX tab).
 
-Options: `--json`, `--out file`, `--fast` (desktop only, no probes or other pages: a few seconds), `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
+Options: `--json`, `--out file`, `--html file` (also a picture of the page with each failing and warning rule's
+elements marked on it, and an attention estimate, spectral residual saliency, that puts first what sits where the eye
+goes; a prediction from pixels, not part of any score), `--fast` (desktop only, no probes or other pages: a few seconds), `--desktop-only`, `--no-probes` (skip the interaction probes), `--no-pages` (do not visit
 other pages of the site), `--judge` (answer the
 judged questions with Claude; needs Anthropic credentials, `ant auth login` or `ANTHROPIC_API_KEY`, and uses API
 credit), `--runs N` (judged runs, default 5), `--judge-audit` (also ask each judged question reworded two ways, with

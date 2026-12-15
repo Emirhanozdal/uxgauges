@@ -372,8 +372,8 @@ async function responses(browser: Browser, url: string, settle: number, sink: st
   const deadOnes = judged.filter((r) => r.dead);
   const askable = judged.filter((r) => !r.fetched || r.ms !== null);
   return {
-    'h1.response-time': { value: fast.length / judged.length, n: judged.length, evidence: results.map(said) },
-    'h1.no-response': askable.length ? { value: deadOnes.length / askable.length, n: askable.length, evidence: deadOnes.length ? deadOnes.map(said) : [`all ${askable.length} clicked controls changed something on the page`] } : null,
+    'h1.response-time': { value: fast.length / judged.length, n: judged.length, evidence: results.map(said), at: judged.filter((r) => !fast.includes(r) && (r.ms !== null || r.dead)).map((r) => r.say) },
+    'h1.no-response': askable.length ? { value: deadOnes.length / askable.length, n: askable.length, at: deadOnes.map((r) => r.say), evidence: deadOnes.length ? deadOnes.map(said) : [`all ${askable.length} clicked controls changed something on the page`] } : null,
   };
 }
 
@@ -463,7 +463,7 @@ async function busy(browser: Browser, url: string, settle: number, sink: string[
   if (!judged.length) return null;
   const shown = judged.filter((r) => r.sign);
   return {
-    value: shown.length / judged.length, n: judged.length,
+    value: shown.length / judged.length, n: judged.length, at: judged.filter((r) => !r.sign).map((r) => r.say),
     evidence: [...judged.map((r) => `${r.say}: ${r.sign ? `showed progress after ${r.ms} ms (${r.sign})` : `no sign of progress within ${WITHIN / 1000} s while its request waited`}`),
       ...results.filter((r) => !r.fetched).map((r) => `${r.say}: ${r.away ? 'opens another page (the browser shows its own progress)' : 'did not wait on the network'}`)].slice(0, 8),
   };

@@ -505,6 +505,44 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const bad = repeated.filter(([n, d]) => d.size > 1 && !(d.size >= 3 && links.filter((a) => linkName(a) === n).length <= d.size + 1));
     return { value: bad.length / repeated.length, n: repeated.length, evidence: top(bad).map(([n, d]) => `"${n}" leads to ${d.size} places: ${[...d].slice(0, 3).join(', ')}`) };
   });
+  rule('h4.false-affordance', () => {
+    // Where visitors click and nothing happens: text styled exactly like this page's links, and boxes styled exactly like
+    // its buttons, that are neither. Only the page's own look counts, so a coloured heading on a page whose links are
+    // another colour is not flagged. A pointer cursor means the element is meant to be clicked (a.semantic-controls).
+    const CTRL = 'a[href], button, input, select, textarea, summary, label, [onclick], [tabindex]:not([tabindex="-1"]), [contenteditable=true], [role=button], [role=link], [role=tab], [role=menuitem], [role=option], [role=checkbox], [role=radio], [role=switch], [role=combobox]';
+    const ownText = (el: Element) => clean(Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => (n as Text).data).join(''));
+    const bodyColor = css(document.body).color;
+    const tally = <T>(xs: T[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>())].sort((a, b) => b[1] - a[1])[0];
+    // Links inside running text: their colour and decoration are what the page has taught visitors a link looks like.
+    const inText = links.filter((a) => a.closest('p, li, td, dd, blockquote') && clean(a.innerText).length >= 2 && !a.querySelector('img, svg'));
+    const linkSig = (el: Element) => { const s = css(el); return `${s.color}|${s.textDecorationLine.includes('underline') ? 'u' : ''}`; };
+    const lt = inText.length >= 3 ? tally(inText.map(linkSig)) : undefined;
+    const linkLook = lt && lt[1] >= Math.max(3, inText.length * 0.5) ? lt[0] : null;
+    const linkDistinct = !!linkLook && (linkLook.endsWith('|u') || linkLook.split('|')[0] !== bodyColor);
+    const btns = buttonLike.filter((b) => (rgba(css(b).backgroundColor)?.[3] ?? 0) > 0.5);
+    const btnSig = (el: Element) => { const s = css(el); return `${s.backgroundColor}|${s.borderTopLeftRadius}|${s.color}`; };
+    const bt = btns.length >= 2 ? tally(btns.map(btnSig)) : undefined;
+    const btnLook = bt && bt[1] >= 2 ? bt[0] : null;
+    const btnH = btns.length ? btns.map((b) => b.getBoundingClientRect().height).sort((a, b) => a - b)[Math.floor(btns.length / 2)] : 0;
+    if (!linkDistinct && !btnLook) return null;
+    const bad: string[] = [];
+    let looked = 0;
+    for (const el of all) {
+      if (!shown(el) || el.matches(CTRL) || el.closest(CTRL) || el.querySelector(CTRL) || css(el).cursor === 'pointer') continue;
+      if (el.matches('h1, h2, h3, h4, h5, h6, svg, svg *, img, nav *')) continue;
+      const text = ownText(el);
+      if (text.length < 2) continue;
+      looked++;
+      const parent = el.parentElement;
+      if (linkDistinct && linkSig(el) === linkLook && parent && (css(parent).color !== css(el).color || (linkLook!.endsWith('|u') && !css(parent).textDecorationLine.includes('underline'))) && text.length <= 80) {
+        bad.push(`${say(el)} ("${text.slice(0, 40)}") is styled like this page's links but is not one`);
+      } else if (btnLook && btnSig(el) === btnLook && text.length <= 40) {
+        const h = el.getBoundingClientRect().height;
+        if (h >= btnH * 0.6 && h <= btnH * 1.6) bad.push(`${say(el)} ("${text.slice(0, 40)}") is styled like this page's buttons but is not one`);
+      }
+    }
+    return { value: bad.length, n: looked, evidence: bad.length ? top(bad) : [`no text styled like this page's ${[linkDistinct ? 'links' : '', btnLook ? 'buttons' : ''].filter(Boolean).join(' or ')} outside them`] };
+  });
   rule('h4.headings', () => {
     const hs = all.filter((e) => /^H[1-6]$/.test(e.tagName) && shown(e));
     if (!hs.length) return { value: 3, evidence: ['no headings'] };
@@ -746,6 +784,35 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     for (const v of Array.from(document.querySelectorAll('video'))) if (!v.paused && (v.loop || v.duration > 5) && shown(v) && inFold(v.getBoundingClientRect())) moving.add(v);
     const list = [...moving].filter((el, _i, l) => !l.some((o) => o !== el && o.contains(el)));
     return { value: list.length, evidence: top(list).map(say) };
+  });
+  rule('h8.false-floor', () => {
+    // A first screen that ends in an empty band looks finished: visitors stop scrolling although the page goes on.
+    // Content is text, images, media, controls and large background images; fixed and sticky layers do not scroll and
+    // are left out. Measured at the top of the page.
+    const pageH = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
+    if (pageH < H * 1.5) return null;
+    const y0 = scrollY;
+    const floating = (el: Element) => { for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) { const p = css(e).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+    const boxes: { top: number; bottom: number; el: Element }[] = [];
+    for (const el of all) {
+      if (!shown(el)) continue;
+      const s = css(el);
+      const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n as Text).data.trim());
+      const media = el.matches('img, video, canvas, iframe, picture, svg, input, select, textarea, button');
+      const r = el.getBoundingClientRect();
+      const bg = s.backgroundImage !== 'none' && r.width * r.height > 40000;
+      if (!own && !media && !bg) continue;
+      if (el.matches('svg *') || (media && r.width * r.height < 400) || floating(el)) continue;
+      boxes.push({ top: r.top + y0, bottom: r.bottom + y0, el });
+    }
+    const lo = H * 0.92, hi = H * 1.12;
+    const crossing = boxes.filter((b) => b.bottom > lo && b.top < hi);
+    const below = boxes.some((b) => b.top >= hi);
+    if (!below) return null;
+    if (crossing.length) return { value: 0, evidence: [`${say(crossing[0].el)} reaches across the bottom of the first screen`] };
+    const above = boxes.filter((b) => b.bottom <= lo).sort((a, b) => b.bottom - a.bottom)[0];
+    const next = boxes.filter((b) => b.top >= hi).sort((a, b) => a.top - b.top)[0];
+    return { value: 1, evidence: [`nothing between ${Math.round(above?.bottom ?? 0)}px and ${Math.round(next.top)}px: the first screen (${H}px) ends in empty space and the page goes on to ${Math.round(pageH)}px`] };
   });
   rule('h8.overlays', () => {
     const fixed = all.filter((el) => shown(el) && isLayer(el) && inFold(el.getBoundingClientRect())).filter((el, _i, l) => !l.some((o) => o !== el && o.contains(el)));

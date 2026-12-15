@@ -66,6 +66,16 @@ export const LENSES: Lens[] = [
       { name: 'The site describes itself', says: 'machine-readable entry points for agents and search', rules: ['a.structured-data', 'a.llms-txt', 'a.robots-agents'] },
     ],
   },
+  {
+    id: 'behaviour', name: 'Where visitors get stuck', source: 'The signals behaviour analytics reports from recorded visits after launch (dead clicks, rage clicks, scroll depth, quick backs, script errors), read here from their causes in the page before anyone visits it. The grouping is ours',
+    principles: [
+      { name: 'Clicks that do nothing', says: 'what looks clickable is clickable, and every control does something', rules: ['h4.false-affordance', 'a.semantic-controls', 'h1.no-response', 'h7.pointer-only'] },
+      { name: 'Clicks repeated in frustration', says: 'controls react at once, show progress when slow, and are big enough to hit', rules: ['h1.response-time', 'h1.busy-state', 'h1.no-response', 'h5.target-size', 'p.blocking'] },
+      { name: 'Scrolling that stops too early', says: 'the first screen does not look like the end and is not crowded or covered', rules: ['h8.false-floor', 'h8.fold-elements', 'h8.overlays', 'h8.cta-competition'] },
+      { name: 'Visits that turn back at once', says: 'links say where they lead, and the page appears and holds still quickly', rules: ['h4.same-name', 'h6.link-purpose', 'h3.new-window', 'p.lcp', 'p.cls'] },
+      { name: 'Pages that break', says: 'scripts run without errors and text does not clip or overlap', rules: ['p.script-errors', 'l.text-clipped', 'l.text-overlap'] },
+    ],
+  },
 ];
 
 export interface LensResult { lens: Lens; principles: { name: string; says: string; score: number | null; coverage: number; rules: RuleResult[] }[] }

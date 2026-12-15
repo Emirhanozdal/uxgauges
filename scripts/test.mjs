@@ -341,6 +341,16 @@ try {
     check('i18n: the text is put back after the expansion test', () => assert.ok(!/xx/.test(JSON.stringify(tr['h4.button-styles'].evidence)) && !/Subscribex/.test(sh('l.contrast'))));
     check('forms and menus: label position, form length and choices are reported', () => { assert.equal(tr['h5.label-position'].value, 0, sh('h5.label-position')); assert.equal(tr['h5.form-length'].value, 2, sh('h5.form-length')); assert.equal(tr['h6.choices'].value, 3, sh('h6.choices')); });
   }
+  // Behaviour: dead clicks, controls that do nothing, false floors and script errors, against a clean twin of the page.
+  {
+    const bh = byId(await audit(base + 'behaviour.html', { settle: 300, mobile: false, pages: false }));
+    const ok = byId(await audit(base + 'behaviour-ok.html', { settle: 300, mobile: false, pages: false }));
+    const s = (r, id) => `${r[id].status} ${r[id].value} ${r[id].error ?? ''} | ${r[id].evidence.join(' | ')}`;
+    check('behaviour: text styled like the links and a box styled like the buttons are found; a heading in the link colour is not', () => { assert.equal(bh['h4.false-affordance'].value, 2, s(bh, 'h4.false-affordance')); assert.ok(/#fakelink/.test(s(bh, 'h4.false-affordance')) && /#fakebtn/.test(s(bh, 'h4.false-affordance')) && !/#brandheading/.test(s(bh, 'h4.false-affordance'))); assert.equal(ok['h4.false-affordance'].value, 0, s(ok, 'h4.false-affordance')); });
+    check('behaviour: a button that changes nothing is found, a toggle that opens its panel is not', () => { assert.ok(/#deadbtn/.test(s(bh, 'h1.no-response')) && !/#toggle/.test(bh['h1.no-response'].evidence.join(' ')), s(bh, 'h1.no-response')); assert.equal(ok['h1.no-response'].value, 0, s(ok, 'h1.no-response')); });
+    check('behaviour: a first screen ending in an empty band is a false floor, one with a block across its bottom is not', () => { assert.equal(bh['h8.false-floor'].value, 1, s(bh, 'h8.false-floor')); assert.equal(ok['h8.false-floor'].value, 0, s(ok, 'h8.false-floor')); });
+    check('behaviour: an uncaught script error is counted, with its message', () => { assert.equal(bh['p.script-errors'].value, 1, s(bh, 'p.script-errors')); assert.ok(/notDefinedAnywhere/.test(s(bh, 'p.script-errors'))); assert.equal(ok['p.script-errors'].value, 0, s(ok, 'p.script-errors')); });
+  }
   // Regressions from the code review: CSP, reCAPTCHA, decorative layers, ×, checkboxes, % radii, prose, input buttons, transitions.
   const rv = await audit(base + 'review.html', { settle: 300 });
   const r = byId(rv);

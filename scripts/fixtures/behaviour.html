@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behaviour fixture · Tests</title>
+  <style>
+    body { margin: 0; font: 18px/1.5 system-ui, sans-serif; color: #222; }
+    a { color: #0645ad; text-decoration: underline; }
+    .look { color: #0645ad; text-decoration: underline; }
+    h2.brand { color: #0645ad; }
+    .btn { display: inline-block; background: #0a7d32; color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; cursor: pointer; }
+    div.btn { cursor: default; }
+    .hero { height: 100vh; box-sizing: border-box; padding: 40px; }
+    .next { padding: 260px 40px 40px; min-height: 900px; }
+    .panel[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>Behaviour fixture</h1>
+    <p>Read <a href="/a">the first guide</a>, <a href="/b">the second guide</a> and <a href="/c">the third guide</a>. The term <span class="look" id="fakelink">signifier</span> is explained below.</p>
+    <h2 class="brand" id="brandheading">A heading in the link colour</h2>
+    <p>
+      <button class="btn" id="toggle" aria-expanded="false" aria-controls="panel">Show the panel</button>
+      <button class="btn" id="deadbtn">Show details</button>
+      <div class="btn" id="fakebtn">Get started</div>
+    </p>
+    <div class="panel" id="panel" hidden>The panel.</div>
+  </section>
+  <section class="next">
+    <h2>More below the first screen</h2>
+    <p>The page goes on after an empty band at the bottom of the first screen.</p>
+  </section>
+  <script>
+    document.getElementById('toggle').addEventListener('click', (e) => {
+      const p = document.getElementById('panel'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden));
+    });
+  </script>
+  <script>notDefinedAnywhere();</script>
+</body>
+</html>

@@ -74,7 +74,8 @@ async function unlessReplaced(g: Guarded, fn: () => Promise<void>): Promise<void
 }
 
 /** Open the page in a throwaway context, guarded from the first request and cut off from the network once loaded. */
-async function guarded(browser: Browser, url: string, settle: number, sink: string[], hold = 0): Promise<Guarded> {
+/** fresh: load from the network instead of the run's cache, for a second opinion on what a cached copy found. */
+async function guarded(browser: Browser, url: string, settle: number, sink: string[], hold = 0, fresh = false): Promise<Guarded> {
   const context = await newContext(browser);
   const blocked: string[] = [];
   const tried: Guarded['tried'] = [];
@@ -99,7 +100,7 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
     page.on('request', (req) => {
       if (req.isInterceptResolutionHandled()) return;
       const writes = !/^(GET|HEAD|OPTIONS)$/.test(req.method());
-      const hit = !armed && req.method() === 'GET' ? cache.get(req.url()) : undefined;
+      const hit = !armed && !fresh && req.method() === 'GET' ? cache.get(req.url()) : undefined;
       if (hit) { void req.respond({ status: hit.status, headers: hit.headers, body: hit.body }).catch(() => {}); return; }
       if (armed || writes) {
         const line = `${req.method()} ${req.url().slice(0, 120)}`;
@@ -113,7 +114,7 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
       }
       void req.continue().catch(() => {});
     });
-    if (!cache.size) await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
+    if (!cache.size || fresh) await page.goto(url, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => { if (!/timeout/i.test(String(e))) throw e; });
     else {
       // A copy served from the run's cache waits for the load event or for the network to go quiet, whichever comes
       // first, at most 15 s: on pages whose load event never fires (a request that hangs), waiting for it alone cost
@@ -251,12 +252,12 @@ const pickToggles = () => {
 };
 
 // ── clicks: how fast does the page react to a control
-async function responses(browser: Browser, url: string, settle: number, sink: string[]): Promise<Raw | null> {
+async function responses(browser: Browser, url: string, settle: number, sink: string[]): Promise<Record<string, Raw | null>> {
   const g0 = await guarded(browser, url, settle, sink);
   let count = 0;
   try { await g0.page.evaluate(HELPERS); count = (await g0.page.evaluate(`(${pickToggles.toString()})().length`)) as number; } finally { await g0.close(); }
-  if (!count) return null;
-  const results: { say: string; ms: number | null; away: boolean }[] = [];
+  if (!count) return { 'h1.response-time': null, 'h1.no-response': null };
+  const results: { say: string; n: number; ms: number | null; away: boolean; dead?: boolean; fetched?: boolean; covered?: boolean; unsure?: boolean }[] = [];
   await pool(count, 1, async (n) => {
     const g = await guarded(browser, url, Math.min(settle, 800), sink);
     try { await unlessReplaced(g, async () => {
@@ -276,22 +277,104 @@ async function responses(browser: Browser, url: string, settle: number, sink: st
         obs.observe(el.parentElement || el, opts);
         if (ctl) obs.observe(ctl, opts);
         new MutationObserver(mark).observe(document.body, { childList: true });
+        // Anything at all, anywhere: a control after which nothing changes is where visitors click again and again.
+        window.__lbxAny = '';
+        const any = (why) => { if (window.__lbxT0 && !window.__lbxAny) window.__lbxAny = why; };
+        new MutationObserver(() => any('dom')).observe(document.documentElement, { attributes: true, childList: true, subtree: true, characterData: true });
+        addEventListener('scroll', () => any('scroll'), { capture: true });
+        addEventListener('hashchange', () => any('hash'));
+        addEventListener('popstate', () => any('history'));
+        for (const m of Array.from(document.querySelectorAll('audio, video'))) { m.addEventListener('play', () => any('media')); m.addEventListener('pause', () => any('media')); }
+        window.__lbxState = () => Array.from(document.querySelectorAll('input, select, textarea')).map((f) => f.type === 'checkbox' || f.type === 'radio' ? String(f.checked) : f.value).join('|') + '|' + location.href;
+        window.__lbxBefore = '';
         return x.say(el);
       })(${n})`)) as string;
       if (!found) return;
       const el = await g.page.$('[data-lbx-click]');
+      // Code the page asked for at any point after the cut (a script loaded on demand) is missing, so the page may not be
+      // fully set up; data asked for from here on cannot arrive either. Either way the control is not judged.
+      const asked = () => g.tried.some((t) => /^script$/i.test(t.type)) || g.tried.slice(triedBefore).some((t) => /^(fetch|xhr|document|other)$/i.test(t.type));
+      const triedBefore = g.tried.length;
+      // The screen before, with the pointer already over the control, so a hover style is not taken for a response.
+      await el?.hover().catch(() => {});
+      await sleep(350);
+      // After scrolling it into view, is the control what a click at its centre reaches? A sticky bar or a dialog over
+      // it takes the click instead: the control is not judged.
+      const reach = await g.page.evaluate(() => { const c = document.querySelector('[data-lbx-click]'); if (!c) return false; const r = c.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && (hit === c || c.contains(hit)); }).catch(() => false);
+      if (!reach) { results.push({ say: found, n, ms: null, away: false, covered: true }); return; }
+      const shotBefore = await g.page.screenshot({ type: 'png' }).catch(() => null);
+      await g.page.evaluate(() => { const w = window as unknown as { __lbxBefore: string; __lbxState: () => string }; w.__lbxBefore = w.__lbxState(); });
       await el?.click().catch(() => {});
       // Wait until the change is seen (and a little after), at most 1.5 s.
       for (let w = 0; w < 30; w++) { await sleep(50); if (g.left() || (await g.page.evaluate(() => (window as unknown as { __lbxT1: number }).__lbxT1 > 0).catch(() => true))) break; }
-      if (g.left()) { results.push({ say: found, ms: null, away: true }); return; }
+      if (g.left()) { results.push({ say: found, n, ms: null, away: true }); return; }
       const t = await g.page.evaluate(() => { const w = window as unknown as { __lbxT0: number; __lbxT1: number }; return w.__lbxT0 && w.__lbxT1 ? w.__lbxT1 - w.__lbxT0 : null; });
-      results.push({ say: found, ms: t === null ? null : Math.round(t), away: false });
+      let dead = false, fetched = false;
+      if (t === null) {
+        // Nothing changed around the control: did anything change at all? The network is cut off while probing, so a
+        // control that asked for something is not judged; the screen is compared as a last check (canvas, CSS-only state).
+        const w = (await g.page.evaluate(() => { const v = window as unknown as { __lbxAny: string; __lbxBefore: string; __lbxState: () => string }; return { any: v.__lbxAny, same: v.__lbxBefore === v.__lbxState() }; }).catch(() => ({ any: 'gone', same: false })));
+        fetched = asked();
+        // The click focused the control; take the focus away again so a focus style is not taken for a response.
+        if (!w.any && w.same && !fetched) { await g.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {}); await sleep(150); }
+        const shotAfter = !w.any && w.same && !fetched ? await g.page.screenshot({ type: 'png' }).catch(() => null) : null;
+        dead = !!shotBefore && !!shotAfter && Buffer.compare(Buffer.from(shotBefore), Buffer.from(shotAfter)) === 0;
+        if (dead) {
+          // As a visitor would: wait a moment and click again. A page whose scripts were still setting up answers now;
+          // only a control that still changes nothing is dead. The browser is shown as online again first: pages that
+          // see it offline often switch their controls off. Every request is still caught and blocked by the guard.
+          await g.page.setOfflineMode(false).catch(() => {});
+          await sleep(2000);
+          await el?.hover().catch(() => {});
+          await sleep(350);
+          const before2 = await g.page.screenshot({ type: 'png' }).catch(() => null);
+          await g.page.evaluate(() => { const v = window as unknown as { __lbxT0: number; __lbxAny: string; __lbxBefore: string; __lbxState: () => string }; v.__lbxAny = ''; v.__lbxBefore = v.__lbxState(); v.__lbxT0 = performance.now(); }).catch(() => {});
+          await el?.click().catch(() => {});
+          await sleep(1500);
+          const w2 = (await g.page.evaluate(() => { const v = window as unknown as { __lbxAny: string; __lbxBefore: string; __lbxState: () => string }; return { any: v.__lbxAny, same: v.__lbxBefore === v.__lbxState() }; }).catch(() => ({ any: 'gone', same: false })));
+          if (g.left() || w2.any || !w2.same || asked()) dead = false;
+          else {
+            await g.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {}); await sleep(150);
+            const after2 = await g.page.screenshot({ type: 'png' }).catch(() => null);
+            dead = !!before2 && !!after2 && Buffer.compare(Buffer.from(before2), Buffer.from(after2)) === 0;
+          }
+          fetched = fetched || asked();
+          await g.page.setOfflineMode(true).catch(() => {});
+        }
+      }
+      results.push({ say: found, n, ms: t === null ? null : Math.round(t), away: false, dead, fetched });
     }); } finally { await g.close(); }
   });
-  const judged = results.filter((r) => !r.away);
-  if (!judged.length) return null;
+  // A control found dead in a copy served from the run's cache is tried once more in a copy loaded from the network:
+  // replayed responses can leave a page's scripts half set up. Only a control dead in both counts.
+  for (const r of results.filter((x) => x.dead)) {
+    const g = await guarded(browser, url, Math.max(settle, 1500), sink, 0, true);
+    try {
+      await g.page.evaluate(HELPERS);
+      const ok = (await g.page.evaluate(`((n) => { const el = (${pickToggles.toString()})()[n]; if (!el || window.__lbx.say(el) !== ${JSON.stringify(r.say)}) return false; el.setAttribute('data-lbx-click', '1');
+        window.__lbxAny = ''; new MutationObserver(() => { window.__lbxAny = window.__lbxAny || 'dom'; }).observe(document.documentElement, { attributes: true, childList: true, subtree: true, characterData: true });
+        addEventListener('scroll', () => { window.__lbxAny = window.__lbxAny || 'scroll'; }, { capture: true }); return true; })(${r.n})`)) as boolean;
+      if (!ok) { r.dead = false; r.unsure = true; continue; }
+      const el = await g.page.$('[data-lbx-click]');
+      await el?.hover().catch(() => {}); await sleep(350);
+      await g.page.evaluate(() => { (window as unknown as { __lbxAny: string }).__lbxAny = ''; }).catch(() => {});
+      const shot = await g.page.screenshot({ type: 'png' }).catch(() => null);
+      await el?.click().catch(() => {}); await sleep(1500);
+      const any = await g.page.evaluate(() => (window as unknown as { __lbxAny: string }).__lbxAny).catch(() => 'gone');
+      if (g.left() || any || g.tried.length) r.dead = false;
+      else { await g.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {}); await sleep(150); const after = await g.page.screenshot({ type: 'png' }).catch(() => null); r.dead = !!shot && !!after && Buffer.compare(Buffer.from(shot), Buffer.from(after)) === 0; }
+    } catch { r.dead = false; r.unsure = true; } finally { await g.close(); }
+  }
+  const judged = results.filter((r) => !r.away && !r.covered);
+  if (!judged.length) return { 'h1.response-time': null, 'h1.no-response': null };
   const fast = judged.filter((r) => r.ms !== null && r.ms <= 100);
-  return { value: fast.length / judged.length, n: judged.length, evidence: results.map((r) => `${r.say}: ${r.away ? 'tries to open another page (not timed)' : r.ms === null ? 'no change around it within 1.5 s' : `the page changed after ${r.ms} ms`}`) };
+  const said = (r: (typeof results)[number]) => `${r.say}: ${r.covered ? 'covered by another element where it would be clicked (not judged)' : r.away ? 'tries to open another page (not timed)' : r.ms !== null ? `the page changed after ${r.ms} ms` : r.dead ? 'nothing on the page changed within 1.5 s, nor after a second click 2 s later' : r.fetched ? 'no change within 1.5 s; the page asked the network for code or data, which is cut off while probing (not judged)' : 'no change around it within 1.5 s; something else on the page changed'}`;
+  const deadOnes = judged.filter((r) => r.dead);
+  const askable = judged.filter((r) => !r.fetched || r.ms !== null);
+  return {
+    'h1.response-time': { value: fast.length / judged.length, n: judged.length, evidence: results.map(said) },
+    'h1.no-response': askable.length ? { value: deadOnes.length / askable.length, n: askable.length, evidence: deadOnes.length ? deadOnes.map(said) : [`all ${askable.length} clicked controls changed something on the page`] } : null,
+  };
 }
 
 /** Controls likely to fetch more content when clicked: "load more" first, then tabs, toggles and other buttons. */
@@ -573,7 +656,7 @@ export async function runProbes(browser: Browser, url: string, settle: number): 
   await first.catch(() => {});
   await Promise.all([
     take(['h7.tab-order', 'h1.focus-visible'], async () => { const g = await first; try { return await keyboard(g.page); } finally { await g.close(); } }),
-    take(['h1.response-time'], async () => ({ 'h1.response-time': await responses(browser, url, settle, blocked) })),
+    take(['h1.response-time', 'h1.no-response'], () => responses(browser, url, settle, blocked)),
     take(['h1.busy-state'], async () => ({ 'h1.busy-state': await busy(browser, url, settle, blocked) })),
     take(['h3.escape', 'h3.focus-return'], () => escape(browser, url, settle, blocked)),
     take(['h9.error-shown', 'h9.error-placed', 'h9.error-kept'], async () => { const f = await forms(browser, url, settle, blocked); errorTexts = f.texts; return f.values; }),

@@ -28,7 +28,7 @@ export interface Visual {
   /** Rules whose marks are areas of the page rather than elements. */
   areas?: string[];
   controls: { say: string; box: number[] }[];
-  /** Spectral residual saliency (Hou and Zhang 2007) of the picture times a top-left position prior: `w` by `h` cells, 0 to 1, row by row. An estimate of where the eye goes first, not a measurement (docs/attention.md). */
+  /** Where people are expected to look, from a model fitted to eye tracking on web pages (FiWI): `w` by `h` cells, 0 to 1, row by row. An estimate of where the eye goes first, not a measurement (docs/attention.md). */
   attention: { w: number; h: number; v: number[] };
 }
 export interface Report {

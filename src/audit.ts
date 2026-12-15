@@ -10,7 +10,8 @@ import { siteFiles } from './robots';
 export { robotsDisallows } from './robots';
 import { buildReport, type Report, type Visual } from './report';
 import { runProbes } from './probes';
-import { analyzePng, attentionPng, backgroundLuminance } from './pixels-node';
+import { analyzePng, backgroundLuminance } from './pixels-node';
+import { attentionMap } from './attention';
 import { PIXEL_RULES, pixelValues } from './pixel-values';
 import { judge, type JudgeOptions } from './judge';
 import { crossPages, NAV_SIGNATURE, type NavSignature } from './pages';
@@ -90,23 +91,6 @@ const VIEWPORTS = {
 };
 const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-/**
- * Spectral residual saliency times a position prior: on web pages the eye starts at the top left (Buscher, Cutrell and
- * Morris 2009). On the 148 pages of FiWI (Shen and Zhao 2014) the product, with these values fixed beforehand, predicts
- * fixations better than either part (docs/attention.md). Below the first screen, where FiWI has no data, the prior
- * keeps its value at the fold and halves with each further screen.
- */
-export function withPrior(a: { w: number; h: number; v: number[] }, width: number, screen: number): { w: number; h: number; v: number[] } {
-  const cell = width / a.w;
-  const prior = (x: number, y: number) => {
-    const px = (x - 0.25) / 0.35, fy = Math.min(y, 1), py = (fy - 0.2) / 0.35;
-    return Math.exp(-(px * px + py * py) / 2) * (y > 1 ? 0.5 ** (y - 1) : 1);
-  };
-  const v = a.v.map((s, i) => s * prior(((i % a.w) + 0.5) / a.w, ((Math.floor(i / a.w) + 0.5) * cell) / screen));
-  const max = Math.max(...v);
-  return { ...a, v: v.map((x) => Math.round((max > 0 ? x / max : 0) * 1000) / 1000) };
-}
-
 const SHOT_SCREENS = 5;
 /** The whole page as a picture (up to five screens), the boxes behind each rule's evidence and the controls, and an attention estimate. */
 async function capture(page: Page): Promise<Visual> {
@@ -120,7 +104,7 @@ async function capture(page: Page): Promise<Visual> {
   const clip = { x: 0, y: 0, width: vp.width, height };
   const png = await page.screenshot({ type: 'png', clip, captureBeyondViewport: true });
   const jpeg = await page.screenshot({ type: 'jpeg', quality: 70, clip, captureBeyondViewport: true, encoding: 'base64' });
-  return { image: `data:image/jpeg;base64,${jpeg}`, width: vp.width, height, pageHeight: b.height, marks: b.marks, controls: b.controls, attention: withPrior(attentionPng(png, vp.width), vp.width, vp.height) };
+  return { image: `data:image/jpeg;base64,${jpeg}`, width: vp.width, height, pageHeight: b.height, marks: b.marks, controls: b.controls, attention: attentionMap(png, vp.width, vp.height) };
 }
 
 async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile', settle: number, pixels = true, visual = false): Promise<{ m: Measurement; shot: Uint8Array | null; nav: NavSignature | null; zoom: Measurement | null; visual: Visual | null }> {

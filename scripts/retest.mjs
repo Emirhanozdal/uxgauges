@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { krippendorffAlpha, spearman, bootstrap } from './stats.mjs';
 
-const DIR = 'validation/retest';
+// RETEST_DIR measures a second set of runs beside the first, for example a later 24-hour pair.
+const DIR = process.env.RETEST_DIR ?? 'validation/retest';
 const LIMIT_MS = 180_000; // a measurement that takes longer is skipped and logged
 // Judged rules are 'skipped' without --judge and 'info' rules are reported, never scored: both are left out of the
 // status comparison (their status cannot change), though info rules still count in the measured values.

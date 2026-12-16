@@ -131,6 +131,15 @@ The cognitive lens gathers the rules on plain wording, clutter, distraction, mem
 the conditions under which a tired, hurried or distracted visitor still gets through, not only a visitor with a
 cognitive disability.
 
+## Agent experience
+
+Browser agents read a page through its accessibility tree and act on what it names. The report scores the two things
+that break them without breaking the page for anyone who can see it: controls with no accessible name, and clickable
+elements that are not controls (a `div` with a click handler). It reports the page's schema.org types, the site's
+`/llms.txt` and which AI agent tokens its `robots.txt` blocks. `--lens agents` reads the whole report as an agent would
+meet the page: can it read the page, act on it, see what happened, get past what stands in the way, and find the site's
+own description. What is measured, the research behind it and what is not measured: `docs/agent-experience.md`.
+
 ## What a report contains
 
 For each heuristic:

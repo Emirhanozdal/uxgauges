@@ -656,7 +656,7 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
       const h = hint(f);
       // Word starts only: Turkish and German add suffixes ("tarihi", "Geburtsdatum").
       const start = '(?:^|[^\\p{L}])';
-      const want = new RegExp(`${start}(quantity|qty|amount|age\\b|count\\b|number of|how many|adet|miktar|tutar|yaş|kaç|anzahl|menge|cantidad|quantité)`, 'u').test(h) && !/phone|telefon|card|kart|iban|account|hesap|\bid\b|\bno\b/.test(h) ? 'number'
+      const want = new RegExp(`year|jahr|${start}(yıl|año|année)`, 'u').test(h) ? 'number' : new RegExp(`${start}(quantity|qty|amount|age\\b|count\\b|number of|how many|adet|miktar|tutar|yaş|kaç|anzahl|menge|cantidad|quantité)`, 'u').test(h) && !/phone|telefon|card|kart|iban|account|hesap|\bid\b|\bno\b/.test(h) ? 'number'
         : new RegExp(`${start}(date|birth|dob\\b|tarih|doğum|datum|geburt|fecha|naissance)|datum`, 'u').test(h) ? 'date' : null;
       if (!want || !/^(text|search|number|date|datetime-local|month|week|tel)$/.test(f.type)) continue;
       cand.push({ f, want });
@@ -692,7 +692,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
 
   // ── H6
   rule('h6.unlabelled-fields', () => {
-    const cand = fields.filter((f) => !(f instanceof HTMLInputElement && f.type === 'search') && !f.closest('[role=search], form[role=search]') && !/search|\bara\b|arama|suche|recherche|buscar/i.test(`${f.getAttribute('placeholder') ?? ''} ${f.getAttribute('name') ?? ''} ${f.getAttribute('aria-label') ?? ''}`) && shown(f));
+    const cand = fields.filter((f) => !(f instanceof HTMLInputElement && f.type === 'search') && !f.closest('[role=search], form[role=search]') && !/search|\bara\b|arama|suche|recherche|buscar|filter|filtre|filtrar/i.test(`${f.getAttribute('placeholder') ?? ''} ${f.getAttribute('name') ?? ''} ${f.getAttribute('aria-label') ?? ''}`) && shown(f)
+      // A field in a table cell is labelled on screen by its column header.
+      && !(f.closest('td, [role=gridcell], [role=cell]') && f.closest('table, [role=grid], [role=table]')?.querySelector('th, [role=columnheader]')));
     if (!cand.length) return null;
     const bad = cand.filter((f) => {
       const visibleLabel = Array.from(f.labels ?? []).some((l) => shown(l) && clean(l.textContent ?? '') && !l.contains(f) ? true : shown(l) && clean((l.textContent ?? '').replace((f as HTMLInputElement).value ?? '', '')).length > 0);
@@ -710,6 +712,8 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const known = /close|kapat|dismiss|search|\bara\b|arama|menu|menü|hamburger|navigation|cart|sepet|basket|bag|home|ana ?sayfa|facebook|twitter|\bx\b|instagram|linkedin|youtube|github|tiktok|whatsapp|telegram|pinterest|discord|mastodon|threads|bluesky|play|pause|next|prev|previous|ileri|geri|arrow|chevron|share|paylaş|user|account|hesap|profile|login|sign in|giriş|logo|slide|\bdots?\b|scroll|back to top|language|\bdil\b|theme|\btema\b|dark mode|light mode|favorite|wishlist|favori|\blike\b|beğen|\bsave\b|bookmark|kaydet|\bmail\b|email|phone|\bcall\b|apple|google|android|app store|play store/i;
     const iconOnly = controls.filter((el) => {
       if (/[\p{L}\p{N}]/u.test((el as HTMLElement).innerText ?? '')) return false;
+      // A checkbox, switch or radio drawn as a button says what it is by its state and its label, not by an icon.
+      if (el.matches('[role=checkbox], [role=switch], [role=radio]') || Array.from((el as HTMLButtonElement).labels ?? []).some((l) => shown(l) && clean(l.textContent ?? ''))) return false;
       const icon = el.querySelector('svg, img, i, [class*=icon], [class*=Icon]') ?? (css(el).backgroundImage !== 'none' ? el : null);
       if (!icon) return false;
       const r = icon.getBoundingClientRect();
@@ -724,15 +728,19 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   rule('h6.nav-visible', () => {
     const topLinks = links.filter((a) => { const r = a.getBoundingClientRect(); return r.top < 200 && r.bottom > 0 && clean(a.innerText).length > 1; });
     if (topLinks.length >= 3) return { value: 1, evidence: [`${topLinks.length} links visible at the top: ${topLinks.slice(0, 5).map((a) => clean(a.innerText).slice(0, 20)).join(', ')}`] };
+    // An app's navigation often sits in a sidebar down the side rather than along the top.
+    const side = Array.from(document.querySelectorAll('nav, aside, [role=navigation], [data-sidebar]')).find((n) => shown(n) && Array.from(n.querySelectorAll('a[href], button, [role=menuitem]')).filter((a) => shown(a) && clean((a as HTMLElement).innerText ?? '').length > 1).length >= 3);
+    if (side) return { value: 1, evidence: [`navigation visible in ${say(side)}`] };
     // A select's trigger (role combobox, a listbox popup) also carries aria-expanded and aria-controls: it picks a value, it does not hide navigation.
-    const toggle = all.find((el) => el.matches('button, a, [role=button]') && !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && el.getBoundingClientRect().top < 200 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
+    const toggle = all.find((el) => el.matches('button, a, [role=button]') && !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && el.getBoundingClientRect().top < 200 && clean((el as HTMLElement).innerText ?? '').length <= 12 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
     if (toggle) return { value: 0, evidence: [`navigation is behind ${say(toggle)} at ${W}px wide`] };
     return null;
   });
   rule('h6.label-in-name', () => { const r = axeShare('label-content-name-mismatch'); return r && { ...r, evidence: r.evidence.map((e) => /more axe could not decide/.test(e) ? e : `${e.replace(/:.*$/, '')}: its accessible name does not contain its visible text. Start the aria-label with the words shown on it, or drop the aria-label`) }; });
   rule('h6.link-purpose', () => {
     const named = links.filter((a) => linkName(a));
-    const bad = named.filter((a) => GENERIC.test(linkName(a)) && !a.getAttribute('aria-describedby'));
+    // In a navigation landmark a link's text names the page it goes to ("Details" in a sidebar), so it is not generic.
+    const bad = named.filter((a) => GENERIC.test(linkName(a)) && !a.getAttribute('aria-describedby') && !a.closest('nav, [role=navigation], [data-sidebar]'));
     // On a page with few links a share is noisy, but one "click here" is still one.
     if (named.length < 5 && !bad.length) return null;
     return { value: bad.length / named.length, n: named.length, evidence: top(bad).map(say) };
@@ -741,7 +749,12 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const depth = location.pathname.split('/').filter((s) => s && !/^[a-z]{2}([-_][a-z]{2})?$/i.test(s)).length;
     if (depth < 2) return null;
     const crumb = all.find((el) => shown(el) && (el.matches('[aria-label*=breadcrumb i], [class*=breadcrumb i], [id*=breadcrumb i], [itemtype*=BreadcrumbList], [aria-label*="içerik yolu" i]')));
-    return { value: crumb ? 1 : 0, evidence: [crumb ? say(crumb) : `no breadcrumbs on a page ${depth} levels deep (${location.pathname})`] };
+    if (crumb) return { value: 1, evidence: [say(crumb)] };
+    // Breadcrumbs answer "where am I"; so does navigation on screen that marks the current page or tab, which is how
+    // apps with a sidebar or tabs show it. Deep URLs alone do not make a deep hierarchy.
+    const here = all.find((el) => shown(el) && el.matches('[aria-current=page], [aria-current=location], [aria-current=true], [role=tab][aria-selected=true]'));
+    if (here) return { value: 1, evidence: [`no breadcrumbs, but the current page is marked in the navigation: ${say(here)}`] };
+    return { value: 0, evidence: [`no breadcrumbs on a page ${depth} levels deep (${location.pathname}), and no navigation marks the current page`] };
   });
 
   // ── H7
@@ -1271,8 +1284,10 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const lab = el.getAttribute('aria-label'); if (lab && clean(lab)) return clean(lab);
     const role = el.getAttribute('role') ?? '';
     const field = el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(submit|button|reset|image)$/.test(el.type)) || NO_NAME_FROM_CONTENT.test(role) || (el as HTMLElement).isContentEditable;
+    // Every labelable element takes its name from its labels: a button (Radix renders checkboxes, switches and select
+    // triggers as buttons, named by <label for>) as much as an input.
+    const ls = Array.from((el as HTMLButtonElement).labels ?? []).map((l) => clean(l.textContent ?? '')).join(' ').trim(); if (ls) return ls;
     if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
-      const ls = Array.from(el.labels ?? []).map((l) => clean(l.textContent ?? '')).join(' ').trim(); if (ls) return ls;
       if (el instanceof HTMLInputElement) {
         if (/^(submit|button|reset)$/.test(el.type)) return clean(el.value) || (el.type === 'submit' ? 'Submit' : el.type === 'reset' ? 'Reset' : clean(el.title));
         if (el.type === 'image') return clean(el.alt || el.value || el.title);
@@ -1429,7 +1444,10 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     let raw: Raw | null = null;
     if (all0.length >= 3 && visible() < 2) {
       // A select's trigger (a language or country picker) also carries aria-expanded: clicking it would not show the menu.
-      const toggle = Array.from(document.querySelectorAll<HTMLElement>('button, [role=button], a[href^="#"], summary')).find((el) => !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && (el.getBoundingClientRect().top < 200 || !!el.closest('header, nav, [role=banner], [role=navigation]')) && (/menu|menü|navigation|☰|hamburger|nav/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''} ${el.id}`) || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-controls')));
+      // An account or workspace dropdown is expandable too: the control that says it opens the menu or sidebar comes first.
+      const says = (el: HTMLElement) => /menu|menü|navigation|☰|hamburger|nav|sidebar|drawer/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''} ${el.id}`);
+      const toggles = Array.from(document.querySelectorAll<HTMLElement>('button, [role=button], a[href^="#"], summary')).filter((el) => !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && (el.getBoundingClientRect().top < 200 || !!el.closest('header, nav, [role=banner], [role=navigation]')) && (says(el) || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-controls')));
+      const toggle = toggles.find(says) ?? toggles.find((el) => el.getAttribute('aria-haspopup') !== 'menu') ?? toggles[0];
       if (!toggle) raw = { value: 0, evidence: [`${all0.length} navigation links are hidden at ${W}px wide and no menu button was found`] };
       else {
         toggle.click();

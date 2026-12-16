@@ -724,7 +724,8 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
   rule('h6.nav-visible', () => {
     const topLinks = links.filter((a) => { const r = a.getBoundingClientRect(); return r.top < 200 && r.bottom > 0 && clean(a.innerText).length > 1; });
     if (topLinks.length >= 3) return { value: 1, evidence: [`${topLinks.length} links visible at the top: ${topLinks.slice(0, 5).map((a) => clean(a.innerText).slice(0, 20)).join(', ')}`] };
-    const toggle = all.find((el) => el.matches('button, a, [role=button]') && shown(el) && el.getBoundingClientRect().top < 200 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
+    // A select's trigger (role combobox, a listbox popup) also carries aria-expanded and aria-controls: it picks a value, it does not hide navigation.
+    const toggle = all.find((el) => el.matches('button, a, [role=button]') && !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && el.getBoundingClientRect().top < 200 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
     if (toggle) return { value: 0, evidence: [`navigation is behind ${say(toggle)} at ${W}px wide`] };
     return null;
   });
@@ -1427,7 +1428,8 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     const visible = () => navLinks().filter((a) => { const r = a.getBoundingClientRect(); return r.width >= 2 && r.height >= 2 && (typeof a.checkVisibility !== 'function' || a.checkVisibility({ opacityProperty: true, visibilityProperty: true })); }).length;
     let raw: Raw | null = null;
     if (all0.length >= 3 && visible() < 2) {
-      const toggle = Array.from(document.querySelectorAll<HTMLElement>('button, [role=button], a[href^="#"], summary')).find((el) => shown(el) && (el.getBoundingClientRect().top < 200 || !!el.closest('header, nav, [role=banner], [role=navigation]')) && (/menu|menü|navigation|☰|hamburger|nav/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''} ${el.id}`) || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-controls')));
+      // A select's trigger (a language or country picker) also carries aria-expanded: clicking it would not show the menu.
+      const toggle = Array.from(document.querySelectorAll<HTMLElement>('button, [role=button], a[href^="#"], summary')).find((el) => !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && (el.getBoundingClientRect().top < 200 || !!el.closest('header, nav, [role=banner], [role=navigation]')) && (/menu|menü|navigation|☰|hamburger|nav/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''} ${el.id}`) || el.hasAttribute('aria-expanded') || el.hasAttribute('aria-controls')));
       if (!toggle) raw = { value: 0, evidence: [`${all0.length} navigation links are hidden at ${W}px wide and no menu button was found`] };
       else {
         toggle.click();

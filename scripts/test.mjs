@@ -492,6 +492,20 @@ try {
     app.close();
     rmSync(dir, { recursive: true, force: true });
   }
+  {
+    // h6.menu-opens on a phone: a language picker (a select trigger with aria-expanded) comes before the menu button;
+    // the rule must click the menu button, not the picker, and find the hidden links shown
+    const site = createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      res.end(`<!doctype html><html lang="en"><head><title>Shop</title><meta name="viewport" content="width=device-width"></head><body><header><button role="combobox" aria-expanded="false" aria-controls="langs">English</button> <button id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" style="display:none"><a href="/a">Shoes</a> <a href="/b">Bags</a> <a href="/c">Coats</a></nav></header><main><h1>Shop</h1><p>New in this week.</p></main>
+<script>const m = document.getElementById('menu'), n = document.getElementById('nav'); m.onclick = () => { const open = n.style.display === 'none'; n.style.display = open ? 'block' : 'none'; m.setAttribute('aria-expanded', String(open)); };</script></body></html>`);
+    });
+    await new Promise((r) => site.listen(0, '127.0.0.1', r));
+    const rep = await audit(`http://127.0.0.1:${site.address().port}/`, { settle: 200, mobile: true, probes: false, pages: false, pixels: false });
+    const menu = rep.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h6.menu-opens');
+    check('h6.menu-opens: a language picker before the menu button is not clicked as the menu', () => assert.equal(menu?.status, 'pass', JSON.stringify(menu?.evidence)));
+    site.close();
+  }
   check('H9 is measured on a page with a form', () => assert.notEqual(bad.heuristics.find((h) => h.id === 'H9').score, null));
 } finally { for (const r of hung) r.destroy(); server.closeAllConnections?.(); server.close(); }
 check('plugin: its skill is the published one, and its hook passes the exit code through', () => {

@@ -1,0 +1,2581 @@
+{
+ "pages": 53,
+ "rules": {
+  "h1.page-title@desktop": {
+   "heuristic": "H1",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "h1.current-location@desktop": {
+   "heuristic": "H1",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 11,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 11,
+   "changes": []
+  },
+  "h1.focus-visible@desktop": {
+   "heuristic": "H1",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 0.9941929387509661,
+   "spearman": 1,
+   "identicalValues": 52,
+   "changes": []
+  },
+  "h1.response-time@desktop": {
+   "heuristic": "H1",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9458907605921388,
+   "numericPages": 38,
+   "icc21": 0.9414663731714885,
+   "spearman": 0.9550883617159024,
+   "identicalValues": 33,
+   "changes": [
+    {
+     "url": "https://www.dropbox.com/register",
+     "type": "form",
+     "a": "pass",
+     "b": "fail",
+     "va": 1,
+     "vb": 0.6,
+     "ea": [
+      "button.dwg-nav-item-button.dwg-nav-item-button--nav-redesign \"Select a language\": the page changed after 2 ms",
+      "button.dwg-sso-button.dwg-sso-button-v2 \"Continue with Apple\": the page changed after 3 ms"
+     ],
+     "eb": [
+      "button.dwg-nav-item-button.dwg-nav-item-button--nav-redesign \"Select a language\": the page changed after 3 ms",
+      "button.dwg-sso-button.dwg-sso-button-v2 \"Continue with Apple\": no change around it within 1.5 s"
+     ]
+    },
+    {
+     "url": "https://www.bellroy.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.75,
+     "vb": 0.5,
+     "ea": [
+      "button.topBanner_Close.absolute \"Dismiss banner\": no change around it within 1.5 s",
+      "button.pointer.rounded \"GOT IT\": tries to open another page (not timed)"
+     ],
+     "eb": [
+      "button.topBanner_Close.absolute \"Dismiss banner\": no change around it within 1.5 s",
+      "button.pointer.rounded \"GOT IT\": tries to open another page (not timed)"
+     ]
+    }
+   ]
+  },
+  "h1.busy-state@desktop": {
+   "heuristic": "H1",
+   "pages": 53,
+   "changed": 9,
+   "agreement": 0.8301886792452831,
+   "kappa": 0.6282151208106004,
+   "numericPages": 12,
+   "icc21": 0.9515794924909372,
+   "spearman": 0.8492715754489343,
+   "identicalValues": 10,
+   "changes": [
+    {
+     "url": "https://www.irs.gov/",
+     "type": "government",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "button.usa-banner__button \"Here's how you know\": no sign of progress within 1 s while its request waited",
+      "a#accessible-megamenu-nav-item-0 \"File\": opens another page (the browser shows its own progress)"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://www.npr.org/",
+     "type": "news",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "button#onetrust-pc-btn-handler \"Cookies Settings\": no sign of progress within 1 s while its request waited"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "button.no-styles-button \"Click here to search\": no sign of progress within 1 s while its request waited",
+      "button.no-styles-button.expand-button \"Show more sections\": no sign of progress within 1 s while its request waited"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://edition.cnn.com/",
+     "type": "news",
+     "a": "n/a",
+     "b": "pass",
+     "va": null,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "a \"Agree\": showed progress after 64 ms (div.sc-fVHBlr.kFvYH; div.sc-eqNDNG.doHYqj animates)"
+     ]
+    },
+    {
+     "url": "https://www.ikea.com/us/en/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.6666666666666666,
+     "vb": 1,
+     "ea": [
+      "a#section-rooms \"Rooms\": showed progress after 146 ms (div.hnf-skeleton.hnf-image; div.hnf-skeleton.hnf-image)",
+      "a#section-products \"Products\": showed progress after 103 ms (span.hnf-loading__ball.hnf-loading__ball--large; span.hnf-loading__ball.hnf-loading__ball--large animates)"
+     ],
+     "eb": [
+      "a#section-products \"Products\": showed progress after 53 ms (span.hnf-loading__ball.hnf-loading__ball--large; span.hnf-loading__ball.hnf-loading__ball--large animates)",
+      "a#section-deals \"Deals\": did not wait on the network"
+     ]
+    },
+    {
+     "url": "https://www.notion.com/",
+     "type": "saas",
+     "a": "n/a",
+     "b": "pass",
+     "va": null,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "button.YbiN6W_iconButton.YbiN6W_edgeVerticalBackground \"Close banner\": showed progress after 82 ms (span.relative._8blYkG_caret \"/\" animates)",
+      "button#_R_sbmH1_ \"Resources\": did not wait on the network"
+     ]
+    },
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "n/a",
+     "b": "fail",
+     "va": null,
+     "vb": 0,
+     "ea": [],
+     "eb": [
+      "button.dropdown-label.fig-7comqs \"Topluluk\": no sign of progress within 1 s while its request waited",
+      "button.dropdown-label.fig-7comqs \"Ã‡Ã¶zÃ¼mler\": no sign of progress within 1 s while its request waited"
+     ]
+    },
+    {
+     "url": "https://blog.cloudflare.com/",
+     "type": "blog",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "summary.language-trigger \"Switch Site Language\": no sign of progress within 1 s while its request waited",
+      "button#radix-_r_0_-trigger-radix-_r_1_ \"Products\": did not wait on the network"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://www.glossier.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "n/a",
+     "va": 0.6666666666666666,
+     "vb": null,
+     "ea": [
+      "button.promo-bar__carousel-nav-button.prev-btn \"Previous Slide\": no sign of progress within 1 s while its request waited",
+      "button#bagBtn \"BAG (0) TOGGLE BAG\": showed progress after 209 ms (div#bagThreshold \"$40 away from free standard shipping\"; p#bagFreeShippingNotReached \"$40 away from free standard shipping\")"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h2.raw-values@desktop": {
+   "heuristic": "H2",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "h2.lang@desktop": {
+   "heuristic": "H2",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 0.9999999999999997,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "h2.sentence-length@desktop": {
+   "heuristic": "H2",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9295212765957448,
+   "numericPages": 33,
+   "icc21": 0.9883233965777471,
+   "spearman": 0.9823593379370538,
+   "identicalValues": 23,
+   "changes": [
+    {
+     "url": "https://european-union.europa.eu/index_en",
+     "type": "government",
+     "a": "warn",
+     "b": "pass",
+     "va": 21.1,
+     "vb": 18.6,
+     "ea": [
+      "33 words: \"Before you go on your travels, let’s take a look inside your suitcase and see what the EU …\"",
+      "30 words: \"The Council has agreed to modernise the EU tobacco taxation framework to make taxation rat…\""
+     ],
+     "eb": [
+      "33 words: \"Before you go on your travels, let’s take a look inside your suitcase and see what the EU …\"",
+      "28 words: \"Find out how many EU Member States there are, how big the EU economy is, how people live i…\""
+     ]
+    },
+    {
+     "url": "https://www.bbc.com/news",
+     "type": "news",
+     "a": "pass",
+     "b": "warn",
+     "va": 19.9,
+     "vb": 21.2,
+     "ea": [
+      "26 words: \"The two women, brought together in Paris by BBC Newsnight, discuss why they spoke out afte…\"",
+      "26 words: \"A two-word phrase is at the heart of the back and forth between the UK's current and forme…\""
+     ],
+     "eb": [
+      "29 words: \"Rayan Cherki plays a starring role as Manchester City remain on course to defend their Car…\"",
+      "28 words: \"At the heart of the standoff is an issue that has long divided the country: Hezbollah's ar…\""
+     ]
+    }
+   ]
+  },
+  "h2.readability@desktop": {
+   "heuristic": "H2",
+   "pages": 26,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 27,
+   "icc21": 0.9834549445751356,
+   "spearman": 0.9806077378022573,
+   "identicalValues": 20,
+   "changes": []
+  },
+  "h2.formats@desktop": {
+   "heuristic": "H2",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.8472622478386168,
+   "numericPages": 3,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 3,
+   "changes": [
+    {
+     "url": "https://www.theguardian.com/international",
+     "type": "news",
+     "a": "pass",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "3 values follow en: \"£7.75\", \"$1.1\", \"$11.2\""
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "i.direction@desktop": {
+   "heuristic": "H2",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 0,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 0,
+   "changes": []
+  },
+  "h3.dialog-close@desktop": {
+   "heuristic": "H3",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9383003492433062,
+   "numericPages": 9,
+   "icc21": 1.0000000000000013,
+   "spearman": 1,
+   "identicalValues": 9,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "div \"You rely on Al Jazeera for truth and transparency \" can be closed"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h3.new-window@desktop": {
+   "heuristic": "H3",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.927891156462585,
+   "numericPages": 46,
+   "icc21": 0.9899689793699668,
+   "spearman": 0.8754395036194416,
+   "identicalValues": 41,
+   "changes": [
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.14473684210526316,
+     "vb": 0.14864864864864866,
+     "ea": [
+      "a.fig-1siyav2 \"Tüm şablonlara göz atın\"",
+      "a#_r_4k_-cta-0 \"Kullanıcı Arayüzü Kitleri\""
+     ],
+     "eb": [
+      "a.fig-1siyav2 \"Tüm şablonlara göz atın\"",
+      "a#_r_1r_-cta-0 \"Kullanıcı Arayüzü Kitleri\""
+     ]
+    }
+   ]
+  },
+  "h3.autoplay-sound@desktop": {
+   "heuristic": "H3",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 11,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 11,
+   "changes": []
+  },
+  "h3.escape@desktop": {
+   "heuristic": "H3",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 26,
+   "icc21": 0.9999999999999984,
+   "spearman": 1,
+   "identicalValues": 26,
+   "changes": []
+  },
+  "h3.focus-return@desktop": {
+   "heuristic": "H3",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 20,
+   "icc21": 1.0000000000000027,
+   "spearman": 1,
+   "identicalValues": 20,
+   "changes": []
+  },
+  "h4.font-families@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 52,
+   "icc21": 0.9755043227665724,
+   "spearman": 0.9758428421810886,
+   "identicalValues": 50,
+   "changes": []
+  },
+  "h4.font-sizes@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 52,
+   "icc21": 0.9836416123169046,
+   "spearman": 0.9803322404552113,
+   "identicalValues": 46,
+   "changes": []
+  },
+  "h4.text-colors@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9675245098039216,
+   "numericPages": 52,
+   "icc21": 0.990852017937221,
+   "spearman": 0.9875622841975411,
+   "identicalValues": 48,
+   "changes": [
+    {
+     "url": "https://www.dropbox.com/register",
+     "type": "form",
+     "a": "pass",
+     "b": "warn",
+     "va": 4,
+     "vb": 5,
+     "ea": [
+      "#f7f5f2 82%, #524a3e 10%, #1e1919 5%, #050505 3%"
+     ],
+     "eb": [
+      "#f7f5f2 82%, #272d34 7%, #1e1919 5%, #050505 3%, #524a3e 3%"
+     ]
+    }
+   ]
+  },
+  "h4.button-styles@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9451345755693582,
+   "numericPages": 43,
+   "icc21": 0.9892977270410743,
+   "spearman": 0.9929463387426815,
+   "identicalValues": 38,
+   "changes": [
+    {
+     "url": "https://www.decathlon.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "fail",
+     "va": 8,
+     "vb": 9,
+     "ea": [
+      "3× fill/border/radius/size/weight/height #3643ba  0 16 400 60, e.g. button.rebuy-button \"Size\"",
+      "2× fill/border/radius/size/weight/height #ffffff #1f1f1f 2 14 400 48, e.g. button#shopify-pc__banner__btn-accept \"Accept\""
+     ],
+     "eb": [
+      "5× fill/border/radius/size/weight/height #3643ba  pill 21 500 52, e.g. button.needsclick.go4249510564 \"HIKING & BACKPACKING\"",
+      "3× fill/border/radius/size/weight/height #3643ba  0 16 400 60, e.g. button.rebuy-button \"Size\""
+     ]
+    },
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "warn",
+     "b": "pass",
+     "va": 5,
+     "vb": 4,
+     "ea": [
+      "5× fill/border/radius/size/weight/height none  0 14 400 88, e.g. button.zm-login-methods__item \"Google\"",
+      "1× fill/border/radius/size/weight/height none  12 14 400 32, e.g. button.zoom-button.zoom-button--md \"Türkçe\""
+     ],
+     "eb": [
+      "1× fill/border/radius/size/weight/height none  12 14 400 32, e.g. button.zoom-button.zoom-button--md \"Türkçe\"",
+      "1× fill/border/radius/size/weight/height none  12 14 500 40, e.g. button.zoom-button.zoom-button--lg \"Devam\""
+     ]
+    }
+   ]
+  },
+  "h4.spacing-grid@desktop": {
+   "heuristic": "H4",
+   "pages": 2,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 51,
+   "icc21": 0.9952984964155277,
+   "spearman": 0.9947508937055975,
+   "identicalValues": 31,
+   "changes": []
+  },
+  "h4.radii@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9698521046643913,
+   "numericPages": 44,
+   "icc21": 0.989098284458717,
+   "spearman": 0.9892586574840938,
+   "identicalValues": 41,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "warn",
+     "b": "pass",
+     "va": 4,
+     "vb": 3,
+     "ea": [
+      "16px ×5, 12px ×3, 2px ×3, 4px ×2",
+      "2px on button#onetrust-accept-btn-handler \"TÜM ÇEREZLERİ KABUL\", button#onetrust-pc-btn-handler \"Çerez Ayarları\", button.onetrust-close-btn-handler.onetrust-close-btn-ui. Use 16px where it is the same kind of component"
+     ],
+     "eb": [
+      "12px ×3, 2px ×3, 4px ×2",
+      "4px on button.zoom-button.zoom-button--md \"Giriş Yapın\", a.zoom-link.zoom-link--md \"Destek\". Use 12px where it is the same kind of component"
+     ]
+    }
+   ]
+  },
+  "h4.link-distinct@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.942578548212351,
+   "numericPages": 32,
+   "icc21": 0.9560945642375819,
+   "spearman": 0.9451698586372206,
+   "identicalValues": 28,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.6666666666666667,
+     "vb": 0.5,
+     "ea": [
+      "a.u-clickable-card__link.article-card__link \"How is embattled Hezbollah’s regional role evolvin\" is told apart by colour alone"
+     ],
+     "eb": [
+      "a.u-clickable-card__link.article-card__link \"Ukraine, AI, energy security dominate final day of\" is told apart by colour alone"
+     ]
+    },
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "fail",
+     "b": "pass",
+     "va": 0.33333333333333337,
+     "vb": 1,
+     "ea": [
+      "a \"Gizlilik Politikası\" is told apart by colour alone",
+      "a \"Hizmet Şartları\" is told apart by colour alone"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h4.logo-home@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.967283950617284,
+   "numericPages": 31,
+   "icc21": 0.9999999999999996,
+   "spearman": 1,
+   "identicalValues": 31,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "a.mygov-header-logo → /en"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h4.same-name@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9731100963977677,
+   "numericPages": 42,
+   "icc21": 0.9707830460140564,
+   "spearman": 0.9982964403713733,
+   "identicalValues": 36,
+   "changes": [
+    {
+     "url": "https://simonwillison.net/",
+     "type": "blog",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.1891891891891892,
+     "vb": 0.21951219512195122,
+     "ea": [
+      "\"11:52 pm\" leads to 2 places: simonwillison.net/2026/Dec/14/refactoring-tables, simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette",
+      "\"red-shouldered hawk\" leads to 2 places: static.inaturalist.org/photos/774561447/original.jpg, inaturalist.org/observations/420209291"
+     ],
+     "eb": [
+      "\"datasette-agent-sandbox-sprites\" leads to 2 places: github.com/datasette/datasette-agent-sandbox-sprites, simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites",
+      "\"11:54 pm\" leads to 2 places: simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent, simonwillison.net/2026/Dec/12/sign-in-with-bluesky"
+     ]
+    }
+   ]
+  },
+  "h4.across-pages@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9455012853470437,
+   "numericPages": 34,
+   "icc21": 0.9254985576320088,
+   "spearman": 0.9248491033980318,
+   "identicalValues": 33,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "warn",
+     "b": "n/a",
+     "va": 0.6666666666666666,
+     "vb": null,
+     "ea": [
+      "my.gov.au/content/mygov/en: only 3 of the 9 navigation links are there",
+      "my.gov.au/en/search: same navigation (9 of 9 links, same order) and logo"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://www.muji.us/",
+     "type": "ecommerce",
+     "a": "pass",
+     "b": "fail",
+     "va": 1,
+     "vb": 0,
+     "ea": [
+      "muji.us/cart: same navigation (5 of 5 links, same order) and logo",
+      "muji.us/products/muji-digital-gift-card: same navigation (5 of 5 links, same order) and logo"
+     ],
+     "eb": [
+      "muji.us/cart: the logo moves 408 px",
+      "muji.us/products/muji-digital-gift-card: the logo moves 530 px"
+     ]
+    }
+   ]
+  },
+  "h4.headings@desktop": {
+   "heuristic": "H4",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9296148738379815,
+   "numericPages": 53,
+   "icc21": 0.9414743950478338,
+   "spearman": 0.9354515681450026,
+   "identicalValues": 49,
+   "changes": [
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "warn",
+     "va": 0,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "no h1"
+     ]
+    },
+    {
+     "url": "https://www.dropbox.com/register",
+     "type": "form",
+     "a": "pass",
+     "b": "warn",
+     "va": 0,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "skipped levels: h1 → h3.dwg-text.dwg-font-family--atlas-grotesk \"Dropbox\""
+     ]
+    }
+   ]
+  },
+  "h5.input-types@mobile": {
+   "heuristic": "H5",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9555369127516778,
+   "numericPages": 15,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 15,
+   "changes": [
+    {
+     "url": "https://discord.com/register",
+     "type": "form",
+     "a": "pass",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "h5.autocomplete@desktop": {
+   "heuristic": "H5",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9566284779050737,
+   "numericPages": 14,
+   "icc21": 1.0000000000000009,
+   "spearman": 1,
+   "identicalValues": 14,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "fail",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "input#email [email] autocomplete=off. Use autocomplete=\"email\""
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h5.required-marked@desktop": {
+   "heuristic": "H5",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9418859649122807,
+   "numericPages": 10,
+   "icc21": 0.9999999999999991,
+   "spearman": 1,
+   "identicalValues": 10,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "input#email [email] is required but not marked"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h5.constraints@desktop": {
+   "heuristic": "H5",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0,
+   "numericPages": 0,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 0,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "n/a",
+     "b": "pass",
+     "va": null,
+     "vb": 0,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "h5.target-size@mobile": {
+   "heuristic": "H5",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9339152119700748,
+   "numericPages": 51,
+   "icc21": 0.9997872071779328,
+   "spearman": 0.9639220901598046,
+   "identicalValues": 47,
+   "changes": [
+    {
+     "url": "https://discord.com/register",
+     "type": "form",
+     "a": "pass",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "h5.label-position@desktop": {
+   "heuristic": "H5",
+   "pages": 45,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 8,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 8,
+   "changes": []
+  },
+  "h5.form-length@desktop": {
+   "heuristic": "H5",
+   "pages": 26,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 27,
+   "icc21": 1.0000000000000016,
+   "spearman": 1,
+   "identicalValues": 27,
+   "changes": []
+  },
+  "h6.unlabelled-fields@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9626234132581101,
+   "numericPages": 18,
+   "icc21": 0.8872512896094316,
+   "spearman": 0.8863745250619682,
+   "identicalValues": 17,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "pass",
+     "b": "fail",
+     "va": 0,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "input#year [year] aria-label \"Doğum yılı\""
+     ]
+    }
+   ]
+  },
+  "h6.label-proximity@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 2,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 2,
+   "changes": []
+  },
+  "h6.icon-only@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9257703081232493,
+   "numericPages": 52,
+   "icc21": 0.9971597652844918,
+   "spearman": 0.989431244630364,
+   "identicalValues": 42,
+   "changes": [
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "warn",
+     "va": 0.041666666666666664,
+     "vb": 0.08163265306122448,
+     "ea": [
+      "button.fig-17e7tr7 named \"duraklat\"",
+      "button.fig-1sja0yw named \"Önceki slayt\""
+     ],
+     "eb": [
+      "button.fig-1edtjwe named \"Önceki slayt\"",
+      "button.fig-128qv9 named \"duraklat\""
+     ]
+    }
+   ]
+  },
+  "h6.nav-visible@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9571890145395799,
+   "numericPages": 40,
+   "icc21": 0.9999999999999992,
+   "spearman": 1,
+   "identicalValues": 40,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "11 links visible at the top: Home, Browse, Search, Create account, Help"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h6.menu-opens@mobile": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 14,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 14,
+   "changes": []
+  },
+  "h6.label-in-name@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9404494382022472,
+   "numericPages": 26,
+   "icc21": 0.9984733699290472,
+   "spearman": 0.9718826104203555,
+   "identicalValues": 23,
+   "changes": [
+    {
+     "url": "https://www.lemonde.fr/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.0625,
+     "vb": 0,
+     "ea": [
+      "a[aria-labelledby=\"home-meteo-title\"]: its accessible name does not contain its visible text. Start the aria-label with the words shown on it, or drop the aria-label"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://slack.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "h6.link-purpose@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9332493702770781,
+   "numericPages": 47,
+   "icc21": 0.9989772441015266,
+   "spearman": 0.999730312837109,
+   "identicalValues": 45,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "pass",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "h6.breadcrumbs@desktop": {
+   "heuristic": "H6",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 8,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 8,
+   "changes": []
+  },
+  "h6.choices@desktop": {
+   "heuristic": "H6",
+   "pages": 13,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 40,
+   "icc21": 0.9999999999999987,
+   "spearman": 1,
+   "identicalValues": 40,
+   "changes": []
+  },
+  "h7.search@desktop": {
+   "heuristic": "H7",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 42,
+   "icc21": 0.9999999999999991,
+   "spearman": 1,
+   "identicalValues": 42,
+   "changes": []
+  },
+  "h7.bypass@desktop": {
+   "heuristic": "H7",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "h7.pointer-only@desktop": {
+   "heuristic": "H7",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9160063391442156,
+   "numericPages": 52,
+   "icc21": 0.9990415303972144,
+   "spearman": 1,
+   "identicalValues": 44,
+   "changes": [
+    {
+     "url": "https://react.dev/learn",
+     "type": "docs",
+     "a": "pass",
+     "b": "warn",
+     "va": 0.01,
+     "vb": 0.010101010101010102,
+     "ea": [
+      "div.uwu-hidden.text-xs \"uwu?\""
+     ],
+     "eb": [
+      "div.uwu-hidden.text-xs \"uwu?\""
+     ]
+    }
+   ]
+  },
+  "h7.zoom@mobile": {
+   "heuristic": "H7",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 0.9999999999999987,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "h7.tab-order@desktop": {
+   "heuristic": "H7",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9569105691056911,
+   "numericPages": 44,
+   "icc21": 0.9974652984220967,
+   "spearman": 0.9193289880493929,
+   "identicalValues": 40,
+   "changes": [
+    {
+     "url": "https://edition.cnn.com/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.1,
+     "vb": 0.05,
+     "ea": [
+      "a.container__link.container__link--type-vertical-video \"Melania hosts G20 leaders’ spouses\" → a.container__link.container__link--type-vertical-video \"1:20\" jumps up 241px",
+      "a.container__link.container__link--type-vertical-video \"Trump says he was joking about Ivanka in\" → a.container__link.container__link--type-vertical-video \"0:33\" jumps up 241px"
+     ],
+     "eb": [
+      "a.container__link.container__link--type-video \"Minneapolis mayor: Trump’s DOJ is ‘withh\" → a.container__link.container__link--type-video \"6:04\" jumps up 143px",
+      "order: button#headerMenuIcon \"Open Me → a.brand-logo__logo-link → a.header__nav-item-link \"US\" → a.header__nav-item-link \"World → a.header__nav-item-link \"Polit → a.header__nav-item-link \"Busin → a.header__nav-item-link \"Healt → a.header__nav-item-link \"Enter → a.header__nav-item-link \"Weath → a.header__nav-item-link \"Style → a.header__nav-item-link \"Trave → a.header__nav-item-link \"Sport …"
+     ]
+    }
+   ]
+  },
+  "h7.fitts@desktop": {
+   "heuristic": "H7",
+   "pages": 12,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 41,
+   "icc21": 0.9570151666586054,
+   "spearman": 0.9507168077351381,
+   "identicalValues": 33,
+   "changes": []
+  },
+  "h8.fold-elements@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 3,
+   "agreement": 0.9433962264150944,
+   "kappa": 0.8844476744186047,
+   "numericPages": 53,
+   "icc21": 0.9804881329301345,
+   "spearman": 0.9787946894817505,
+   "identicalValues": 30,
+   "changes": [
+    {
+     "url": "https://www.lemonde.fr/",
+     "type": "news",
+     "a": "warn",
+     "b": "fail",
+     "va": 75,
+     "vb": 92,
+     "ea": [
+      "56 text blocks, 14 images or media, 5 controls in the first 1440×900px"
+     ],
+     "eb": [
+      "66 text blocks, 18 images or media, 8 controls in the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://docs.github.com/en",
+     "type": "docs",
+     "a": "pass",
+     "b": "warn",
+     "va": 47,
+     "vb": 48,
+     "ea": [
+      "38 text blocks, 5 images or media, 4 controls in the first 1440×900px"
+     ],
+     "eb": [
+      "39 text blocks, 5 images or media, 4 controls in the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://www.bellroy.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "pass",
+     "va": 50,
+     "vb": 47,
+     "ea": [
+      "20 text blocks, 19 images or media, 11 controls in the first 1440×900px"
+     ],
+     "eb": [
+      "16 text blocks, 19 images or media, 12 controls in the first 1440×900px"
+     ]
+    }
+   ]
+  },
+  "h8.contour-density@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9369047619047619,
+   "numericPages": 47,
+   "icc21": 0.9601445500210862,
+   "spearman": 0.9359007723575234,
+   "identicalValues": 23,
+   "changes": [
+    {
+     "url": "https://www.bbc.com/news",
+     "type": "news",
+     "a": "pass",
+     "b": "fail",
+     "va": 0.0224,
+     "vb": 0.0456,
+     "ea": [
+      "2.24% of pixels lie on a contour on the first 1440×900px"
+     ],
+     "eb": [
+      "4.56% of pixels lie on a contour on the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://www.glossier.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.0331,
+     "vb": 0.0251,
+     "ea": [
+      "3.31% of pixels lie on a contour on the first 1440×900px"
+     ],
+     "eb": [
+      "2.51% of pixels lie on a contour on the first 1440×900px"
+     ]
+    }
+   ]
+  },
+  "h8.feature-congestion@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 3,
+   "agreement": 0.9433962264150944,
+   "kappa": 0.9176165803108809,
+   "numericPages": 47,
+   "icc21": 0.9721775101385122,
+   "spearman": 0.9491211840888066,
+   "identicalValues": 18,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "warn",
+     "b": "pass",
+     "va": 4.106,
+     "vb": 3.618,
+     "ea": [
+      "feature congestion 4.11 on the first 1440×900px"
+     ],
+     "eb": [
+      "feature congestion 3.62 on the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://www.bbc.com/news",
+     "type": "news",
+     "a": "pass",
+     "b": "warn",
+     "va": 3.546,
+     "vb": 4.767,
+     "ea": [
+      "feature congestion 3.55 on the first 1440×900px"
+     ],
+     "eb": [
+      "feature congestion 4.77 on the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "warn",
+     "va": 3.742,
+     "vb": 4.24,
+     "ea": [
+      "feature congestion 3.74 on the first 1440×900px"
+     ],
+     "eb": [
+      "feature congestion 4.24 on the first 1440×900px"
+     ]
+    }
+   ]
+  },
+  "h8.subband-entropy@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.9413392363032651,
+   "numericPages": 47,
+   "icc21": 0.9673288888939033,
+   "spearman": 0.9553654024051804,
+   "identicalValues": 18,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "warn",
+     "b": "pass",
+     "va": 2.973,
+     "vb": 2.649,
+     "ea": [
+      "subband entropy 2.97 on the first 1440×900px"
+     ],
+     "eb": [
+      "subband entropy 2.65 on the first 1440×900px"
+     ]
+    },
+    {
+     "url": "https://www.bbc.com/news",
+     "type": "news",
+     "a": "pass",
+     "b": "fail",
+     "va": 2.306,
+     "vb": 3.157,
+     "ea": [
+      "subband entropy 2.31 on the first 1440×900px"
+     ],
+     "eb": [
+      "subband entropy 3.16 on the first 1440×900px"
+     ]
+    }
+   ]
+  },
+  "h8.colourfulness@desktop": {
+   "heuristic": "H8",
+   "pages": 6,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 47,
+   "icc21": 0.9127812091818096,
+   "spearman": 0.9157246527288221,
+   "identicalValues": 26,
+   "changes": []
+  },
+  "h8.whitespace@desktop": {
+   "heuristic": "H8",
+   "pages": 0,
+   "changed": 0,
+   "agreement": null,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": 0.9880218515787594,
+   "spearman": 0.9744080990602186,
+   "identicalValues": 31,
+   "changes": []
+  },
+  "h8.grid-quality@desktop": {
+   "heuristic": "H8",
+   "pages": 0,
+   "changed": 0,
+   "agreement": null,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": 0.9858379315240055,
+   "spearman": 0.9768267367576342,
+   "identicalValues": 33,
+   "changes": []
+  },
+  "h8.text-density@desktop": {
+   "heuristic": "H8",
+   "pages": 0,
+   "changed": 0,
+   "agreement": null,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": 0.9788408858472719,
+   "spearman": 0.9877618518441359,
+   "identicalValues": 32,
+   "changes": []
+  },
+  "h8.cta-competition@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.7841140529531568,
+   "numericPages": 53,
+   "icc21": 0.8535469107551407,
+   "spearman": 0.9396778516158705,
+   "identicalValues": 48,
+   "changes": [
+    {
+     "url": "https://www.npr.org/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 4,
+     "vb": 2,
+     "ea": [
+      "button.audio-module-listen \"2:44\"",
+      "button.audio-module-listen \"3:21\""
+     ],
+     "eb": [
+      "button.audio-module-listen \"8:15\"",
+      "button#onetrust-accept-btn-handler \"Accept All Cookies\""
+     ]
+    },
+    {
+     "url": "https://www.decathlon.com/",
+     "type": "ecommerce",
+     "a": "pass",
+     "b": "fail",
+     "va": 1,
+     "vb": 6,
+     "ea": [
+      "a#spicegems_cr_btn_yes \"Select Your Country\""
+     ],
+     "eb": [
+      "a#spicegems_cr_btn_yes \"Select Your Country\"",
+      "button.needsclick.go4249510564 \"HIKING & BACKPACKING\""
+     ]
+    }
+   ]
+  },
+  "h8.motion@desktop": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.8172413793103448,
+   "numericPages": 53,
+   "icc21": 0.9785743716522451,
+   "spearman": 0.8265537476660443,
+   "identicalValues": 51,
+   "changes": [
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "warn",
+     "va": 0,
+     "vb": 1,
+     "ea": [],
+     "eb": [
+      "circle"
+     ]
+    },
+    {
+     "url": "https://www.dropbox.com/register",
+     "type": "form",
+     "a": "warn",
+     "b": "pass",
+     "va": 1,
+     "vb": 0,
+     "ea": [
+      "video._media_18zqq_51"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h8.overlays@mobile": {
+   "heuristic": "H8",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9583660644147682,
+   "numericPages": 53,
+   "icc21": 0.9998637100170092,
+   "spearman": 0.9997857038207141,
+   "identicalValues": 52,
+   "changes": [
+    {
+     "url": "https://www.dropbox.com/",
+     "type": "saas",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.214,
+     "vb": 0.175,
+     "ea": [
+      "iframe#ccpa-iframe covers 20%"
+     ],
+     "eb": [
+      "iframe#credential_picker_iframe covers 17%"
+     ]
+    }
+   ]
+  },
+  "h9.error-shown@desktop": {
+   "heuristic": "H9",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.8849077090119435,
+   "numericPages": 10,
+   "icc21": 0.64,
+   "spearman": 0.6666666666666666,
+   "identicalValues": 9,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "form \"Get real-time breaking news alerts and s\": new text: \"An error occurred\" · \"Please try again later\" · \"Please enter a valid email address.\""
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "pass",
+     "b": "fail",
+     "va": 1,
+     "vb": 0,
+     "ea": [
+      "form.zoom-form \"E-posta adresinizi girin\": the browser's own validation message"
+     ],
+     "eb": [
+      "form.zoom-form \"Use a 4-digit year. Doğum yılı\": nothing"
+     ]
+    }
+   ]
+  },
+  "h9.error-placed@desktop": {
+   "heuristic": "H9",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.8664987405541561,
+   "numericPages": 8,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 8,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "form \"Get real-time breaking news alerts and s\": the message is next to or linked to its field"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "form.zoom-form \"E-posta adresinizi girin\": the message is next to or linked to its field"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h9.error-kept@desktop": {
+   "heuristic": "H9",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9406494960806271,
+   "numericPages": 10,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 10,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "pass",
+     "b": "n/a",
+     "va": 1,
+     "vb": null,
+     "ea": [
+      "form \"Get real-time breaking news alerts and s\": what was typed is still there"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "h10.help@desktop": {
+   "heuristic": "H10",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 0.9999999999999997,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "l.contrast@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.8978805394990366,
+   "numericPages": 53,
+   "icc21": 0.993551606003953,
+   "spearman": 0.9628488688945293,
+   "identicalValues": 42,
+   "changes": [
+    {
+     "url": "https://slack.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "warn",
+     "va": 0.004878048780487805,
+     "vb": 0.07142857142857142,
+     "ea": [
+      "span.c-dynamic-headline__word \"#backlog\": 1.0:1 against part of the image or gradient behind it (need 3:1)",
+      "3 elements axe-core could not decide were read from a screenshot"
+     ],
+     "eb": [
+      "span.c-dynamic-headline__word \"@Slackbot\": 1.0:1 against part of the image or gradient behind it (need 3:1)",
+      "3 elements axe-core could not decide were read from a screenshot"
+     ]
+    },
+    {
+     "url": "https://www.muji.us/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.045454545454545456,
+     "vb": 0.03488372093023256,
+     "ea": [
+      "h2.slideshow-slide__heading.pxu-lia-element \"Effortless Everyday Wear\": 1.9:1 against part of the image or gradient behind it (need 3:1)",
+      ".standard-layout.single-carousel[data-review-id=\"772029612\"]:nth-child(6) > .big-version > .product-link-container[href$=\"u4xRfacF\"][rel=\"nofollow\"] > .product-image-container.pull-left > .product-name.carousel-review-product-text: #c6c6c6 on #ffffff is 1.70:1, needs 4.5:1. Use color: #767676 (4.54:1)"
+     ],
+     "eb": [
+      ".big-version > .product-link-container[href$=\"lyErIRtc\"][rel=\"nofollow\"] > .product-image-container.pull-left > .product-name.carousel-review-product-text: #c6c6c6 on #ffffff is 1.70:1, needs 4.5:1. Use color: #767676 (4.54:1)",
+      ".standard-layout.single-carousel[data-review-id=\"874181957\"]:nth-child(10) > .big-version > .product-link-container[href$=\"6F8GT6GH\"][rel=\"nofollow\"] > .product-image-container.pull-left > .product-name.carousel-review-product-text: #c6c6c6 on #ffffff is 1.70:1, needs 4.5:1. Use color: #767676 (4.54:1)"
+     ]
+    }
+   ]
+  },
+  "l.body-size@mobile": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.927891156462585,
+   "numericPages": 45,
+   "icc21": 0.9957134523446513,
+   "spearman": 0.9983111674055309,
+   "identicalValues": 30,
+   "changes": [
+    {
+     "url": "https://www.npr.org/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.14996544574982723,
+     "vb": 0.11995794303192506,
+     "ea": [
+      "div#onetrust-policy-text \"By clicking “Accept All Cookies” or continuing, yo\" 13.008px. Use font-size: 16px",
+      "span.credit \"From left: Eve Alpert, Cameron Driskill, Joshua Go\" 12px. Use font-size: 16px"
+     ],
+     "eb": [
+      "div#onetrust-policy-text \"By clicking “Accept All Cookies” or continuing, yo\" 13.008px. Use font-size: 16px",
+      "span.credit \"Sowmya Bharathi/Handout of federal public defender\" 12px. Use font-size: 16px"
+     ]
+    },
+    {
+     "url": "https://www.lemonde.fr/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.15684345173669192,
+     "vb": 0.09108259993638003,
+     "ea": [
+      "span.ds-card__media__slideshow__figcaption__text--caption \"Danil Arkhipov a perdu un doigt après s’être autom\" 13px. Use font-size: 16px",
+      "span.ds-card__media__slideshow__figcaption__text--caption \"La candidate du Rassemblement national à la présid\" 13px. Use font-size: 16px"
+     ],
+     "eb": [
+      "span.ds-card__media__slideshow__figcaption__text--caption \"Céline Pham, chez Vosges, à Paris. Toutes les phot\" 13px. Use font-size: 16px",
+      "span.ds-card__media__slideshow__figcaption__text--caption \"Céline Pham dans les cuisines de son futur restaur\" 13px. Use font-size: 16px"
+     ]
+    }
+   ]
+  },
+  "l.ui-text-size@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9098639455782312,
+   "numericPages": 51,
+   "icc21": 0.9735953027197972,
+   "spearman": 0.9511559777553459,
+   "identicalValues": 41,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.1875,
+     "vb": 0.30927835051546393,
+     "ea": [
+      "button#onetrust-accept-btn-handler \"TÜM ÇEREZLERİ KABUL\" 11.382px. Use font-size: 12px or more",
+      "button#onetrust-pc-btn-handler \"Çerez Ayarları\" 11.382px. Use font-size: 12px or more"
+     ],
+     "eb": [
+      "button#onetrust-accept-btn-handler \"TÜM ÇEREZLERİ KABUL\" 11.382px. Use font-size: 12px or more",
+      "button#onetrust-pc-btn-handler \"Çerez Ayarları\" 11.382px. Use font-size: 12px or more"
+     ]
+    }
+   ]
+  },
+  "l.heading-leading@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 31,
+   "icc21": 1.0000000000000009,
+   "spearman": 1,
+   "identicalValues": 31,
+   "changes": []
+  },
+  "l.straggler@desktop": {
+   "heuristic": "L",
+   "pages": 22,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 31,
+   "icc21": 0.980417754569191,
+   "spearman": 0.9923822368371308,
+   "identicalValues": 28,
+   "changes": []
+  },
+  "l.line-height@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 32,
+   "icc21": 0.999999993654678,
+   "spearman": 1,
+   "identicalValues": 31,
+   "changes": []
+  },
+  "l.line-length@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9723670490093848,
+   "numericPages": 31,
+   "icc21": 0.9981390327453905,
+   "spearman": 0.9987163029525032,
+   "identicalValues": 25,
+   "changes": [
+    {
+     "url": "https://www.npr.org/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.22058087130696044,
+     "vb": 0.1274636212930558,
+     "ea": [
+      "p.c-promo-card__teaser \"Muhammad Bilal helps resettle people in the U.S. H\" about 92 characters a line. Use max-width: 70ch",
+      "p.c-promo-card__teaser \"The author has come through some tumultuous times \" about 85 characters a line. Use max-width: 70ch"
+     ],
+     "eb": [
+      "p.c-promo-card__teaser \"The court defied expectations by leaving these law\" about 88 characters a line. Use max-width: 70ch",
+      "p.c-promo-card__teaser \"Rick Simonson started working at Seattle's Elliott\" about 87 characters a line. Use max-width: 70ch"
+     ]
+    }
+   ]
+  },
+  "l.justified@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 32,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 32,
+   "changes": []
+  },
+  "l.all-caps@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 32,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 32,
+   "changes": []
+  },
+  "l.text-overlap@mobile": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 2,
+   "agreement": 0.9622641509433962,
+   "kappa": 0.4854368932038836,
+   "numericPages": 52,
+   "icc21": 0.8811828621715276,
+   "spearman": 0.7140055472954167,
+   "identicalValues": 51,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "n/a",
+     "b": "pass",
+     "va": null,
+     "vb": 0,
+     "ea": [],
+     "eb": [
+      "at 200% zoom: 0%"
+     ]
+    },
+    {
+     "url": "https://slack.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "fail",
+     "va": 0,
+     "vb": 0.1,
+     "ea": [],
+     "eb": [
+      "span.c-dynamic-headline__lead \"work together\" overlaps span.c-dynamic-headline__word \"#research\""
+     ]
+    }
+   ]
+  },
+  "l.text-clipped@mobile": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.7427184466019419,
+   "numericPages": 53,
+   "icc21": 0.8263413973256325,
+   "spearman": 0.8242236624558844,
+   "identicalValues": 49,
+   "changes": [
+    {
+     "url": "https://zoom.us/signup",
+     "type": "form",
+     "a": "warn",
+     "b": "fail",
+     "va": 0.037037037037037035,
+     "vb": 0.08333333333333333,
+     "ea": [
+      "a \"Erişilebilirliğe Genel Bakış\" is cut off by a \"Erişilebilirliğe Genel Bakış\"",
+      "at 200% zoom: 3.7%"
+     ],
+     "eb": [
+      "at 200% zoom (640×400)",
+      "a \"Erişilebilirliğe Genel Bakış\" is cut off by a \"Erişilebilirliğe Genel Bakış\""
+     ]
+    }
+   ]
+  },
+  "i.expansion@desktop": {
+   "heuristic": "L",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9560165975103735,
+   "numericPages": 36,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 36,
+   "changes": [
+    {
+     "url": "https://www.decathlon.com/",
+     "type": "ecommerce",
+     "a": "n/a",
+     "b": "pass",
+     "va": null,
+     "vb": 0,
+     "ea": [],
+     "eb": []
+    }
+   ]
+  },
+  "d.cookie-reject@desktop": {
+   "heuristic": "D",
+   "pages": 53,
+   "changed": 1,
+   "agreement": 0.9811320754716981,
+   "kappa": 0.9329113924050633,
+   "numericPages": 8,
+   "icc21": 1,
+   "spearman": 1,
+   "identicalValues": 8,
+   "changes": [
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "fail",
+     "b": "n/a",
+     "va": 0,
+     "vb": null,
+     "ea": [
+      "button#onetrust-accept-btn-handler \"Allow all\" has no reject or \"necessary only\" button beside it on the first layer"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "d.preselected@desktop": {
+   "heuristic": "D",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 5,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 5,
+   "changes": []
+  },
+  "d.confirmshaming@desktop": {
+   "heuristic": "D",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "d.urgency@desktop": {
+   "heuristic": "D",
+   "pages": 0,
+   "changed": 0,
+   "agreement": null,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": 0.6623376623376673,
+   "spearman": 0.7002746713858894,
+   "identicalValues": 52,
+   "changes": []
+  },
+  "p.lcp@mobile": {
+   "heuristic": "P",
+   "pages": 53,
+   "changed": 9,
+   "agreement": 0.8301886792452831,
+   "kappa": 0.7213785046728972,
+   "numericPages": 52,
+   "icc21": 0.665246246016576,
+   "spearman": 0.8475035756621649,
+   "identicalValues": 4,
+   "changes": [
+    {
+     "url": "https://www.bbc.com/news",
+     "type": "news",
+     "a": "pass",
+     "b": "fail",
+     "va": 1.62,
+     "vb": 4.96,
+     "ea": [
+      "img.Image-styles__ImageStyled-sc-8c99a12b-0.cVsHni drawn at 1624 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "img.Image-styles__ImageStyled-sc-8c99a12b-0.cVsHni drawn at 4960 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://www.theguardian.com/international",
+     "type": "news",
+     "a": "pass",
+     "b": "warn",
+     "va": 2.36,
+     "vb": 2.71,
+     "ea": [
+      "img.dcr-11wzo8p drawn at 2364 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "img.dcr-11wzo8p drawn at 2712 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://www.aljazeera.com/",
+     "type": "news",
+     "a": "pass",
+     "b": "warn",
+     "va": 2.57,
+     "vb": 2.81,
+     "ea": [
+      "img.article-card__image drawn at 2568 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "img.article-card__image drawn at 2808 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://www.lemonde.fr/",
+     "type": "news",
+     "a": "fail",
+     "b": "warn",
+     "va": 4.12,
+     "vb": 3.49,
+     "ea": [
+      "img drawn at 4116 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "img drawn at 3488 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://edition.cnn.com/",
+     "type": "news",
+     "a": "warn",
+     "b": "fail",
+     "va": 2.88,
+     "vb": 6,
+     "ea": [
+      "img.image__dam-img drawn at 2876 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "img.image__dam-img drawn at 5996 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://slack.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "fail",
+     "va": 2.5,
+     "vb": 37.77,
+     "ea": [
+      "h1.c-billboard__header__headline.v--slackbot-heading \"All your people and AI agents working together\" drawn at 2496 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "video.c-billboard__carousel-video drawn at 37768 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://www.figma.com/",
+     "type": "saas",
+     "a": "pass",
+     "b": "fail",
+     "va": 1.22,
+     "vb": 12.05,
+     "ea": [
+      "the largest element drawn at 1224 ms (one load on slow 4G with a CPU four times slower)",
+      "a larger element drawn later, at 19048 ms, more than 5 s after the load event, is left out"
+     ],
+     "eb": [
+      "the largest element drawn at 12052 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://simonwillison.net/",
+     "type": "blog",
+     "a": "warn",
+     "b": "pass",
+     "va": 2.88,
+     "vb": 0.77,
+     "ea": [
+      "lite-youtube \"Play: Refactoring tables in Datasette with extract\" drawn at 2884 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "p \"Datasette core now marks permission checks as \"use\" drawn at 768 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://discord.com/register",
+     "type": "form",
+     "a": "fail",
+     "b": "n/a",
+     "va": 40.36,
+     "vb": null,
+     "ea": [
+      "div.body-sm/normal_RAOoio.marginTop8_cWXVcV \"\"Hesap Oluştur\" butonuna tıklayarak Discord'un Hiz\" drawn at 40360 ms (one load on slow 4G with a CPU four times slower)",
+      "div.body-sm/normal_RAOoio.marginTop8_cWXVcV \"\"Hesap Oluştur\" butonuna tıklayarak Discord'un Hiz\" drawn later, at 40360 ms, more than 5 s after the load event, is left out"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "p.cls@mobile": {
+   "heuristic": "P",
+   "pages": 53,
+   "changed": 3,
+   "agreement": 0.9433962264150944,
+   "kappa": 0.6442953020134228,
+   "numericPages": 53,
+   "icc21": 0.6562159101377412,
+   "spearman": 0.841302313796793,
+   "identicalValues": 40,
+   "changes": [
+    {
+     "url": "https://www.australia.gov.au/",
+     "type": "government",
+     "a": "pass",
+     "b": "fail",
+     "va": 0.001,
+     "vb": 0.32,
+     "ea": [
+      "div.main-container.container \"Assistant Home Find government payments and servic\" moved (0.001)"
+     ],
+     "eb": [
+      "div.main-container.container \"Assistant Home Find government payments and servic\" moved (0.320)",
+      "div.header.aem-GridColumn moved (0.319)"
+     ]
+    },
+    {
+     "url": "https://edition.cnn.com/",
+     "type": "news",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.18,
+     "vb": 0.015,
+     "ea": [
+      "div.container_vertical-shelf-carousel__cards-wrapper \"0:52 Trump on G20 leaders 2:23 Leaders clash with \" moved (0.182)",
+      "div.layout__content-wrapper.layout-homepage-mobile__content-wrapper \"Analysis Trump is showcasing the global system he \" moved (0.180)"
+     ],
+     "eb": []
+    },
+    {
+     "url": "https://www.bellroy.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "pass",
+     "va": 0.12,
+     "vb": 0,
+     "ea": [
+      "main \"Search homepage.main_banner.cta.bestsellers CARRY \" moved (0.120)",
+      "header.bg-white \"Web Accessibility Statement\" moved (0.120)"
+     ],
+     "eb": []
+    }
+   ]
+  },
+  "p.blocking@mobile": {
+   "heuristic": "P",
+   "pages": 53,
+   "changed": 3,
+   "agreement": 0.9433962264150944,
+   "kappa": 0.8991116751269036,
+   "numericPages": 53,
+   "icc21": 0.7420061616079185,
+   "spearman": 0.9699593406893702,
+   "identicalValues": 7,
+   "changes": [
+    {
+     "url": "https://www.decathlon.com/",
+     "type": "ecommerce",
+     "a": "warn",
+     "b": "fail",
+     "va": 247,
+     "vb": 1122,
+     "ea": [
+      "8 long tasks during load, longest 134 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "17 long tasks during load, longest 278 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://gitlab.com/users/sign_up",
+     "type": "form",
+     "a": "warn",
+     "b": "fail",
+     "va": 379,
+     "vb": 529,
+     "ea": [
+      "7 long tasks during load, longest 202 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "8 long tasks during load, longest 236 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    },
+    {
+     "url": "https://stripe.com/contact/sales",
+     "type": "form",
+     "a": "warn",
+     "b": "fail",
+     "va": 451,
+     "vb": 526,
+     "ea": [
+      "3 long tasks during load, longest 336 ms (one load on slow 4G with a CPU four times slower)"
+     ],
+     "eb": [
+      "3 long tasks during load, longest 364 ms (one load on slow 4G with a CPU four times slower)"
+     ]
+    }
+   ]
+  },
+  "t.contact@desktop": {
+   "heuristic": "T",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 1.0000000000000036,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "t.about@desktop": {
+   "heuristic": "T",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 1.0000000000000007,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "t.privacy@desktop": {
+   "heuristic": "T",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 53,
+   "icc21": 1.0000000000000013,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "t.https@desktop": {
+   "heuristic": "T",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": null,
+   "spearman": null,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "t.freshness@desktop": {
+   "heuristic": "T",
+   "pages": 14,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 39,
+   "icc21": 1.0000000000000027,
+   "spearman": 1,
+   "identicalValues": 39,
+   "changes": []
+  },
+  "a.control-names@desktop": {
+   "heuristic": "A",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 51,
+   "icc21": 0.9975751944823232,
+   "spearman": 0.9995370727567318,
+   "identicalValues": 45,
+   "changes": []
+  },
+  "a.semantic-controls@desktop": {
+   "heuristic": "A",
+   "pages": 53,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": 1,
+   "numericPages": 52,
+   "icc21": 0.9991321280628119,
+   "spearman": 0.9999608326968497,
+   "identicalValues": 45,
+   "changes": []
+  },
+  "a.structured-data@desktop": {
+   "heuristic": "A",
+   "pages": 0,
+   "changed": 0,
+   "agreement": null,
+   "kappa": null,
+   "numericPages": 53,
+   "icc21": 1.0000000000000004,
+   "spearman": 1,
+   "identicalValues": 53,
+   "changes": []
+  },
+  "a.llms-txt@desktop": {
+   "heuristic": "A",
+   "pages": 3,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 50,
+   "icc21": 0.9999999999999989,
+   "spearman": 1,
+   "identicalValues": 50,
+   "changes": []
+  },
+  "a.robots-agents@desktop": {
+   "heuristic": "A",
+   "pages": 2,
+   "changed": 0,
+   "agreement": 1,
+   "kappa": null,
+   "numericPages": 51,
+   "icc21": 0.999999999999991,
+   "spearman": 1,
+   "identicalValues": 51,
+   "changes": []
+  }
+ },
+ "heuristics": {
+  "H1": {
+   "pages": 53,
+   "icc21": 0.8974169764451857,
+   "ci": [
+    0.7803289196776464,
+    0.9655727427945251
+   ],
+   "spearman": 0.90607772699748,
+   "mad": 3.30188679245283,
+   "maxDiff": 33,
+   "identical": 43,
+   "scoredInOneRunOnly": 0
+  },
+  "H2": {
+   "pages": 53,
+   "icc21": 0.9985740402193778,
+   "ci": [
+    0.9942885309844525,
+    1
+   ],
+   "spearman": 0.8802494802494802,
+   "mad": 0.16981132075471697,
+   "maxDiff": 4,
+   "identical": 50,
+   "scoredInOneRunOnly": 0
+  },
+  "H3": {
+   "pages": 49,
+   "icc21": 0.9980571844889001,
+   "ci": [
+    0.9931980019130627,
+    1.000000000000002
+   ],
+   "spearman": 0.9989678232677119,
+   "mad": 0.20408163265306123,
+   "maxDiff": 8,
+   "identical": 47,
+   "scoredInOneRunOnly": 0
+  },
+  "H4": {
+   "pages": 53,
+   "icc21": 0.9723655406879766,
+   "ci": [
+    0.9268746724466252,
+    0.9958007227602191
+   ],
+   "spearman": 0.9602309439350979,
+   "mad": 1.1320754716981132,
+   "maxDiff": 18,
+   "identical": 41,
+   "scoredInOneRunOnly": 0
+  },
+  "H5": {
+   "pages": 53,
+   "icc21": 0.9617701535222078,
+   "ci": [
+    0.8711571439374174,
+    0.9999879637932383
+   ],
+   "spearman": 0.9525676310338556,
+   "mad": 1.4528301886792452,
+   "maxDiff": 50,
+   "identical": 49,
+   "scoredInOneRunOnly": 0
+  },
+  "H6": {
+   "pages": 53,
+   "icc21": 0.9791543279829842,
+   "ci": [
+    0.9315143961832005,
+    0.9997695221623177
+   ],
+   "spearman": 0.9579082307162778,
+   "mad": 0.9245283018867925,
+   "maxDiff": 25,
+   "identical": 48,
+   "scoredInOneRunOnly": 0
+  },
+  "H7": {
+   "pages": 53,
+   "icc21": 0.998502240238958,
+   "ci": [
+    0.9948529225146602,
+    1
+   ],
+   "spearman": 0.9959175254585548,
+   "mad": 0.1320754716981132,
+   "maxDiff": 5,
+   "identical": 50,
+   "scoredInOneRunOnly": 0
+  },
+  "H8": {
+   "pages": 53,
+   "icc21": 0.9301780202418135,
+   "ci": [
+    0.8344505774828443,
+    0.9889977411888355
+   ],
+   "spearman": 0.9186395518688845,
+   "mad": 2.509433962264151,
+   "maxDiff": 34,
+   "identical": 34,
+   "scoredInOneRunOnly": 0
+  },
+  "H9": {
+   "pages": 10,
+   "icc21": 0.64,
+   "ci": [
+    0,
+    1
+   ],
+   "spearman": 0.6666666666666666,
+   "mad": 5,
+   "maxDiff": 50,
+   "identical": 9,
+   "scoredInOneRunOnly": 1
+  },
+  "H10": {
+   "pages": 53,
+   "icc21": 1,
+   "ci": [
+    0.9999999999999931,
+    1.000000000000005
+   ],
+   "spearman": 1,
+   "mad": 0,
+   "maxDiff": 0,
+   "identical": 53,
+   "scoredInOneRunOnly": 0
+  },
+  "L": {
+   "pages": 53,
+   "icc21": 0.9069345784050423,
+   "ci": [
+    0.7876794003662521,
+    0.9980480135667466
+   ],
+   "spearman": 0.9257528045059429,
+   "mad": 1,
+   "maxDiff": 22,
+   "identical": 44,
+   "scoredInOneRunOnly": 0
+  },
+  "D": {
+   "pages": 53,
+   "icc21": 0.8892255674207327,
+   "ci": [
+    0.5738096174777413,
+    1.000000000000003
+   ],
+   "spearman": 0.8995984937099881,
+   "mad": 0.9433962264150944,
+   "maxDiff": 50,
+   "identical": 52,
+   "scoredInOneRunOnly": 0
+  },
+  "P": {
+   "pages": 53,
+   "icc21": 0.9182816923157331,
+   "ci": [
+    0.8575155622136998,
+    0.9695443098609221
+   ],
+   "spearman": 0.9204319634577789,
+   "mad": 5.056603773584905,
+   "maxDiff": 34,
+   "identical": 30,
+   "scoredInOneRunOnly": 0
+  },
+  "T": {
+   "pages": 53,
+   "icc21": 1.0000000000000018,
+   "ci": [
+    0.9999999999999959,
+    1.0000000000000033
+   ],
+   "spearman": 1,
+   "mad": 0,
+   "maxDiff": 0,
+   "identical": 53,
+   "scoredInOneRunOnly": 0
+  },
+  "A": {
+   "pages": 52,
+   "icc21": 0.9990019942325573,
+   "ci": [
+    0.9969789560109532,
+    0.9999577380404864
+   ],
+   "spearman": 0.9998279619222388,
+   "mad": 0.15384615384615385,
+   "maxDiff": 4,
+   "identical": 48,
+   "scoredInOneRunOnly": 0
+  }
+ },
+ "overall": {
+  "statusAgreement": 0.9795390404515522,
+  "statusKappa": 0.9664560854860027,
+  "statusAlphaNominal": 0.9664592681015585,
+  "statusCounts": {
+   "a": {
+    "pass": 2223,
+    "n/a": 1383,
+    "warn": 247,
+    "fail": 370,
+    "error": 29
+   },
+   "b": {
+    "pass": 2212,
+    "n/a": 1399,
+    "warn": 227,
+    "fail": 385,
+    "error": 29
+   }
+  },
+  "comparisons": 4252,
+  "appliedComparisons": 2818,
+  "appliedAgreement": 0.9790631653655074,
+  "appliedKappa": 0.9420048108987505,
+  "statusKappaCI": [
+   0.953152252857369,
+   0.9782786071886249
+  ],
+  "pagesWithAnyChange": 27
+ }
+}

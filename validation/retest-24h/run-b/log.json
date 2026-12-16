@@ -1,0 +1,373 @@
+[
+ {
+  "type": "government",
+  "url": "https://www.gov.uk/",
+  "ok": true,
+  "ms": 11343,
+  "at": "2026-12-16T06:24:43.772Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.usa.gov/",
+  "ok": true,
+  "ms": 12777,
+  "at": "2026-12-16T06:24:56.550Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.canada.ca/en.html",
+  "ok": true,
+  "ms": 27545,
+  "at": "2026-12-16T06:25:24.097Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.nhs.uk/",
+  "ok": true,
+  "ms": 10383,
+  "at": "2026-12-16T06:25:34.480Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.irs.gov/",
+  "ok": true,
+  "ms": 24346,
+  "at": "2026-12-16T06:25:58.826Z"
+ },
+ {
+  "type": "government",
+  "url": "https://european-union.europa.eu/index_en",
+  "ok": true,
+  "ms": 15872,
+  "at": "2026-12-16T06:26:14.699Z"
+ },
+ {
+  "type": "government",
+  "url": "https://www.australia.gov.au/",
+  "ok": true,
+  "ms": 20081,
+  "at": "2026-12-16T06:26:34.781Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.bbc.com/news",
+  "ok": true,
+  "ms": 24859,
+  "at": "2026-12-16T06:26:59.640Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.theguardian.com/international",
+  "ok": true,
+  "ms": 14334,
+  "at": "2026-12-16T06:27:13.975Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.npr.org/",
+  "ok": true,
+  "ms": 48327,
+  "at": "2026-12-16T06:28:02.302Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.aljazeera.com/",
+  "ok": true,
+  "ms": 29650,
+  "at": "2026-12-16T06:28:31.953Z"
+ },
+ {
+  "type": "news",
+  "url": "https://www.lemonde.fr/",
+  "ok": true,
+  "ms": 15629,
+  "at": "2026-12-16T06:28:47.582Z"
+ },
+ {
+  "type": "news",
+  "url": "https://edition.cnn.com/",
+  "ok": true,
+  "ms": 63880,
+  "at": "2026-12-16T06:29:51.462Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.ikea.com/us/en/",
+  "ok": true,
+  "ms": 28656,
+  "at": "2026-12-16T06:30:20.119Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.allbirds.com/",
+  "ok": true,
+  "ms": 45430,
+  "at": "2026-12-16T06:31:05.549Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.patagonia.com/home/",
+  "ok": true,
+  "ms": 25677,
+  "at": "2026-12-16T06:31:31.227Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.decathlon.com/",
+  "ok": true,
+  "ms": 44024,
+  "at": "2026-12-16T06:32:15.251Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://stripe.com/",
+  "ok": true,
+  "ms": 26621,
+  "at": "2026-12-16T06:32:41.872Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.notion.com/",
+  "ok": true,
+  "ms": 30585,
+  "at": "2026-12-16T06:33:12.457Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://linear.app/",
+  "ok": true,
+  "ms": 18064,
+  "at": "2026-12-16T06:33:30.522Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://slack.com/",
+  "ok": true,
+  "ms": 52587,
+  "at": "2026-12-16T06:34:23.109Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.figma.com/",
+  "ok": true,
+  "ms": 69928,
+  "at": "2026-12-16T06:35:33.038Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://vercel.com/",
+  "ok": true,
+  "ms": 18576,
+  "at": "2026-12-16T06:35:51.614Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.atlassian.com/",
+  "ok": true,
+  "ms": 43875,
+  "at": "2026-12-16T06:36:35.489Z"
+ },
+ {
+  "type": "saas",
+  "url": "https://www.dropbox.com/",
+  "ok": true,
+  "ms": 44800,
+  "at": "2026-12-16T06:37:20.290Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+  "ok": true,
+  "ms": 16177,
+  "at": "2026-12-16T06:37:36.467Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://docs.python.org/3/tutorial/index.html",
+  "ok": true,
+  "ms": 10983,
+  "at": "2026-12-16T06:37:47.451Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://react.dev/learn",
+  "ok": true,
+  "ms": 24486,
+  "at": "2026-12-16T06:38:11.937Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+  "ok": true,
+  "ms": 18754,
+  "at": "2026-12-16T06:38:30.692Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://kubernetes.io/docs/home/",
+  "ok": true,
+  "ms": 17261,
+  "at": "2026-12-16T06:38:47.954Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://go.dev/doc/",
+  "ok": true,
+  "ms": 14212,
+  "at": "2026-12-16T06:39:02.166Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://docs.github.com/en",
+  "ok": true,
+  "ms": 16683,
+  "at": "2026-12-16T06:39:18.849Z"
+ },
+ {
+  "type": "docs",
+  "url": "https://tailwindcss.com/docs/installation",
+  "ok": true,
+  "ms": 30522,
+  "at": "2026-12-16T06:39:49.372Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://overreacted.io/",
+  "ok": true,
+  "ms": 11462,
+  "at": "2026-12-16T06:40:00.834Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://jvns.ca/",
+  "ok": true,
+  "ms": 11478,
+  "at": "2026-12-16T06:40:12.312Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://paulgraham.com/articles.html",
+  "ok": true,
+  "ms": 13551,
+  "at": "2026-12-16T06:40:25.863Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://blog.cloudflare.com/",
+  "ok": true,
+  "ms": 15240,
+  "at": "2026-12-16T06:40:41.104Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://martinfowler.com/",
+  "ok": true,
+  "ms": 14985,
+  "at": "2026-12-16T06:40:56.089Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://danluu.com/",
+  "ok": true,
+  "ms": 9778,
+  "at": "2026-12-16T06:41:05.867Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://www.smashingmagazine.com/articles/",
+  "ok": true,
+  "ms": 12023,
+  "at": "2026-12-16T06:41:17.890Z"
+ },
+ {
+  "type": "blog",
+  "url": "https://simonwillison.net/",
+  "ok": true,
+  "ms": 17865,
+  "at": "2026-12-16T06:41:35.755Z"
+ },
+ {
+  "type": "form",
+  "url": "https://gitlab.com/users/sign_up",
+  "ok": true,
+  "ms": 20357,
+  "at": "2026-12-16T06:41:56.112Z"
+ },
+ {
+  "type": "form",
+  "url": "https://www.dropbox.com/register",
+  "ok": true,
+  "ms": 34516,
+  "at": "2026-12-16T06:42:30.629Z"
+ },
+ {
+  "type": "form",
+  "url": "https://zoom.us/signup",
+  "ok": true,
+  "ms": 29720,
+  "at": "2026-12-16T06:43:00.350Z"
+ },
+ {
+  "type": "form",
+  "url": "https://discord.com/register",
+  "ok": true,
+  "ms": 40933,
+  "at": "2026-12-16T06:43:41.283Z"
+ },
+ {
+  "type": "form",
+  "url": "https://stripe.com/contact/sales",
+  "ok": true,
+  "ms": 15961,
+  "at": "2026-12-16T06:43:57.245Z"
+ },
+ {
+  "type": "form",
+  "url": "https://wordpress.com/start/",
+  "ok": true,
+  "ms": 26360,
+  "at": "2026-12-16T06:44:23.606Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.muji.us/",
+  "ok": true,
+  "ms": 76378,
+  "at": "2026-12-16T06:45:39.985Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.everlane.com/",
+  "ok": true,
+  "ms": 56724,
+  "at": "2026-12-16T06:46:36.709Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.glossier.com/",
+  "ok": true,
+  "ms": 44908,
+  "at": "2026-12-16T06:47:21.617Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.bellroy.com/",
+  "ok": true,
+  "ms": 29176,
+  "at": "2026-12-16T06:47:50.793Z"
+ },
+ {
+  "type": "ecommerce",
+  "url": "https://www.gymshark.com/",
+  "ok": true,
+  "ms": 40266,
+  "at": "2026-12-16T06:48:31.060Z"
+ },
+ {
+  "type": "form",
+  "url": "https://www.typeform.com/signup/",
+  "ok": true,
+  "ms": 20574,
+  "at": "2026-12-16T06:48:51.634Z"
+ }
+]

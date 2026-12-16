@@ -2,7 +2,7 @@
 
 Data: 53 public pages that need no sign-in, in seven kinds (government 7, news 6, e-commerce 9, SaaS marketing 8, documentation 8, blogs 8, sign-up and contact forms 7), listed in `validation/retest/pages.json`. Each page was measured twice with `node dist/cli.mjs <url> --json`: desktop and phone width, interaction probes and other pages of the site on, no `--judge`. Tool catalogue 0.1.3, axe-core 4.14.1, Chrome 158, run 2026-12-14 from one machine and network.
 
-**The two runs were on the same day, about 31 minutes apart for each page (30 to 33).** The plan called for at least 24 hours between them. A same-day retest separates the tool's own noise from page timing, but it misses what changes on a page from one day to the next (new articles, A/B tests, campaigns); read the figures below as an upper bound on day-to-day stability. To repeat the second run a day or more later: `node scripts/retest.mjs run b && node scripts/retest.mjs analyse` (overwrites `run-b/`; the same-day run stays in git history). A 24-hour pair measured with a single version (0.1.8) is under way in [`validation/retest-24h`](../validation/retest-24h/README.md): both runs must use the same version, or code changes are read as instability.
+**The two runs were on the same day, about 31 minutes apart for each page (30 to 33).** The plan called for at least 24 hours between them. A same-day retest separates the tool's own noise from page timing, but it misses what changes on a page from one day to the next (new articles, A/B tests, campaigns); read the figures below as an upper bound on day-to-day stability. To repeat the second run a day or more later: `node scripts/retest.mjs run b && node scripts/retest.mjs analyse` (overwrites `run-b/`; the same-day run stays in git history). A later pair, a day apart and measured with a single version (0.1.8), is under [A day apart](#a-day-apart): agreement stays at 98.0% (kappa 0.966), against 98.6% (0.977) here.
 
 Raw reports: `validation/retest/run-a/`, `validation/retest/run-b/`, each with a `log.json` of timings. Figures: `validation/retest/results.md` and `results.json`, from `node scripts/retest.mjs analyse`.
 
@@ -126,9 +126,45 @@ still pending depends on timing, as described above.
 
 Pages also follow the machine's locale: Figma served Turkish in both runs. That does not change agreement but does change what the language rules read.
 
+## A day apart
+
+The same 53 pages measured twice with uxgauges 0.1.8 (tag `v0.1.8`, catalogue 0.1.3), the second run starting about
+21.5 hours after the first: run A 2026-12-15 08:31 to 08:58 UTC, run B 2026-12-16 06:24 to 06:48 UTC. The plan was 24
+hours; the second run was started earlier. Both runs used the same build, so differences are the pages and the timing,
+not code changes. Raw reports, figures and the steps are in [`validation/retest-24h`](../validation/retest-24h/README.md).
+
+| Measure | Same day (above) | A day apart |
+|---|---|---|
+| Rule results compared | 4,136 | 4,252 |
+| Same status in both runs | 98.6% (59 changed) | 98.0% (87 changed) |
+| Cohen's kappa | 0.977 (0.965 to 0.986) | 0.966 (0.953 to 0.978) |
+| Same verdict when applied in both | 98.5% (kappa 0.960) | 97.9% (kappa 0.942) |
+| Pages with at least one rule changing status | 26 of 53 | 27 of 53 |
+| Median ICC(2,1) of measured values | 1.000 | 0.997 |
+
+The two pairs were not measured with the same version (the same-day pair with the code of 2026-12-14), so the
+difference between the columns is only a rough measure of what a day adds.
+
+Heuristic scores, ICC(2,1): H1 0.897, H2 0.999, H3 0.998, H4 0.972, H5 0.962, H6 0.979, H7 0.999, H8 0.930, H9 0.640
+(10 pages), H10 1.000, L 0.907, D 0.889, P 0.918, T 1.000, A 0.999. Most of the drop against the same-day pair comes
+from three pages that showed something different the next day:
+
+- **zoom.us/signup** served a different first step: an email field in run A, a birth-year question in run B. Rules
+  for that form moved with it (H5, H6, H9, L), H5 from 50 to 100 and H9 from 100 to 50.
+- **aljazeera.com** showed its cookie notice in run A and not in run B, so the rule that a notice offers a reject
+  button applied once (D 50, then 100). Its newsletter form was also not found in run B, so H9 was scored in run A
+  only.
+- **discord.com/register** on the throttled phone load: in run A the form drew after about 40 s, in run B it had not
+  drawn when the page was measured, so phone LCP and the phone form rules were n/a in run B.
+
+The rest follow the same-day pattern: page-load timing on the throttled phone profile (P, with p.lcp and p.cls the
+least stable values again), and h1.busy-state moving between n/a and a verdict on 9 pages depending on whether a
+clicked control's request was still pending.
+
 ## Limits
 
-- Same-day retest, about 31 minutes apart: day-to-day content change is not in these figures.
+- The main pair is a same-day retest, about 31 minutes apart. The pair a day apart (above) has the day-to-day change,
+  but it is one pair, about 21.5 hours apart rather than 24.
 - One machine, one network, one Chrome version. Another machine changes the timing rules most (P, H1).
 - Sites with strict bot protection could not be measured, so the sample under-represents large retailers and news publishers.
 - Agreement with itself says the tool gives the same answer twice; it says nothing about whether the answer is right. That is the job of the expert comparison in `scripts/agreement.mjs`.

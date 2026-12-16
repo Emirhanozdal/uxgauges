@@ -43,7 +43,13 @@ export interface Report {
 const kindOf = (r: Rule) => r.kind ?? (r.good === r.bad ? 'descriptive' : 'scored');
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
-export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
+/**
+ * Rules that judge a public site's credibility (who runs it, how to reach them, its privacy notice). Inside a signed-in
+ * app every page would fail them the same way, so measured signed in they are reported, not scored.
+ */
+export const PUBLIC_SITE_RULES = new Set(['t.contact', 't.about', 't.privacy']);
+
+export function scoreRule(rule: Rule, m: Measurement | undefined, signedIn = false): RuleResult {
   if (!m) return { rule, status: 'skipped', evidence: [`the ${rule.at} viewport was not measured`] };
   if (m.errors[rule.id]) return { rule, status: 'error', evidence: [], error: m.errors[rule.id] };
   if (!(rule.id in m.values)) return { rule, status: 'skipped', evidence: [rule.method === 'pixels' ? 'no screenshot was given' : rule.method === 'probe' ? 'interaction probes run only from the CLI and MCP server' : rule.method === 'pages' ? 'other pages of the site are visited only from the CLI and MCP server' : rule.method === 'judged' ? 'judged rules run with --judge and Anthropic credentials' : 'not measured'] };
@@ -55,15 +61,17 @@ export function scoreRule(rule: Rule, m: Measurement | undefined): RuleResult {
     return { rule, status: agreement < 0.8 || raw.robust === false ? 'unstable' : raw.value >= 0.5 ? 'pass' : 'fail', value: raw.value, n: raw.n, agreement, evidence: raw.evidence };
   }
   if (kindOf(rule) === 'descriptive') return { rule, status: 'info', value: raw.value, n: raw.n, evidence: raw.evidence };
+  if (signedIn && PUBLIC_SITE_RULES.has(rule.id)) return { rule, status: 'info', value: raw.value, n: raw.n, evidence: ['measured signed in: a public site is held to this, a signed-in app is not, so it is not scored', ...raw.evidence] };
   const score = clamp((raw.value - rule.bad) / (rule.good - rule.bad));
   return { rule, status: score >= 0.9 ? 'pass' : score <= 0.3 ? 'fail' : 'warn', value: raw.value, score, n: raw.n, evidence: raw.evidence };
 }
 
-export function buildReport(measured: Measurement[], tool = 'uxgauges'): Report {
+/** `signedIn`: the pages were measured with a session, so rules for public sites are reported, not scored. */
+export function buildReport(measured: Measurement[], tool = 'uxgauges', opts: { signedIn?: boolean } = {}): Report {
   const by = (at: string) => measured.find((m) => m.at === at);
   const first = measured[0];
   const heuristics = (Object.keys(HEURISTICS) as HeuristicId[]).map((id): HeuristicResult => {
-    const rules = RULES.filter((r) => r.heuristic === id).map((r) => scoreRule(r, by(r.at)));
+    const rules = RULES.filter((r) => r.heuristic === id).map((r) => scoreRule(r, by(r.at), opts.signedIn));
     const planned = PLANNED.filter((p) => p.heuristic === id);
     const scoredRules = rules.filter((r) => kindOf(r.rule) === 'scored');
     const judged = rules.filter((r) => kindOf(r.rule) === 'judged');

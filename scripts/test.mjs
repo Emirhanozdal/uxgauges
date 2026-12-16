@@ -487,8 +487,17 @@ try {
     check('session: the "Log out" link in the navigation was never followed', () => assert.equal(hits.logout, 0));
     const stale = await audit(`${root}/app`, { settle: 200, mobile: false, probes: false, pages: false, session: { cookies: [{ name: 'sid', value: 'old', domain: '127.0.0.1', path: '/' }] } }).then(() => '', (e) => e.message);
     check('session: a session that no longer holds is reported, not measured', () => assert.match(stale, /did not hold/));
-    const byHeader = await audit(`${root}/api-app`, { settle: 200, mobile: false, probes: false, pages: false, session: { headers: { Authorization: 'Bearer t0k' } } }).then(() => 'ok', (e) => e.message);
+    const signedRep = await audit(`${root}/api-app`, { settle: 200, mobile: false, probes: false, pages: false, session: { headers: { Authorization: 'Bearer t0k' } } }).catch((e) => e);
+    const byHeader = signedRep instanceof Error ? signedRep.message : 'ok';
     check('session: a header session reaches a page that needs it', () => assert.equal(byHeader, 'ok'));
+    // The same page has no contact, about or privacy link: signed in those are reported, not scored; HTTPS still is.
+    const trust = (rep) => Object.fromEntries(rep.heuristics.find((h) => h.id === 'T').rules.map((r) => [r.rule.id, r.status]));
+    check('session: public-site trust rules are reported, not scored, when signed in', () => {
+      const t = trust(signedRep); assert.ok(['t.contact', 't.about', 't.privacy'].every((id) => t[id] === 'info'), JSON.stringify(t));
+      assert.ok(signedRep.notes.some((n) => /reported, not scored/.test(n)), 'note');
+    });
+    const publicRep = await audit(`${root}/login`, { settle: 200, mobile: false, probes: false, pages: false });
+    check('session: without one, the same trust rules are scored', () => { const t = trust(publicRep); assert.equal(t['t.contact'], 'fail', JSON.stringify(t)); });
     app.close();
     rmSync(dir, { recursive: true, force: true });
   }

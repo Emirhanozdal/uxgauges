@@ -250,8 +250,8 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
       desk.ratings = j.ratings;
       desk.notes = [...(desk.notes ?? []), ...j.notes];
     }
-    if (session) desk.notes = [...(desk.notes ?? []), 'Measured signed in: every page the audit opened carried the given session.'];
-    const report = buildReport(measured);
+    if (session) desk.notes = [...(desk.notes ?? []), 'Measured signed in: every page the audit opened carried the given session. The rules a public site is held to (contact, about, privacy notice) are reported, not scored.'];
+    const report = buildReport(measured, undefined, { signedIn: !!session });
     const vis = shots[0].visual, phoneVis = shots[1]?.visual ?? null;
     if (vis) {
       // Probe and cross-page results name controls in their evidence; place them by that name.

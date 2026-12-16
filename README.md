@@ -101,6 +101,9 @@ export default async (page) => {
 page sends the visitor to a sign-in form, the audit stops and says so rather than measuring the sign-in form. Keep
 session files out of version control.
 
+Signed in, the trust rules a public site is held to (a contact route, who is behind the site, a privacy notice) are
+reported but not scored: inside an app every page would fail them the same way. HTTPS is still scored.
+
 ## In continuous integration
 
 ```sh

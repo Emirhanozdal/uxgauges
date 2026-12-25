@@ -6,7 +6,7 @@ export type { Report, RuleResult, HeuristicResult, Status, Visual } from './repo
 export { toHtml, findings, attentionOf } from './report-html';
 export { audit, pageScript, BlockedError, LAUNCH_ARGS, robotsDisallows } from './audit';
 export { attentionMap, cellFeatures, decodePng } from './attention';
-export { readSession, parseHeaders, type Session, type LoginScript } from './session';
+export { readSession, parseHeaders, type Session, type LoginScript, type StepsScript } from './session';
 export type { AuditOptions } from './audit';
 export { judge, judgedRules } from './judge';
 export type { JudgeOptions } from './judge';

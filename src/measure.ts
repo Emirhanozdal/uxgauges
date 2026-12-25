@@ -731,8 +731,9 @@ export async function measure(at: 'desktop' | 'mobile' | 'zoom', _opts: MeasureO
     // An app's navigation often sits in a sidebar down the side rather than along the top.
     const side = Array.from(document.querySelectorAll('nav, aside, [role=navigation], [data-sidebar]')).find((n) => shown(n) && Array.from(n.querySelectorAll('a[href], button, [role=menuitem]')).filter((a) => shown(a) && clean((a as HTMLElement).innerText ?? '').length > 1).length >= 3);
     if (side) return { value: 1, evidence: [`navigation visible in ${say(side)}`] };
-    // A select's trigger (role combobox, a listbox popup) also carries aria-expanded and aria-controls: it picks a value, it does not hide navigation.
-    const toggle = all.find((el) => el.matches('button, a, [role=button]') && !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && el.getBoundingClientRect().top < 200 && clean((el as HTMLElement).innerText ?? '').length <= 12 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls'))));
+    // A bare disclosure (aria-expanded and aria-controls) counts only without words of its own, as a menu icon has: a
+    // select's trigger or an account button with the visitor's name opens something, but not the site's navigation.
+    const toggle = all.find((el) => el.matches('button, a, [role=button]') && !el.matches('[role=combobox], [aria-haspopup=listbox]') && shown(el) && el.getBoundingClientRect().top < 200 && clean((el as HTMLElement).innerText ?? '').length <= 12 && (/menu|menü|navigation|☰|hamburger/i.test(`${nameOf(el)} ${typeof el.className === 'string' ? el.className : ''}`) || (el.hasAttribute('aria-expanded') && el.hasAttribute('aria-controls') && clean((el as HTMLElement).innerText ?? '').length <= 1)));
     if (toggle) return { value: 0, evidence: [`navigation is behind ${say(toggle)} at ${W}px wide`] };
     return null;
   });

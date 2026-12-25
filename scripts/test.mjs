@@ -502,6 +502,33 @@ try {
     rmSync(dir, { recursive: true, force: true });
   }
   {
+    // a steps script: an app that keeps its view in memory shows Home at any address; the script opens Reports, whose
+    // raw "undefined" is what gets measured, at both widths and in the probe copies
+    const spa = createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      res.end(`<!doctype html><html lang="en"><head><title>Panel</title></head><body><nav><button id="go">Reports</button> <button role="combobox" aria-expanded="false" aria-controls="mods">All modules</button> <button aria-haspopup="dialog" aria-expanded="false" aria-controls="acct">TU Test User</button></nav><main><h1>Home</h1><p>Welcome.</p></main>
+<script>document.getElementById('go').onclick = () => { document.title = 'Reports'; history.pushState({}, '', '/reports'); document.querySelector('main').innerHTML = '<h1>Reports</h1><p>Total: undefined</p>'; };</script></body></html>`);
+    });
+    await new Promise((r) => spa.listen(0, '127.0.0.1', r));
+    const root = `http://127.0.0.1:${spa.address().port}/`;
+    const dir = mkdtempSync(join(tmpdir(), 'uxg-steps-'));
+    const script = join(dir, 'steps.mjs');
+    writeFileSync(script, `export default async (page) => { globalThis.__uxgSteps = (globalThis.__uxgSteps ?? 0) + 1; await page.click('#go'); };`);
+    const raw = (rep) => rep.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h2.raw-values');
+    const plain = await audit(root, { settle: 200, mobile: false, probes: false, pages: false, pixels: false });
+    const stepped = await audit(root, { settle: 200, mobile: true, pages: false, pixels: false, steps: script });
+    check('steps: without the script the view at the address is measured', () => assert.equal(raw(plain).status, 'pass'));
+    check('h6.nav-visible: a select trigger or an account button at the top is not a hidden-navigation menu button', () => assert.notEqual(plain.heuristics.flatMap((h) => h.rules).find((r) => r.rule.id === 'h6.nav-visible').status, 'fail'));
+    check('steps: with it the view it opens is measured', () => assert.equal(raw(stepped).status, 'fail', JSON.stringify(raw(stepped).evidence)));
+    check('steps: it ran at both widths and on the probe copies', () => assert.ok(globalThis.__uxgSteps >= 3, String(globalThis.__uxgSteps)));
+    const broken = join(dir, 'broken.mjs');
+    writeFileSync(broken, `export default async (page) => { await page.click('#missing', { timeout: 500 }); };`);
+    const failed = await audit(root, { settle: 200, mobile: false, probes: false, pages: false, pixels: false, steps: broken }).then(() => '', (e) => e.message);
+    check('steps: a script that fails stops the audit and says so', () => assert.match(failed, /steps script failed/));
+    spa.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+  {
     // h6.menu-opens on a phone: a language picker (a select trigger with aria-expanded) comes before the menu button;
     // the rule must click the menu button, not the picker, and find the hidden links shown
     const site = createServer((req, res) => {

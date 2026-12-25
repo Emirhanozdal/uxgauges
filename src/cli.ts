@@ -72,7 +72,7 @@ if (args[0] === 'check') {
   }
 }
 
-const VALUED = ['--html', '--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session', '--color-scheme'];
+const VALUED = ['--html', '--lens', '--plan', '--repeat', '--out', '--runs', '--sarif', '--fail-under', '--fail-on', '--baseline', '--config', '--summary', '--session', '--login', '--header', '--save-session', '--color-scheme', '--steps'];
 const flag = (f: string) => args.includes(f);
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
 const url = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -122,6 +122,8 @@ Signed-in pages (every page the audit opens carries the session; nothing is stor
                          credentials from the environment; the cookies it leaves are then used throughout
   --save-session <file>  with --login: write the session it made, to reuse with --session
   --header 'Name: value' send with every request, for example an Authorization header (repeatable)
+  --steps <script.mjs>   on every page the audit loads (both widths, each probe copy): its default export
+                         async (page, url) reaches the view to measure, for apps that do not keep it in the address
 
 Continuous integration (measured rules only; judged answers are never gated)
   --fail-on <mode>       fail (default when gating): exit 2 if a rule fails; warn: if a rule fails or warns;
@@ -154,7 +156,7 @@ try {
   if (opt('--save-session') && !opt('--login')) throw new Error('--save-session needs --login.');
   const repeat = Math.max(1, Math.min(9, Number(opt('--repeat')) || 1));
   const fast = flag('--fast');
-  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, colorScheme: opt('--color-scheme') === 'dark' ? 'dark' : 'light', login: opt('--login'), visual: !!opt('--html'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
+  const once = (judgeToo: boolean) => audit(full, { mobile: !fast && !flag('--desktop-only'), probes: !fast && !flag('--no-probes'), pages: !fast && !flag('--no-pages'), ...(fast ? { settle: 800, pixels: false } : {}), session, colorScheme: opt('--color-scheme') === 'dark' ? 'dark' : 'light', login: opt('--login'), steps: opt('--steps'), visual: !!opt('--html'), onSession: (made) => { if (opt('--save-session')) { writeFileSync(opt('--save-session')!, JSON.stringify({ cookies: made.cookies ?? [], origins: made.origins ?? [] }, null, 1), { mode: 0o600 }); console.error(`Wrote ${opt('--save-session')} (keep it out of version control)`); } }, judge: judgeToo && (flag('--judge') || flag('--judge-audit')) ? { runs: Number(opt('--runs')) || 5, audit: flag('--judge-audit') } : false });
   // Repeats run one after another, so a site is not hit by several loads at once; judged questions are asked once.
   const reports: Report[] = [];
   for (let i = 0; i < repeat; i++) reports.push(await once(i === 0));

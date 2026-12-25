@@ -97,6 +97,25 @@ export default async (page) => {
 };
 ```
 
+Some applications keep the open view in memory, not in the address: loading `/reports` shows the start screen. A
+steps script reaches the view the way a visitor would, and runs on every page the audit loads (both widths, each probe
+copy) before it is measured:
+
+```sh
+npx -y uxgauges https://app.example.com/ --session session.json --steps open-reports.mjs
+```
+
+```js
+// open-reports.mjs
+export default async (page) => {
+  await page.click('nav button[data-view=reports]');
+  await page.waitForSelector('h1.reports-title');
+};
+```
+
+Load timings (LCP, CLS, Total Blocking Time) belong to loading the address, and may include work the steps caused: read
+them for the address, not for the view. If the script fails, the audit stops and says so.
+
 `--session` also takes a Playwright `storageState` file or a JSON array of cookies. If the session has expired and the
 page sends the visitor to a sign-in form, the audit stops and says so rather than measuring the sign-in form. Keep
 session files out of version control.

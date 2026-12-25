@@ -9,7 +9,7 @@
 //   - controls whose name suggests deleting, paying, ordering, subscribing, signing out and similar are not clicked;
 //   - each probe runs in a fresh browser context, closed afterwards; alerts and prompts are dismissed.
 import type { Browser, ElementHandle, Page } from 'puppeteer-core';
-import { newContext } from './session';
+import { newContext, runSteps } from './session';
 import type { Measured, Raw } from './measure';
 
 /** A second layer only: the network guard is what keeps a probe harmless. Matched against lower-cased text with
@@ -126,6 +126,8 @@ async function guarded(browser: Browser, url: string, settle: number, sink: stri
       ]);
     }
     await sleep(settle);
+    // Before the copy is cut off: the steps script may load what the view it opens shows (GET only, as on load).
+    if (await runSteps(page, url)) await sleep(settle);
     armed = true;
     await page.setOfflineMode(true);
     const home = page.url().split('#')[0];

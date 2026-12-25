@@ -57,6 +57,33 @@ export async function newContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
+/**
+ * A steps script's default export: on a page already loaded at `url`, act as a visitor would to reach the view to measure
+ * (open a menu item, pick a tab). For applications that keep the view in memory and not in the address, where loading
+ * the address alone shows something else.
+ */
+export type StepsScript = (page: Page, url: string) => Promise<void>;
+
+const stepsOf = new WeakMap<Browser, StepsScript>();
+
+/** Load a steps script; every page opened on `browser` that the audit measures runs it after loading. */
+export async function useSteps(browser: Browser, script: string | undefined): Promise<void> {
+  if (!script) return;
+  const mod = (await import(pathToFileURL(resolve(script)).href)) as { default?: StepsScript };
+  if (typeof mod.default !== 'function') throw new Error(`${script} must export a default async function (page, url) that reaches the view to measure.`);
+  stepsOf.set(browser, mod.default);
+}
+
+/** Run the browser's steps script, if any, on a loaded page, then wait for what it asked for to arrive. Whether one ran. */
+export async function runSteps(page: Page, url: string): Promise<boolean> {
+  const steps = stepsOf.get(page.browser());
+  if (!steps) return false;
+  try { await steps(page, url); }
+  catch (e) { throw new Error(`The steps script failed on ${url}: ${e instanceof Error ? e.message : String(e)}`); }
+  await page.waitForNetworkIdle({ idleTime: 500, timeout: 15000 }).catch(() => {});
+  return true;
+}
+
 /** Playwright's storageState format (also what `uxgauges --login ... --save-session` writes). Expiry -1 means a session cookie. */
 export function readSession(file: string): Session {
   const raw = JSON.parse(readFileSync(file, 'utf8')) as { cookies?: (CookieData & { expires?: number })[]; origins?: Session['origins'] } | CookieData[];

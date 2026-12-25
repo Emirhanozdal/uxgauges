@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'puppeteer-core';
-import { hasSession, login, newContext, SIGN_IN_SHOWN, useColorScheme, useSession, type ColorScheme, type Session } from './session';
+import { hasSession, login, newContext, runSteps, SIGN_IN_SHOWN, useColorScheme, useSession, useSteps, type ColorScheme, type Session } from './session';
 import type { Measurement, Raw } from './measure';
 import { siteFiles } from './robots';
 export { robotsDisallows } from './robots';
@@ -77,6 +77,8 @@ export interface AuditOptions {
   session?: Session;
   /** A script whose default export signs in (page, url); run once before measuring, its cookies then used throughout. */
   login?: string;
+  /** A script whose default export (page, url) reaches the view to measure on every page the audit loads, before it is measured or probed. */
+  steps?: string;
   /** Called with the session a login script made, for example to save it. */
   onSession?: (session: Session) => void;
   /** The colour scheme pages are told the visitor prefers. Default light, whatever the operating system is set to. */
@@ -138,6 +140,8 @@ async function measureAt(browser: Browser, url: string, at: 'desktop' | 'mobile'
     if (hasSession(browser) && page.url().split('#')[0] !== url.split('#')[0] && (await page.evaluate(SIGN_IN_SHOWN))) throw new Error(`The session did not hold: ${url} went to ${page.url()}, which asks to sign in. Renew the session file or check the login script.`);
     const why = (await page.evaluate(BLOCKED)) as string;
     if (why || (res && [401, 403, 429, 503].includes(res.status()))) throw new BlockedError(url, why || `the site answered ${res!.status()}`);
+    // The view to measure, reached by the steps script, then given the same time to settle as the load.
+    if (await runSteps(page, url)) await new Promise((r) => setTimeout(r, settle));
     const loadErrors = scriptErrors.slice(); // before anything of ours runs in the page
     await page.evaluate(axeScript());
     await page.evaluate(pageScript());
@@ -213,6 +217,7 @@ export async function audit(url: string, opts: AuditOptions = {}): Promise<Repor
     const session = opts.login ? await login(browser, opts.login, url, opts.session) : opts.session;
     if (opts.login && session) opts.onSession?.(session);
     useSession(browser, session);
+    await useSteps(browser, opts.steps);
     const settle = opts.settle ?? 2000;
     const runs = [measureAt(browser, url, 'desktop', settle, opts.pixels !== false, opts.visual === true)];
     if (opts.mobile !== false) runs.push(measureAt(browser, url, 'mobile', settle, true, opts.visual === true));
